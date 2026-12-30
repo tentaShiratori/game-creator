@@ -1,4 +1,5 @@
 #include "PetMenu.h"
+#include "PetEncounter.h"
 
 #include "PetEvolutionStage.h"
 #include "PetFollower.h"
@@ -22,6 +23,11 @@ FPetMenu::FPetMenu(APlayerController* Controller, APetFollower* Follower)
 {
 }
 
+void FPetMenu::EnableBattles(bool bVerify)
+{
+	Battle = MakeShared<FPetEncounter>(*this, bVerify);
+}
+
 bool FPetMenu::HandleKeyDownEvent(FSlateApplication& App, const FKeyEvent& Event)
 {
 	if (!PC.IsValid() || !PC->GetWorld()->GetGameViewport())
@@ -29,7 +35,7 @@ bool FPetMenu::HandleKeyDownEvent(FSlateApplication& App, const FKeyEvent& Event
 		return false;
 	}
 	// In PIE the editor shares this Slate application with the game.
-	if (!bLocked && PC->GetWorld()->WorldType == EWorldType::PIE)
+	if ((!bLocked || (Battle && Battle->Active())) && PC->GetWorld()->WorldType == EWorldType::PIE)
 	{
 		const TSharedPtr<SViewport> Viewport = PC->GetWorld()->GetGameViewport()->GetGameViewportWidget();
 		if (!Viewport || (!Viewport->HasKeyboardFocus() && !Viewport->HasFocusedDescendants()))
@@ -38,6 +44,10 @@ bool FPetMenu::HandleKeyDownEvent(FSlateApplication& App, const FKeyEvent& Event
 		}
 	}
 	const FKey Key = Event.GetKey();
+	if (Battle && Battle->Active())
+	{
+		return Battle->KeyDown(Event);
+	}
 	if (Key == EKeys::Tab && !Event.IsAltDown() && !Event.IsControlDown())
 	{
 		if (!Event.IsRepeat() && !bPlaying)
@@ -108,17 +118,35 @@ FString FPetMenu::Label() const
 	return FirstLabel ? FirstLabel->GetText().ToString() : FString();
 }
 
-void FPetMenu::Open()
+bool FPetMenu::Lock(bool bBattle)
 {
 	if (!UGameplayStatics::SetGamePaused(PC.Get(), true))
 	{
-		return;
+		return false;
 	}
 	bLocked = true;
 	bCursor = PC->bShowMouseCursor;
 	PC->SetIgnoreMoveInput(true);
 	PC->SetIgnoreLookInput(true);
 	PC->FlushPressedKeys();
+	PC->bShowMouseCursor = true;
+	FInputModeUIOnly Mode;
+	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	if (bBattle && PC->GetWorld()->WorldType == EWorldType::PIE)
+	{
+		const TSharedPtr<SViewport> Viewport = PC->GetWorld()->GetGameViewport()->GetGameViewportWidget();
+		if (Viewport && (Viewport->HasKeyboardFocus() || Viewport->HasFocusedDescendants()))
+		{
+			Mode.SetWidgetToFocus(Viewport);
+		}
+	}
+	PC->SetInputMode(Mode);
+	return true;
+}
+
+void FPetMenu::Open()
+{
+	if (!Lock()) return;
 	Selected = 0;
 	const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
 	Panel = SNew(SBorder)
@@ -149,8 +177,6 @@ void FPetMenu::Open()
 			]
 		];
 	PC->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Panel.ToSharedRef(), 1000);
-	PC->bShowMouseCursor = true;
-	PC->SetInputMode(FInputModeUIOnly().SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
 }
 
 void FPetMenu::RemovePanel()
@@ -205,6 +231,7 @@ FReply FPetMenu::Click(int32 Index)
 
 void FPetMenu::Update(float Delta)
 {
+	if (Battle) Battle->Update(Delta);
 	if (!bPlaying)
 	{
 		return;
@@ -229,6 +256,7 @@ void FPetMenu::Update(float Delta)
 
 void FPetMenu::Shutdown()
 {
+	if (Battle && Battle->Active()) Battle->Stop();
 	if (Stage.IsValid())
 	{
 		Stage->Destroy();

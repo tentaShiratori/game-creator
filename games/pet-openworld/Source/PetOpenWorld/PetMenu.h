@@ -5,6 +5,7 @@
 #include "Input/Reply.h"
 
 class APetEvolutionStage;
+class FPetEncounter;
 class APetFollower;
 class APlayerController;
 class STextBlock;
@@ -13,6 +14,7 @@ class FPetMenu : public IInputProcessor, public TSharedFromThis<FPetMenu>
 {
 public:
 	FPetMenu(APlayerController* Controller, APetFollower* Follower);
+	void EnableBattles(bool bVerify);
 	void Shutdown();
 	void Update(float Delta);
 	virtual void Tick(float, FSlateApplication&, TSharedRef<ICursor>) override {}
@@ -24,6 +26,9 @@ public:
 	FString Label() const;
 
 private:
+	friend class FPetEncounter;
+	TSharedPtr<FPetEncounter> Battle;
+	bool Lock(bool bBattle = false);
 	void Open();
 	void RemovePanel();
 	void Resume();
