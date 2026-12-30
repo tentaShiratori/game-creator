@@ -3,3 +3,11 @@ dist
 .vite
 *.local
 .DS_Store
+
+# Godot
+.godot/
+*.translation
+export.cfg
+*.apk
+*.aab
+games/hopdash/export/
