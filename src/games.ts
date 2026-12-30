@@ -19,8 +19,8 @@ export const GAMES: GameEntry[] = [
   {
     id: "hopdash",
     title: "ホップダッシュ",
-    description: "Godot 4 のオリジナル横スクロールアクション。ジャンプ、敵踏み、コイン、ゴール。",
+    description: "Godot 4 のオリジナル横スクロールアクション。ジャンプ、敵踏み、コイン、ゴール。ブラウザでも遊べます。",
+    port: 5175,
     command: "npm run dev:hopdash",
-    playHint: "Godot 4 で起動します。ブラウザ用サーバーはありません。",
   },
 ];

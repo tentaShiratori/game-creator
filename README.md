@@ -19,13 +19,15 @@ game-creator/
       project.godot
       scenes/
       scripts/
+      assets/
+      tools/
       README.md
 ```
 
 - ルートの `npm run dev` はゲーム一覧ページを起動します（`http://localhost:5173`）
-- ブラウザゲームは自分の `package.json` を持ち、Vite のポートもゲームごとに分けます
+- ブラウザゲームは自分の `package.json` を持ち、配信ポートもゲームごとに分けます
 - 依存関係はルートで一度 `npm install` すれば、workspaces 経由で各ゲームにも入ります
-- Godot のゲームは `project.godot` を Godot 4 で開いて遊びます
+- Godot のゲームは `project.godot` を Godot 4 で開くか、Web 書き出ししてブラウザで遊びます
 
 ## 起動方法
 
@@ -66,10 +68,19 @@ Godot 4 が必要です。このリポジトリの動作確認には **Godot Eng
 winget install --id GodotEngine.GodotEngine -e
 ```
 
-起動:
+ブラウザで遊ぶ場合は、先に Godot 4.8 の export templates を入れます。Windows では `%APPDATA%\Godot\export_templates\4.8.stable\` に展開します。
 
 ```bash
+npm run build:hopdash
 npm run dev:hopdash
+```
+
+`http://localhost:5175` を開いてください。ルートのゲーム一覧からも辿れます。
+
+Godot で直接起動する場合:
+
+```bash
+npm run dev:hopdash:godot
 ```
 
 Godot エディタで `games/hopdash/project.godot` を開いて再生しても遊べます。操作方法とルールは [games/hopdash/README.md](games/hopdash/README.md) を参照してください。
@@ -86,6 +97,7 @@ Godot エディタで `games/hopdash/project.godot` を開いて再生しても�
 ```bash
 npm run build
 npm run build:tetris
+npm run build:hopdash
 ```
 
 ## テスト
@@ -136,6 +148,6 @@ Remove-Item Env:HOPDASH_CHECK
 4. `src/games.ts` の `GAMES` に、タイトル・説明・起動コマンドを1件追加する。ブラウザゲームなら `port` も書く。
 5. ルートの README に、そのゲームの起動コマンドを追記する。
 
-Godot のゲームを足す場合は、`games/<ゲーム名>/project.godot` を置き、起動コマンドと README、`src/games.ts` への登録を行います。ブラウザの Vite ポートは不要です。
+Godot のゲームを足す場合は、`games/<ゲーム名>/project.godot` を置き、起動コマンドと README、`src/games.ts` への登録を行います。Web 書き出ししてブラウザで遊ぶ場合は、他ゲームと重ならない Vite ポートも指定します。
 
 既存ゲームを雛形にする場合は、近い構成のゲームをコピーして中身を差し替えるのが早いです。ゲーム同士は依存させず、共通化したくなった処理だけ後から切り出してください。

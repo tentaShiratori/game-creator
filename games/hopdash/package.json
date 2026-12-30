@@ -2,8 +2,13 @@
   "name": "hopdash",
   "private": true,
   "version": "0.1.0",
+  "type": "module",
   "scripts": {
-    "dev": "godot --path .",
+    "generate:sprites": "node tools/generate_player_sprites.mjs",
+    "godot": "godot --path .",
+    "build": "node tools/export_web.mjs",
+    "dev": "npm run build && node tools/serve_web.mjs",
+    "preview": "node tools/serve_web.mjs",
     "check": "godot_console --headless --path . --quit-after 2"
   }
 }

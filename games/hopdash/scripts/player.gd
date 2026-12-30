@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
-const DrawUtil := preload("res://scripts/draw_util.gd")
+const SHEET := preload("res://assets/player_sheet.png")
+const FRAME_SIZE := 32
 
 const WALK_SPEED := 190.0
 const RUN_SPEED := 300.0
@@ -28,6 +29,8 @@ var spawn_position: Vector2 = Vector2.ZERO
 
 @onready var visual: Node2D = $Visual
 @onready var camera: Camera2D = $Camera2D
+
+var sprite: AnimatedSprite2D
 
 
 func _ready() -> void:
@@ -130,22 +133,65 @@ func _handle_ceiling_bumps() -> void:
 			collider.bump()
 
 
+func current_animation() -> String:
+	if sprite == null:
+		return ""
+	return sprite.animation
+
+
 func _update_visual() -> void:
 	visual.scale.x = float(facing)
+	if sprite == null:
+		return
+
+	var next := "idle"
+	if not is_on_floor():
+		next = "jump" if velocity.y < 0.0 else "fall"
+		sprite.speed_scale = 1.0
+	elif absf(velocity.x) > 16.0:
+		next = "run"
+		sprite.speed_scale = clampf(absf(velocity.x) / WALK_SPEED, 0.75, 1.7)
+	else:
+		sprite.speed_scale = 1.0
+
+	if sprite.animation != next:
+		sprite.play(next)
 
 
 func _build_visual() -> void:
 	if visual.get_child_count() > 0:
 		return
-	var body := DrawUtil.rect_polygon(Vector2(20, 26), Color(0.95, 0.76, 0.28))
-	body.position = Vector2(0, -15)
-	visual.add_child(body)
-	var eye_l := DrawUtil.circle_polygon(2.2, Color(0.12, 0.16, 0.22), 10)
-	eye_l.position = Vector2(-4, -20)
-	visual.add_child(eye_l)
-	var eye_r := DrawUtil.circle_polygon(2.2, Color(0.12, 0.16, 0.22), 10)
-	eye_r.position = Vector2(4, -20)
-	visual.add_child(eye_r)
-	var cap := DrawUtil.rect_polygon(Vector2(22, 6), Color(0.86, 0.32, 0.24))
-	cap.position = Vector2(1, -29)
-	visual.add_child(cap)
+
+	var frames := SpriteFrames.new()
+	_add_sheet_animation(frames, "idle", 0, 0, 4, 4.0)
+	_add_sheet_animation(frames, "run", 1, 0, 6, 10.0)
+	_add_sheet_animation(frames, "jump", 2, 0, 2, 6.0)
+	_add_sheet_animation(frames, "fall", 2, 2, 2, 6.0)
+
+	sprite = AnimatedSprite2D.new()
+	sprite.sprite_frames = frames
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.centered = true
+	sprite.scale = Vector2(2, 2)
+	sprite.position = Vector2(0, -32)
+	visual.add_child(sprite)
+	sprite.play("idle")
+
+
+func _add_sheet_animation(
+	frames: SpriteFrames,
+	anim_name: String,
+	row: int,
+	start_col: int,
+	count: int,
+	fps: float,
+) -> void:
+	frames.add_animation(anim_name)
+	frames.set_animation_loop(anim_name, true)
+	frames.set_animation_speed(anim_name, fps)
+	for i in count:
+		var atlas := AtlasTexture.new()
+		atlas.atlas = SHEET
+		atlas.region = Rect2((start_col + i) * FRAME_SIZE, row * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE)
+		atlas.filter_clip = true
+		frames.add_frame(anim_name, atlas)

@@ -1,9 +1,7 @@
 extends RefCounted
 
 static func ui_font() -> Font:
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Yu Gothic UI", "Meiryo", "MS Gothic", "Segoe UI"])
-	return font
+	return load("res://assets/KosugiMaru-Regular.ttf")
 
 
 static func apply_label_font(label: Label, size: int) -> void:

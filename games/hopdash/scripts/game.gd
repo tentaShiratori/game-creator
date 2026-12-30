@@ -21,6 +21,7 @@ var banner: Label
 var overlay: ColorRect
 var finished: bool = false
 var dying: bool = false
+var demo_mode: String = ""
 
 
 func _ready() -> void:
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_spawn_actors()
 	_build_hud()
 	_refresh_hud()
+	demo_mode = _read_demo_mode()
 	if OS.get_environment("HOPDASH_CHECK") == "1":
 		call_deferred("_run_headless_check")
 	elif OS.get_environment("HOPDASH_SCREENSHOT") != "":
@@ -38,12 +40,62 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if player == null:
 		return
+	if OS.get_environment("HOPDASH_CHECK") != "1":
+		_apply_demo_input()
 	if not finished and not dying and player.global_position.y > KILL_Y:
 		_on_player_died()
 	_refresh_hud()
 	if finished and Input.is_action_just_pressed("restart"):
 		GameState.reset_run()
 		get_tree().reload_current_scene()
+
+
+func _read_demo_mode() -> String:
+	var from_env := OS.get_environment("HOPDASH_DEMO")
+	if from_env != "":
+		return from_env
+	return _web_query_param("demo")
+
+
+func _web_query_param(name: String) -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var window: Variant = JavaScriptBridge.get_interface("window")
+	if window != null:
+		return _query_value(str(window.location.search), name)
+	var raw: Variant = JavaScriptBridge.eval("String(window.location.search || '')")
+	if raw == null:
+		return ""
+	return _query_value(str(raw), name)
+
+
+func _query_value(search: String, name: String) -> String:
+	var query := search
+	if query.begins_with("?"):
+		query = query.substr(1)
+	if query == "" or query == "<null>":
+		return ""
+	for pair in query.split("&"):
+		if pair == "":
+			continue
+		var parts := pair.split("=")
+		if parts[0] == name:
+			return parts[1] if parts.size() > 1 else ""
+	return ""
+
+
+func _apply_demo_input() -> void:
+	if demo_mode == "":
+		return
+	# Keep the verification demo running so idle/run/jump poses can be captured.
+	player.invincible_timer = maxf(player.invincible_timer, 0.25)
+	if demo_mode == "run":
+		Input.action_press("move_right")
+	elif demo_mode == "jump":
+		if player.is_on_floor():
+			Input.action_press("jump")
+		elif player.velocity.y < -80.0:
+			Input.action_release("jump")
 
 
 func _build_background() -> void:
@@ -280,9 +332,16 @@ func _run_headless_check() -> void:
 	Input.action_press("move_right")
 	for i in 18:
 		await get_tree().physics_frame
-	Input.action_release("move_right")
 	if player.global_position.x <= start_x + 20.0:
 		failures.append("player did not move right")
+	if player.has_method("current_animation") and player.current_animation() != "run":
+		failures.append("run animation did not play while moving")
+	Input.action_release("move_right")
+	await _wait_until_grounded()
+	for i in 20:
+		await get_tree().physics_frame
+	if player.has_method("current_animation") and player.current_animation() != "idle":
+		failures.append("idle animation did not play while standing")
 
 	# Variable jump: short tap vs hold
 	await _wait_until_grounded()
@@ -291,9 +350,20 @@ func _run_headless_check() -> void:
 	await get_tree().physics_frame
 	Input.action_release("jump")
 	var short_peak := ground_y
+	var saw_jump_anim := false
+	var saw_fall_anim := false
 	for i in 28:
 		await get_tree().physics_frame
 		short_peak = minf(short_peak, player.global_position.y)
+		if player.has_method("current_animation"):
+			if player.current_animation() == "jump":
+				saw_jump_anim = true
+			elif player.current_animation() == "fall":
+				saw_fall_anim = true
+	if not saw_jump_anim:
+		failures.append("jump animation did not play while rising")
+	if not saw_fall_anim:
+		failures.append("fall animation did not play while falling")
 	await _wait_until_grounded()
 
 	Input.action_press("jump")
