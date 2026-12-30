@@ -11,3 +11,7 @@ export.cfg
 *.apk
 *.aab
 games/hopdash/export/
+
+# Blender
+*.blend1
+*.blend2
