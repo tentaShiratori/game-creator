@@ -1,4 +1,4 @@
-﻿import bpy as b, math, os
+import bpy as b, math, os
 from math import sin,cos,pi
 from mathutils import Vector
 from pathlib import Path
@@ -70,8 +70,17 @@ for s in (-1,1):
     for inner in (False,True):
         loft([(s*x,y,z,r,h) for x,y,z,r,h in ([(59,478,87,1,1),(57,475,100,6,5),(52,472,120,12,8),(46,472,141,15,9),(44,478,151,10,6)] if inner else [(60,481,70,2,2),(59,482,78,7,6),(55,486,97,14,11),(50,490,120,21,17),(44,492,142,26,22),(40,491,162,21,19)])],2 if inner else 1,'Head',lean=-.25*s)
     # angled eye masks
-    for x,y,z,r,h,d,c in [(26,413,164,10,6,7,2),(28,414,177,16,6,8.8,4),(28,412,178,13,6,6.5,5),(27,409,178,8,5,7,6),(27,406,177,4,3,5.6,4),(25,403,175,1.7,1,1.8,5)]:
-        ball((x+2)*s,y+11,z,r,h,d,c,lean=.56*s,tilt=-.32*s,n=16)
+    for x,y,z,r,h,d,c in [(24,413,164,11,6,7,2),(28,414,177,16,6,8.8,4),(28,412,178,13,6,6.5,5),(27,409,178,8,5,7,6),(27,406,177,4,3,5.6,4),(25,403,175,1.7,1,1.8,5)]:
+        ball((x-3)*s,y+7,z,r,h,d,c,lean=.56*s,tilt=-.32*s,n=16)
+
+# Dark nape, widening from the crown into the neck ruff
+loft([(0,486,110,3,4),(0,498,124,13,14),(0,517,148,19,20),
+      (0,531,169,25,23),(0,551,190,33,23),(0,572,211,42,24),
+      (0,589,230,51,22),(0,606,249,33,15),(0,618,262,2,2)],3,neck)
+for s in (-1,1):
+    for j in range(4):
+        lock((s*(8+j*7),502+21*j,123+24*j),
+             (s*(24+j*14),544+24*j,160+29*j),12+j*2,15,3,neck)
 
 B={}
 def bone(name,p,q,parent=None):B[name]=(pos(*p),pos(*q),parent)
@@ -241,4 +250,5 @@ ctx.objects.active=ob
 b.context.preferences.filepaths.save_version=0
 b.context.preferences.filepaths.file_preview_type='NONE'
 b.ops.wm.save_as_mainfile(filepath=out('wolf.blend'))
+
 
