@@ -27,7 +27,7 @@ export const GAMES: GameEntry[] = [
     id: "pet-openworld",
     title: "ペットとオープンワールド",
     description:
-      "Unreal Engine 5.9 の三人称ゲーム。広い地形をペットと一緒に走り回れます。",
+      "Unreal Engine 5.9 の三人称ゲーム。犬のペットと一緒に広い地形を走り回れます。",
     command: "games/pet-openworld/PetOpenWorld.uproject を Unreal Editor で開く",
     playHint: "ブラウザでは起動しません。README の手順で Unreal Editor から開いてください。",
   },

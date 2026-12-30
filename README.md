@@ -62,7 +62,7 @@ npm run dev:tetris
 
 ### ペットとオープンワールド
 
-Unreal Engine 5.9 で `games/pet-openworld/PetOpenWorld.uproject` を開きます。操作方法は [games/pet-openworld/README.md](games/pet-openworld/README.md) を参照してください。`.uasset` / `.umap` は Git LFS で管理しています。
+Unreal Engine 5.9 で `games/pet-openworld/PetOpenWorld.uproject` を開きます。ペットは `assets/models/dog/` の犬モデルです。操作方法は [games/pet-openworld/README.md](games/pet-openworld/README.md) を参照してください。`.uasset` / `.umap` は Git LFS で管理しています。
 
 `games/tetris` に移動して起動することもできます。
 

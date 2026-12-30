@@ -1,6 +1,6 @@
 # ペットとオープンワールド
 
-Unreal Engine 5.9 の三人称テンプレートを土台にした、ペットと一緒に走り回るシンプルなゲームです。外部アセットは使わず、テンプレートとエンジン同梱の BasicShapes だけで構成しています。
+Unreal Engine 5.9 の三人称テンプレートを土台にした、ペットと一緒に走り回るシンプルなゲームです。地形はエンジン同梱の BasicShapes で作り、ペットにはリポジトリ内の Blender 犬モデル (`assets/models/dog/dog.fbx`) を使います。
 
 ## 必要なもの
 
@@ -38,13 +38,21 @@ Unreal Engine 5.9 の三人称テンプレートを土台にした、ペット�
 | Space | ジャンプ |
 | Shift | ダッシュ |
 
-開始すると広い地面、起伏、木、岩が周囲に生成されます。オレンジ色のペットがプレイヤーを追いかけ、近づくと近くで待ちます。大きく離れると走って追いつきます。
+開始すると広い地面、起伏、木、岩が周囲に生成されます。犬のペットがプレイヤーを追いかけ、近づくと近くで待ちます。大きく離れると速く追いつきます。移動中は Walk、待っているときは Idle を再生します。速く追いかけるときは Walk の再生速度を上げます。
 
 ## 構成
 
 - `PetOpenWorld.uproject` … プロジェクト本体
 - `Content/` … Third Person テンプレートと共有パック（キャラクター、入力、レベル試作）
+- `Content/Pets/Dog/` … `dog.fbx` から取り込んだ Skeletal Mesh、Idle / Walk、マテリアル
 - `Source/PetOpenWorld/` … ワールド生成、ペット追従、ダッシュ、ゲームモード
+- `Tools/import_dog.py` … FBX を Skeletal Mesh として再インポートするエディタ用スクリプト
+
+## 犬モデルの再インポート
+
+```bat
+"C:\Users\tenta\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "D:\workspace\project\game-creator-2\games\pet-openworld\PetOpenWorld.uproject" -unattended -nopause -nosplash -ExecutePythonScript="D:\workspace\project\game-creator-2\games\pet-openworld\Tools\import_dog.py"
+```
 
 ## ビルド
 

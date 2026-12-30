@@ -4,7 +4,8 @@
 #include "GameFramework/Character.h"
 #include "PetFollower.generated.h"
 
-class UStaticMeshComponent;
+class UAnimSequence;
+class USkeletalMesh;
 
 UCLASS()
 class PETOPENWORLD_API APetFollower : public ACharacter
@@ -21,24 +22,28 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Pet")
 	float GetDistanceToTarget() const;
 
+	UFUNCTION(BlueprintPure, Category = "Pet")
+	bool IsPlayingWalkAnimation() const;
+
 protected:
 	virtual void BeginPlay() override;
 
 private:
-	void BuildSimpleBody();
-	void ApplyColor(UStaticMeshComponent* MeshComp, const FLinearColor& Color);
+	void SetupDogMesh();
+	void UpdateLocomotionAnimation(bool bFollowing);
+	void PlayLoopingAnimation(UAnimSequence* Animation, float PlayRate);
 
-	UPROPERTY(VisibleAnywhere, Category = "Pet")
-	TObjectPtr<UStaticMeshComponent> BodyMesh;
+	UPROPERTY()
+	TObjectPtr<USkeletalMesh> DogMeshAsset;
 
-	UPROPERTY(VisibleAnywhere, Category = "Pet")
-	TObjectPtr<UStaticMeshComponent> HeadMesh;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> IdleAnimation;
 
-	UPROPERTY(VisibleAnywhere, Category = "Pet")
-	TObjectPtr<UStaticMeshComponent> EarLeftMesh;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> WalkAnimation;
 
-	UPROPERTY(VisibleAnywhere, Category = "Pet")
-	TObjectPtr<UStaticMeshComponent> EarRightMesh;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> CurrentAnimation;
 
 	UPROPERTY()
 	TWeakObjectPtr<AActor> FollowTarget;
@@ -60,4 +65,7 @@ private:
 
 	UPROPERTY(EditAnywhere, Category = "Pet")
 	float RunSpeed = 980.f;
+
+	UPROPERTY(EditAnywhere, Category = "Pet")
+	float MoveAnimSpeedThreshold = 20.f;
 };
