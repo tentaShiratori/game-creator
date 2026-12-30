@@ -57,7 +57,7 @@ blender --background --python assets/models/dog/verify_dog.py
 
 ## Git LFS
 
-`*.blend` / `*.fbx` / `*.glb` は Git LFS で管理します。clone 後に実体が必要な場合は次を実行してください。
+`*.blend` / `*.fbx` / `*.glb` とプレビューの `*.png` は Git LFS で管理します。clone 後に実体が必要な場合は次を実行してください。
 
 ```powershell
 git lfs install

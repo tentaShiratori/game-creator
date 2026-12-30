@@ -1,6 +1,6 @@
 # Game Creator
 
-ゲームをゲーム単位で追加していくリポジトリです。各ゲームは `games/<ゲーム名>/` に閉じ、独立して開発・テストできます。
+ゲームをゲーム単位で追加していくリポジトリです。各ゲームは `games/<ゲーム名>/` に閉じ、独立して開発・テストできます。ブラウザゲームに加え、Godot と Unreal Engine のゲームも含みます。
 
 ## 全体構成
 
@@ -24,6 +24,9 @@ game-creator/
       scripts/
       assets/
       tools/
+      README.md
+    pet-openworld/      # Unreal Engine のペット散歩ゲーム
+      PetOpenWorld.uproject
       README.md
 ```
 
@@ -56,6 +59,10 @@ npm run dev:tetris
 ```
 
 `http://localhost:5174` を開いてください。操作方法とルールは [games/tetris/README.md](games/tetris/README.md) を参照してください。
+
+### ペットとオープンワールド
+
+Unreal Engine 5.9 で `games/pet-openworld/PetOpenWorld.uproject` を開きます。操作方法は [games/pet-openworld/README.md](games/pet-openworld/README.md) を参照してください。`.uasset` / `.umap` は Git LFS で管理しています。
 
 `games/tetris` に移動して起動することもできます。
 
@@ -154,10 +161,12 @@ Remove-Item Env:HOPDASH_CHECK
 
 Godot のゲームを足す場合は、`games/<ゲーム名>/project.godot` を置き、起動コマンドと README、`src/games.ts` への登録を行います。Web 書き出ししてブラウザで遊ぶ場合は、他ゲームと重ならない Vite ポートも指定します。
 
+Unreal Engine のゲームは `games/<ゲーム名>/` に `.uproject` を置き、ブラウザ用の `package.json` は不要です。`src/games.ts` には起動手順を `command` として書き、`port` は省略します。
+
 既存ゲームを雛形にする場合は、近い構成のゲームをコピーして中身を差し替えるのが早いです。ゲーム同士は依存させず、共通化したくなった処理だけ後から切り出してください。
 
 ## 共有アセット
 
 犬の 3D モデルは `assets/models/dog/` にあります。Blender 5.3 で `create_dog.py` を実行すると `.blend` / `.fbx` / `.glb` を再生成できます。手順は [assets/models/dog/README.md](assets/models/dog/README.md) を見てください。
 
-`*.blend` / `*.fbx` / `*.glb` は Git LFS 対象です。
+`*.uasset` / `*.umap` / `*.png` / `*.blend` / `*.fbx` / `*.glb` は Git LFS 対象です。
