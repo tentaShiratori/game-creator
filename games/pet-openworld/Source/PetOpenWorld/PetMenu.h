@@ -7,7 +7,8 @@
 class APetEvolutionStage;
 class APetFollower;
 class APlayerController;
-class STextBlock;
+
+enum class EPetMenuAction : uint8 { Evolve, Devolve, Quit };
 
 class FPetMenu : public IInputProcessor, public TSharedFromThis<FPetMenu>
 {
@@ -17,23 +18,23 @@ public:
 	void Update(float Delta);
 	virtual void Tick(float, FSlateApplication&, TSharedRef<ICursor>) override {}
 	virtual bool HandleKeyDownEvent(FSlateApplication& App, const FKeyEvent& Event) override;
-	FReply Click(int32 Index);
+	FReply Click(EPetMenuAction Action);
 	bool IsOpen() const { return Panel.IsValid(); }
 	bool IsPlaying() const { return bPlaying; }
 	float Elapsed() const { return Time; }
-	FString Label() const;
+	bool Offers(EPetMenuAction Action) const { return IsOpen() && Actions.Contains(Action); }
 
 private:
 	void Open();
 	void RemovePanel();
 	void Resume();
-	TSharedRef<SWidget> Button(int32 Index, const FString& Text);
+	TSharedRef<SWidget> Button(int32 Index);
 
 	TWeakObjectPtr<APlayerController> PC;
 	TWeakObjectPtr<APetFollower> Pet;
 	TWeakObjectPtr<APetEvolutionStage> Stage;
 	TSharedPtr<SWidget> Panel;
-	TSharedPtr<STextBlock> FirstLabel;
+	TArray<EPetMenuAction> Actions;
 	int32 Selected = 0;
 	bool bPlaying = false;
 	bool bLocked = false;

@@ -15,7 +15,36 @@
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
+namespace
+{
+	/** How each form is framed on the stage. */
+	struct FStageForm
+	{
+		/** Body height relative to the wolf, used to blend sizes while morphing. */
+		float Size;
+		float Focus;
+		float Distance;
+	};
+
+	FStageForm StageForm(EPetForm Form)
+	{
+		switch (Form)
+		{
+		case EPetForm::Dog: return { 0.74f, 37.f, 355.f };
+		case EPetForm::Wolf: return { 1.f, 52.f, 398.f };
+		case EPetForm::Werewolf: return { 1.61f, 96.f, 600.f };
+		default: return { 1.61f, 120.f, 750.f };  // Leaves room for the spear.
+		}
+	}
+
+	const FVector KeyPlace(150, -90, 195);
+	const FVector RimPlace(-105, 70, 135);
+	constexpr float KeyLumens = 350.f;
+	constexpr float RimLumens = 460.f;
+}
+
 APetEvolutionStage::APetEvolutionStage()
+	: From(EPetForm::Dog), To(EPetForm::Dog)
 {
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Origin")));
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
@@ -35,10 +64,11 @@ APetEvolutionStage::APetEvolutionStage()
 	Post.BloomIntensity = 0.65f;
 
 	Display = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Form"));
+	Weapon = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Weapon"));
 	Shell = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Void"));
 	Rings = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Circuit"));
 	Sparks = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Sparks"));
-	UMeshComponent* Parts[] = { Display.Get(), Shell.Get(), Rings.Get(), Sparks.Get() };
+	UMeshComponent* Parts[] = { Display.Get(), Weapon.Get(), Shell.Get(), Rings.Get(), Sparks.Get() };
 	for (UMeshComponent* Part : Parts)
 	{
 		Part->SetupAttachment(RootComponent);
@@ -46,27 +76,23 @@ APetEvolutionStage::APetEvolutionStage()
 		Part->SetCastShadow(false);
 		Part->SetCanEverAffectNavigation(false);
 	}
-	Shell->SetRelativeScale3D(FVector(13.f));
+	Weapon->SetVisibility(false);
 	Display->SetTickableWhenPaused(true);
 
-	UPointLightComponent* Key = CreateDefaultSubobject<UPointLightComponent>(TEXT("Key"));
+	Key = CreateDefaultSubobject<UPointLightComponent>(TEXT("Key"));
 	Key->SetupAttachment(RootComponent);
-	Key->SetRelativeLocation(FVector(150, -90, 195));
 	Key->SetMobility(EComponentMobility::Movable);
 	Key->SetIntensityUnits(ELightUnits::Lumens);
-	Key->SetIntensity(350.f);
 	Key->SetCastShadows(false);
-	UPointLightComponent* Rim = CreateDefaultSubobject<UPointLightComponent>(TEXT("Rim"));
+	Rim = CreateDefaultSubobject<UPointLightComponent>(TEXT("Rim"));
 	Rim->SetupAttachment(RootComponent);
-	Rim->SetRelativeLocation(FVector(-105, 70, 135));
 	Rim->SetLightColor(FLinearColor(0.2f, 0.65f, 1.f));
 	Rim->SetMobility(EComponentMobility::Movable);
 	Rim->SetIntensityUnits(ELightUnits::Lumens);
-	Rim->SetIntensity(460.f);
 	Rim->SetCastShadows(false);
 }
 
-bool APetEvolutionStage::Start(APlayerController* Controller, APetFollower* Follower)
+bool APetEvolutionStage::Start(APlayerController* Controller, APetFollower* Follower, EPetForm Target)
 {
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	UMaterialInterface* Back = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Evolution/M_Void.M_Void"));
@@ -82,7 +108,9 @@ bool APetEvolutionStage::Start(APlayerController* Controller, APetFollower* Foll
 
 	PC = Controller;
 	Pet = Follower;
-	bWasWolf = Pet->IsWolf();
+	From = Pet->GetForm();
+	To = Target;
+	Weapon->SetStaticMesh(Pet->GetWeapon()->GetStaticMesh());
 	bPetHidden = Pet->IsHidden();
 	OldView = PC->GetViewTarget();
 	bMoveCamera = GetWorld()->bIsCameraMoveableWhenPaused;
@@ -103,7 +131,7 @@ bool APetEvolutionStage::Start(APlayerController* Controller, APetFollower* Foll
 	Shell->SetMaterial(0, Sky);
 	Rings->SetMaterial(0, Lines);
 	Sparks->SetMaterial(0, Stars);
-	ShowForm(bWasWolf);
+	ShowForm(From);
 	bStarted = true;
 	PC->SetViewTarget(this);
 	PC->PlayerCameraManager->SetGameCameraCutThisFrame();
@@ -111,11 +139,13 @@ bool APetEvolutionStage::Start(APlayerController* Controller, APetFollower* Foll
 	return true;
 }
 
-void APetEvolutionStage::ShowForm(bool bWolf)
+void APetEvolutionStage::ShowForm(EPetForm Form)
 {
-	Display->SetSkeletalMeshAsset(Pet->FormMesh(bWolf));
-	Display->PlayAnimation(Pet->FormIdle(bWolf), true);
+	Display->SetSkeletalMeshAsset(Pet->FormMesh(Form));
+	Display->PlayAnimation(Pet->FormIdle(Form), true);
 	Display->SetOverlayMaterial(Aura);
+	Weapon->SetOverlayMaterial(Aura);
+	APetFollower::FitWeapon(Weapon, Display, Form);
 }
 
 void APetEvolutionStage::DrawEnergy(float Time, float Charge, float Burst)
@@ -179,8 +209,8 @@ void APetEvolutionStage::Advance(float Seconds)
 
 	if (!bSwapped && Seconds >= 3.75f)
 	{
-		bSwapped = Pet->SetWolf(!bWasWolf);
-		ShowForm(!bWasWolf);
+		bSwapped = Pet->SetForm(To);
+		ShowForm(Pet->GetForm());
 	}
 
 	auto Ease = [Seconds](float From, float To) { return FMath::SmoothStep(From, To, Seconds); };
@@ -189,8 +219,9 @@ void APetEvolutionStage::Advance(float Seconds)
 	const float Glow = Ease(1.45f, 3.25f) - Ease(4.65f, 5.55f);
 	const float Flash = Ease(3.57f, 3.78f) - Ease(3.78f, 4.18f) + 0.58f * (Ease(4.75f, 4.9f) - Ease(4.9f, 5.3f));
 	const float Morph = Ease(3.05f, 4.55f);
-	const float WolfWeight = bWasWolf ? 1.f - Morph : Morph;
-	const float Scale = FMath::Lerp(0.74f, 1.f, WolfWeight) / (Pet->IsWolf() ? 1.f : 0.74f);
+	const FStageForm A = StageForm(From);
+	const FStageForm B = StageForm(To);
+	const float Scale = FMath::Lerp(A.Size, B.Size, Morph) / StageForm(Pet->GetForm()).Size;
 	Display->SetRelativeScale3D(FVector(Scale));
 	Display->SetRelativeLocation(FVector(0, 0, Charge * 18.f));
 	const float Turns = Ease(0.25f, 6.05f);
@@ -199,8 +230,19 @@ void APetEvolutionStage::Advance(float Seconds)
 	Sky->SetVectorParameterValue(TEXT("Tint"), FLinearColor(0.04f + Charge, 0.32f + 0.65f * Charge, 1.2f + Charge * 3.f));
 	DrawEnergy(Seconds, Charge, Burst);
 
-	const float Focus = 37.f + 15.f * WolfWeight + Charge * 15.f;
-	const float Distance = 355.f + 43.f * WolfWeight - 45.f * Ease(0.f, 5.85f);
+	// Grow the set with the camera distance so tall forms get the same composition as the wolf.
+	const float BaseDistance = FMath::Lerp(A.Distance, B.Distance, Morph);
+	const float Room = FMath::Max(1.f, BaseDistance / StageForm(EPetForm::Wolf).Distance);
+	Shell->SetRelativeScale3D(FVector(13.f * Room));
+	Rings->SetRelativeScale3D(FVector(Room));
+	Sparks->SetRelativeScale3D(FVector(Room));
+	Key->SetRelativeLocation(KeyPlace * Room);
+	Rim->SetRelativeLocation(RimPlace * Room);
+	Key->SetIntensity(KeyLumens * Room * Room);
+	Rim->SetIntensity(RimLumens * Room * Room);
+
+	const float Focus = FMath::Lerp(A.Focus, B.Focus, Morph) + Charge * 15.f;
+	const float Distance = BaseDistance - 45.f * Room * Ease(0.f, 5.85f);
 	Camera->SetRelativeLocation(FVector(Distance, 0, Focus + 58.f));
 	Camera->SetRelativeRotation(FVector(-Distance, 0, -58.f).Rotation());
 	APlayerCameraManager* Manager = PC->PlayerCameraManager;

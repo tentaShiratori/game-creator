@@ -57,7 +57,7 @@ $blender = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 
 ## 既知の制限
 
-- 確認は Blender での読み直しまでです。**Unreal Engine での表示は未確認**です。
+- Unreal Engine では [pet-openworld](../../../games/pet-openworld/) で待機、歩行、槍の持ち方を確認しています。FBX の骨は 100 倍の倍率を持つので、槍を骨に付けるときは倍率を打ち消してください。
 - FBX は粗さと金属のテクスチャを持ちません。エンジン側で `_orm.png` をつないでください。
 - 口を開ける骨と、まばたきはありません。
 - 体の UV は左右で共有しているので、片側だけの傷や模様は描けません。

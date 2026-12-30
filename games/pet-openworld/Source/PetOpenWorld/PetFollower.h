@@ -6,6 +6,26 @@
 
 class UAnimSequence;
 class USkeletalMesh;
+class UStaticMeshComponent;
+
+/** Evolution order. The menu moves one step at a time. */
+enum class EPetForm : uint8 { Dog, Wolf, Werewolf, CyborgWerewolf, Count };
+
+/** Loaded assets of one form. The fixed sizes live in PetFollower.cpp. */
+USTRUCT()
+struct FPetFormAssets
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TObjectPtr<USkeletalMesh> Mesh;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> Idle;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> Walk;
+};
 
 UCLASS()
 class PETOPENWORLD_API APetFollower : public ACharacter
@@ -17,10 +37,16 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
-	bool IsWolf() const { return bWolf; }
-	bool SetWolf(bool bNewWolf);
-	USkeletalMesh* FormMesh(bool bForWolf) const;
-	UAnimSequence* FormIdle(bool bForWolf) const;
+	EPetForm GetForm() const { return Form; }
+	bool CanEvolve() const { return Form != EPetForm::CyborgWerewolf; }
+	bool CanDevolve() const { return Form != EPetForm::Dog; }
+	bool SetForm(EPetForm NewForm);
+	static const TCHAR* FormName(EPetForm InForm);
+	USkeletalMesh* FormMesh(EPetForm InForm) const { return Forms[static_cast<int32>(InForm)].Mesh; }
+	UAnimSequence* FormIdle(EPetForm InForm) const { return Forms[static_cast<int32>(InForm)].Idle; }
+	UStaticMeshComponent* GetWeapon() const { return Weapon; }
+	/** Shows the spear in the hand of the cyborg and hides it for every other form. */
+	static void FitWeapon(UStaticMeshComponent* Part, USkeletalMeshComponent* Holder, EPetForm InForm);
 	bool HasForms() const;
 	void ReturnBesideTarget();
 
@@ -40,16 +66,13 @@ private:
 	void UpdateCameraVisibility(UWorld* World, ELevelTick TickType, float Delta);
 	TWeakObjectPtr<APlayerController> HiddenFor;
 
-	bool bWolf = false;
+	EPetForm Form = EPetForm::Dog;
 
 	UPROPERTY()
-	TObjectPtr<USkeletalMesh> WolfMeshAsset;
+	FPetFormAssets Forms[static_cast<int32>(EPetForm::Count)];
 
 	UPROPERTY()
-	TObjectPtr<UAnimSequence> WolfIdle;
-
-	UPROPERTY()
-	TObjectPtr<UAnimSequence> WolfWalk;
+	TObjectPtr<UStaticMeshComponent> Weapon;
 
 	void SetupFormMesh();
 	void UpdateLocomotionAnimation(float DeltaSeconds);
@@ -61,15 +84,6 @@ private:
 	float StillTime = 0.f;
 	bool bPursuing = false;
 	void PlayLoopingAnimation(UAnimSequence* Animation, float PlayRate);
-
-	UPROPERTY()
-	TObjectPtr<USkeletalMesh> DogMeshAsset;
-
-	UPROPERTY()
-	TObjectPtr<UAnimSequence> IdleAnimation;
-
-	UPROPERTY()
-	TObjectPtr<UAnimSequence> WalkAnimation;
 
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> CurrentAnimation;
