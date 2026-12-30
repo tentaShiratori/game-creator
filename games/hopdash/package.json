@@ -1,0 +1,9 @@
+{
+  "name": "hopdash",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "godot --path .",
+    "check": "godot_console --headless --path . --quit-after 2"
+  }
+}

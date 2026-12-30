@@ -7,13 +7,16 @@ if (!app) {
 }
 
 const cards = GAMES.map((game) => {
-  const href = `http://localhost:${game.port}/`;
+  const play =
+    game.port != null
+      ? `<a class="play" href="http://localhost:${game.port}/">プレイする</a>`
+      : `<p class="hint">${game.playHint ?? "このゲームは専用の起動コマンドで遊びます。"}</p>`;
   return `
     <article class="card">
       <h2>${game.title}</h2>
       <p>${game.description}</p>
       <p class="meta">起動: <code>${game.command}</code></p>
-      <a class="play" href="${href}">プレイする</a>
+      ${play}
     </article>
   `;
 }).join("");
@@ -21,7 +24,7 @@ const cards = GAMES.map((game) => {
 app.innerHTML = `
   <main>
     <h1>Game Creator</h1>
-    <p class="lead">遊びたいゲームを起動してから「プレイする」を押してください。</p>
+    <p class="lead">遊びたいゲームを起動してから遊んでください。ブラウザゲームは「プレイする」を押します。</p>
     <section class="grid">${cards}</section>
   </main>
 `;

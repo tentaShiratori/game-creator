@@ -1,6 +1,6 @@
 # Game Creator
 
-ブラウザゲームをゲーム単位で追加していくリポジトリです。各ゲームは `games/<ゲーム名>/` に閉じ、独立して開発・テストできます。
+ゲームをゲーム単位で追加していくリポジトリです。各ゲームは `games/<ゲーム名>/` に閉じ、独立して開発・テストできます。
 
 ## 全体構成
 
@@ -10,16 +10,22 @@ game-creator/
   index.html            # ゲーム一覧ランチャー
   src/                  # ランチャー（ゲーム登録は src/games.ts）
   games/
-    tetris/             # テトリス本体
+    tetris/             # テトリス本体（TypeScript + Phaser）
       package.json
       src/
       tests/
       README.md
+    hopdash/            # ホップダッシュ（Godot 4 + GDScript）
+      project.godot
+      scenes/
+      scripts/
+      README.md
 ```
 
 - ルートの `npm run dev` はゲーム一覧ページを起動します（`http://localhost:5173`）
-- 各ゲームは自分の `package.json` を持ち、Vite のポートもゲームごとに分けます
+- ブラウザゲームは自分の `package.json` を持ち、Vite のポートもゲームごとに分けます
 - 依存関係はルートで一度 `npm install` すれば、workspaces 経由で各ゲームにも入ります
+- Godot のゲームは `project.godot` を Godot 4 で開いて遊びます
 
 ## 起動方法
 
@@ -52,6 +58,29 @@ cd games/tetris
 npm run dev
 ```
 
+### ホップダッシュ
+
+Godot 4 が必要です。このリポジトリの動作確認には **Godot Engine 4.8.stable** を使いました。入手方法は winget です。
+
+```bash
+winget install --id GodotEngine.GodotEngine -e
+```
+
+起動:
+
+```bash
+npm run dev:hopdash
+```
+
+Godot エディタで `games/hopdash/project.godot` を開いて再生しても遊べます。操作方法とルールは [games/hopdash/README.md](games/hopdash/README.md) を参照してください。
+
+| キー | 動作 |
+| --- | --- |
+| ← → / A D | 左右移動 |
+| Space / Z | ジャンプ（押した長さで高さが変わる） |
+| Shift / X | ダッシュ |
+| R / Enter | クリア後・ゲームオーバー後のリスタート |
+
 本番用ビルド:
 
 ```bash
@@ -78,9 +107,18 @@ cd games/tetris
 npm test run tests/bag.test.ts
 ```
 
+ホップダッシュのヘッドレス確認:
+
+```powershell
+cd games/hopdash
+$env:HOPDASH_CHECK = "1"
+godot_console --headless --path .
+Remove-Item Env:HOPDASH_CHECK
+```
+
 ## 新しいゲームの追加方法
 
-1. `games/<ゲーム名>/` を作る。最低限、次のファイルを置く。
+1. `games/<ゲーム名>/` を作る。ブラウザゲームなら最低限、次のファイルを置く。
    - `package.json`（`"name"` はフォルダ名と同じにする。例: `"snake"`）
    - `index.html`
    - `vite.config.ts`（他ゲームと重ならない `server.port` を指定する）
@@ -95,7 +133,9 @@ npm test run tests/bag.test.ts
    "build:snake": "npm run build -w snake"
    ```
 
-4. `src/games.ts` の `GAMES` に、タイトル・説明・ポート・起動コマンドを1件追加する。
+4. `src/games.ts` の `GAMES` に、タイトル・説明・起動コマンドを1件追加する。ブラウザゲームなら `port` も書く。
 5. ルートの README に、そのゲームの起動コマンドを追記する。
 
-既存ゲームを雛形にする場合は、`games/tetris/` をコピーして中身を差し替えるのが早いです。ゲーム同士は依存させず、共通化したくなった処理だけ後から切り出してください。
+Godot のゲームを足す場合は、`games/<ゲーム名>/project.godot` を置き、起動コマンドと README、`src/games.ts` への登録を行います。ブラウザの Vite ポートは不要です。
+
+既存ゲームを雛形にする場合は、近い構成のゲームをコピーして中身を差し替えるのが早いです。ゲーム同士は依存させず、共通化したくなった処理だけ後から切り出してください。
