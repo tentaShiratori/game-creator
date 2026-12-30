@@ -1,6 +1,6 @@
 # ペットとオープンワールド
 
-Unreal Engine 5.9 の三人称テンプレートを土台にした、ペットと一緒に走り回るシンプルなゲームです。地形はエンジン同梱の BasicShapes で作り、ペットにはリポジトリ内の Blender 犬モデル (`assets/models/dog/dog.fbx`) を使います。
+Unreal Engine 5.9 の三人称テンプレートを土台にした、ペットと一緒に走り回るシンプルなゲームです。地形はエンジン同梱の BasicShapes で作り、少年が犬やオオカミと一緒に冒険します。
 
 ## 必要なもの
 
@@ -17,18 +17,6 @@ Unreal Engine 5.9 の三人称テンプレートを土台にした、ペット�
 3. 初回はモジュールのビルド確認が出たら Yes を選ぶ
 4. マップ `Lvl_ThirdPerson` が開いたら、ツールバーの Play を押す
 
-コマンドラインからエディタを開く例:
-
-```bat
-"C:\Users\tenta\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "D:\workspace\project\game-creator-2\games\pet-openworld\PetOpenWorld.uproject"
-```
-
-スタンドアロンで遊ぶ例:
-
-```bat
-"C:\Users\tenta\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "D:\workspace\project\game-creator-2\games\pet-openworld\PetOpenWorld.uproject" -game -windowed -ResX=1280 -ResY=720
-```
-
 ## 遊び方
 
 | 操作 | 動作 |
@@ -37,25 +25,58 @@ Unreal Engine 5.9 の三人称テンプレートを土台にした、ペット�
 | マウス | カメラ |
 | Space | ジャンプ |
 | Shift | ダッシュ |
+| Tab | メニューを開く・閉じる |
+| ↑ / ↓、Enter | メニューの選択・決定 |
 
-開始すると広い地面、起伏、木、岩が周囲に生成されます。犬のペットがプレイヤーを追いかけ、近づくと近くで待ちます。大きく離れると速く追いつきます。移動中は Walk、待っているときは Idle を再生します。速く追いかけるときは Walk の再生速度を上げます。
+犬はプレイヤーを追いかけ、近づくと立ち止まります。メニューの「進化」で犬がオオカミに、「退化」でオオカミが犬に戻ります。演出中は操作できません。「デスクトップに戻る」でゲームを終了します。メニューはマウスでも操作できます。
 
 ## 構成
 
-- `PetOpenWorld.uproject` … プロジェクト本体
-- `Content/` … Third Person テンプレートと共有パック（キャラクター、入力、レベル試作）
-- `Content/Pets/Dog/` … `dog.fbx` から取り込んだ Skeletal Mesh、Idle / Walk、マテリアル
-- `Source/PetOpenWorld/` … ワールド生成、ペット追従、ダッシュ、ゲームモード
-- `Tools/import_dog.py` … FBX を Skeletal Mesh として再インポートするエディタ用スクリプト
+- `PetOpenWorld.uproject` はプロジェクト本体です。
+- `Source/PetOpenWorld/` にワールド生成、少年のアニメーション、ペットの追従、メニュー、進化演出、自動検証の C++ コードがあります。
+- `Content/Characters/Boy/` と `Content/Pets/` に少年、犬、オオカミのモデルとアニメーション、`Content/Evolution/` に演出用マテリアルがあります。
+- `Tools/` にモデルの取り込みやアセット生成に使うエディタ用 Python スクリプトがあります。
 
-## 犬モデルの再インポート
+## ビルドとアセット生成
 
-```bat
-"C:\Users\tenta\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "D:\workspace\project\game-creator-2\games\pet-openworld\PetOpenWorld.uproject" -unattended -nopause -nosplash -ExecutePythonScript="D:\workspace\project\game-creator-2\games\pet-openworld\Tools\import_dog.py"
+リポジトリのルートから PowerShell で実行します。既存のアセットを使う場合、生成手順は省略できます。再生成するときはエディタを閉じてください。
+
+```powershell
+$ue = "$env:USERPROFILE\Epic Games\UE_5.9\Engine"
+$game = (Resolve-Path games\pet-openworld).Path
+$project = "$game\PetOpenWorld.uproject"
+& "$ue\Build\BatchFiles\Build.bat" PetOpenWorldEditor Win64 Development "-Project=$project" -WaitMutex
+if ($LASTEXITCODE) { throw "ビルド失敗" }
+
+foreach ($script in 'import_boy.py','import_wolf.py','setup_boy_player.py','create_evolution_assets.py') {
+    & "$ue\Binaries\Win64\UnrealEditor-Cmd.exe" $project -unattended -nopause -nosplash "-ExecutePythonScript=$game\Tools\$script"
+    if ($LASTEXITCODE) { throw "$script 失敗" }
+}
 ```
 
-## ビルド
+- 少年の FBX を再生成する場合は、取り込み前にリポジトリのルートで `blender -b --factory-startup --python-exit-code 1 --python assets/models/boy-claude/export_boy_ue.py` を実行します。
+- `Tools/import_boy.py` は `assets/models/boy-claude/boy_ue.fbx` から少年のメッシュ、マテリアル、待機・歩行アニメーションを `/Game/Characters/Boy` に取り込みます。
+- `Tools/import_wolf.py` は `assets/models/wolf-claude/wolf.fbx` からオオカミを `/Game/Pets/Wolf` に取り込みます。
+- `Tools/setup_boy_player.py` はテンプレートの動きを少年用に変換し、プレイヤーのブループリントに設定します。
+- `Tools/create_evolution_assets.py` は演出用の背景、光の輪、粒子、発光用マテリアルを `/Game/Evolution` に生成します。
+- 既存の犬を再取り込みする場合は、同じ方法で `Tools/import_dog.py` を実行します。
 
-```bat
-"C:\Users\tenta\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" PetOpenWorldEditor Win64 Development -Project="D:\workspace\project\game-creator-2\games\pet-openworld\PetOpenWorld.uproject" -WaitMutex
+## スタンドアロン起動と自動検証
+
+上で設定した変数を使います。遊ぶ場合は最初の起動コマンドを実行します。自動検証では各モードが終了するまで待ちます。
+
+```powershell
+$editor = "$ue\Binaries\Win64\UnrealEditor.exe"
+& $editor $project -game -windowed -ResX=1280 -ResY=720
 ```
+
+```powershell
+foreach ($mode in 'PetOpenWorldVerify','PetEvolutionVerify','PlayerBoyVerify') {
+    Start-Process -FilePath $editor -ArgumentList "`"$project`" -game -windowed -ResX=1280 -ResY=720 -unattended -$mode" -Wait
+    Get-Content "$game\Saved\$mode\result.txt" -Encoding UTF8
+}
+```
+
+`-PlayerBoyVerify` は少年の待機・歩行・走行・ジャンプ・着地と通常のカメラ表示を検証し、画像と判定結果を `Saved/PlayerBoyVerify` に保存します。
+
+`Saved/PetOpenWorldVerify` には移動・追従テスト、`Saved/PetEvolutionVerify` にはメニュー、進化・退化、ゲーム復帰後の画像と判定結果が保存されます。`result.txt` の `success=true` を確認してください。日本語の表示、発光の強さ、足元の位置は画像でも確認してください。

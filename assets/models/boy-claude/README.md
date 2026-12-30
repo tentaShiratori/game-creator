@@ -12,6 +12,7 @@
 | `render_preview.py` | プレビュー画像の作成 (`create_boy.py` の最後に自動で実行) |
 | `verify_boy.py` | blend / fbx / glb の検査 |
 | `boy.blend` `boy.fbx` `boy.glb` | モデル本体 (テクスチャ入り) |
+| `export_boy_ue.py` `boy_ue.fbx` | Unreal Engine 用の書き出し (1 単位 = 1cm)。`boy.fbx` は骨組みに 100 倍のスケールが入るため、UE で動きを移すと縮む |
 | `textures/boy_basecolor.png` | ベースカラー 2048×2048 |
 | `preview/front, side, back.png` | 三面図と同じ縮尺の平行投影 |
 | `preview/three_quarter*.png` `face.png` | 斜め前・斜め後ろ・顔 |

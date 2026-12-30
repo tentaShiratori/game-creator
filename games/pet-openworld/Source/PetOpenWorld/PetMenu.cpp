@@ -1,0 +1,238 @@
+#include "PetMenu.h"
+
+#include "PetEvolutionStage.h"
+#include "PetFollower.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SViewport.h"
+#include "Widgets/Text/STextBlock.h"
+
+FPetMenu::FPetMenu(APlayerController* Controller, APetFollower* Follower)
+	: PC(Controller), Pet(Follower)
+{
+}
+
+bool FPetMenu::HandleKeyDownEvent(FSlateApplication& App, const FKeyEvent& Event)
+{
+	if (!PC.IsValid() || !PC->GetWorld()->GetGameViewport())
+	{
+		return false;
+	}
+	// In PIE the editor shares this Slate application with the game.
+	if (!bLocked && PC->GetWorld()->WorldType == EWorldType::PIE)
+	{
+		const TSharedPtr<SViewport> Viewport = PC->GetWorld()->GetGameViewport()->GetGameViewportWidget();
+		if (!Viewport || (!Viewport->HasKeyboardFocus() && !Viewport->HasFocusedDescendants()))
+		{
+			return false;
+		}
+	}
+	const FKey Key = Event.GetKey();
+	if (Key == EKeys::Tab && !Event.IsAltDown() && !Event.IsControlDown())
+	{
+		if (!Event.IsRepeat() && !bPlaying)
+		{
+			if (IsOpen())
+			{
+				Resume();
+			}
+			else if (Pet.IsValid() && !UGameplayStatics::IsGamePaused(PC.Get()))
+			{
+				Open();
+			}
+		}
+		return true;
+	}
+	if (IsOpen() && (Key == EKeys::Up || Key == EKeys::Down))
+	{
+		Selected = 1 - Selected;
+		return true;
+	}
+	if (IsOpen() && Key == EKeys::Enter)
+	{
+		if (!Event.IsRepeat())
+		{
+			Click(Selected);
+		}
+		return true;
+	}
+	return false;
+}
+
+TSharedRef<SWidget> FPetMenu::Button(int32 Index, const FString& Text)
+{
+	TSharedRef<STextBlock> Caption = SNew(STextBlock)
+		.Text(FText::FromString(Text))
+		.Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 23))
+		.ColorAndOpacity(FLinearColor::White);
+	if (Index == 0)
+	{
+		FirstLabel = Caption;
+	}
+	return SNew(SBox).HeightOverride(68.f)
+	[
+		SNew(SButton)
+		.IsFocusable(false)
+		.HAlign(HAlign_Center)
+		.VAlign(VAlign_Center)
+		.ButtonColorAndOpacity_Lambda([Weak = AsWeak(), Index]()
+		{
+			const TSharedPtr<FPetMenu> Menu = Weak.Pin();
+			return FSlateColor(Menu && Menu->Selected == Index
+				? FLinearColor(0.015f, 0.52f, 0.78f) : FLinearColor(0.09f, 0.15f, 0.26f));
+		})
+		.OnHovered_Lambda([Weak = AsWeak(), Index]()
+		{
+			if (const TSharedPtr<FPetMenu> Menu = Weak.Pin())
+			{
+				Menu->Selected = Index;
+			}
+		})
+		.OnClicked(AsShared(), &FPetMenu::Click, Index)
+		[ Caption ]
+	];
+}
+
+FString FPetMenu::Label() const
+{
+	return FirstLabel ? FirstLabel->GetText().ToString() : FString();
+}
+
+void FPetMenu::Open()
+{
+	if (!UGameplayStatics::SetGamePaused(PC.Get(), true))
+	{
+		return;
+	}
+	bLocked = true;
+	bCursor = PC->bShowMouseCursor;
+	PC->SetIgnoreMoveInput(true);
+	PC->SetIgnoreLookInput(true);
+	PC->FlushPressedKeys();
+	Selected = 0;
+	const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
+	Panel = SNew(SBorder)
+		.BorderImage(White)
+		.BorderBackgroundColor(FLinearColor(0.003f, 0.008f, 0.025f, 0.68f))
+		.HAlign(HAlign_Center)
+		.VAlign(VAlign_Center)
+		[
+			SNew(SBox).WidthOverride(440.f)
+			[
+				SNew(SBorder)
+				.BorderImage(White)
+				.BorderBackgroundColor(FLinearColor(0.04f, 0.63f, 0.9f))
+				.Padding(2.f)
+				[
+					SNew(SBorder)
+					.BorderImage(White)
+					.BorderBackgroundColor(FLinearColor(0.012f, 0.026f, 0.065f))
+					.Padding(24.f)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 14)
+						[ Button(0, Pet->IsWolf() ? TEXT("退化") : TEXT("進化")) ]
+						+ SVerticalBox::Slot().AutoHeight()
+						[ Button(1, TEXT("デスクトップに戻る")) ]
+					]
+				]
+			]
+		];
+	PC->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Panel.ToSharedRef(), 1000);
+	PC->bShowMouseCursor = true;
+	PC->SetInputMode(FInputModeUIOnly().SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
+}
+
+void FPetMenu::RemovePanel()
+{
+	if (Panel && PC.IsValid() && PC->GetWorld()->GetGameViewport())
+	{
+		PC->GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(Panel.ToSharedRef());
+	}
+	Panel.Reset();
+	FirstLabel.Reset();
+}
+
+void FPetMenu::Resume()
+{
+	RemovePanel();
+	bPlaying = false;
+	if (bLocked && PC.IsValid())
+	{
+		PC->bShowMouseCursor = bCursor;
+		PC->SetInputMode(FInputModeGameOnly());
+		PC->FlushPressedKeys();
+		PC->SetIgnoreMoveInput(false);
+		PC->SetIgnoreLookInput(false);
+		UGameplayStatics::SetGamePaused(PC.Get(), false);
+	}
+	bLocked = false;
+}
+
+FReply FPetMenu::Click(int32 Index)
+{
+	if (Index == 1)
+	{
+		UKismetSystemLibrary::QuitGame(PC.Get(), PC.Get(), EQuitPreference::Quit, false);
+	}
+	else if (IsOpen() && PC.IsValid())
+	{
+		RemovePanel();
+		PC->bShowMouseCursor = false;
+		Stage = PC->GetWorld()->SpawnActor<APetEvolutionStage>(FVector(0, 0, 55000), FRotator::ZeroRotator);
+		if (Stage.IsValid() && Stage->Start(PC.Get(), Pet.Get()))
+		{
+			Time = 0.f;
+			bPlaying = true;
+		}
+		else
+		{
+			Shutdown();
+		}
+	}
+	return FReply::Handled();
+}
+
+void FPetMenu::Update(float Delta)
+{
+	if (!bPlaying)
+	{
+		return;
+	}
+	Time += Delta;
+	if (Stage.IsValid() && Time < 7.35f)
+	{
+		Stage->Advance(Time);
+		return;
+	}
+	const bool bFinished = Stage.IsValid();
+	if (bFinished && Pet.IsValid())
+	{
+		Pet->ReturnBesideTarget();
+	}
+	Shutdown();
+	if (bFinished && PC.IsValid() && PC->PlayerCameraManager)
+	{
+		PC->PlayerCameraManager->StartCameraFade(1.f, 0.f, 0.4f, FLinearColor::Black, false, false);
+	}
+}
+
+void FPetMenu::Shutdown()
+{
+	if (Stage.IsValid())
+	{
+		Stage->Destroy();
+	}
+	Stage.Reset();
+	Resume();
+}
