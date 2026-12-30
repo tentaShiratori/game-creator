@@ -1,63 +1,101 @@
-# テトリス
+# Game Creator
 
-ブラウザで遊べる標準的なテトリスです。TypeScript + Vite + Phaser 3 で実装しています。
+ブラウザゲームをゲーム単位で追加していくリポジトリです。各ゲームは `games/<ゲーム名>/` に閉じ、独立して開発・テストできます。
+
+## 全体構成
+
+```
+game-creator/
+  package.json          # npm workspaces とランチャー用スクリプト
+  index.html            # ゲーム一覧ランチャー
+  src/                  # ランチャー（ゲーム登録は src/games.ts）
+  games/
+    tetris/             # テトリス本体
+      package.json
+      src/
+      tests/
+      README.md
+```
+
+- ルートの `npm run dev` はゲーム一覧ページを起動します（`http://localhost:5173`）
+- 各ゲームは自分の `package.json` を持ち、Vite のポートもゲームごとに分けます
+- 依存関係はルートで一度 `npm install` すれば、workspaces 経由で各ゲームにも入ります
 
 ## 起動方法
 
-Node.js が入っている Windows 環境で、リポジトリのルートから次を実行します。
+Node.js が入っている Windows 環境で、リポジトリのルートから実行します。
 
 ```bash
 npm install
+```
+
+### ゲーム一覧
+
+```bash
 npm run dev
 ```
 
-表示された URL（通常は `http://localhost:5173`）をブラウザで開いてください。
+`http://localhost:5173` を開くと、登録済みゲームの一覧が表示されます。
 
-本番用ビルドは次のとおりです。
+### テトリス
+
+```bash
+npm run dev:tetris
+```
+
+`http://localhost:5174` を開いてください。操作方法とルールは [games/tetris/README.md](games/tetris/README.md) を参照してください。
+
+`games/tetris` に移動して起動することもできます。
+
+```bash
+cd games/tetris
+npm run dev
+```
+
+本番用ビルド:
 
 ```bash
 npm run build
-npm run preview
+npm run build:tetris
 ```
 
 ## テスト
 
-ゲームロジックは Phaser から独立した TypeScript モジュールです。ファイル単位で実行します。
+ゲームのテストは、そのゲームのフォルダ単位で実行します。ファイルを指定してください。
 
 ```bash
-npm test run tests/bag.test.ts
-npm test run tests/board.test.ts
-npm test run tests/srs.test.ts
-npm test run tests/scoring.test.ts
-npm test run tests/tetris.test.ts
+npm test run tests/bag.test.ts -w tetris
+npm test run tests/board.test.ts -w tetris
+npm test run tests/srs.test.ts -w tetris
+npm test run tests/scoring.test.ts -w tetris
+npm test run tests/tetris.test.ts -w tetris
 ```
 
-## 操作方法
+`games/tetris` 内でも同じです。
 
-| キー | 動作 |
-| --- | --- |
-| ← / → | 左右移動 |
-| ↓ | ソフトドロップ |
-| Space | ハードドロップ |
-| Z | 左回転 |
-| X / ↑ | 右回転 |
-| C / Shift | ホールド |
-| P / Esc | 一時停止 / 再開 |
-| R / Enter | ゲームオーバー後のリスタート |
+```bash
+cd games/tetris
+npm test run tests/bag.test.ts
+```
 
-画面左側にホールド、右側に NEXT（3つ）、スコア、レベル、消去ライン数を表示します。落下位置はゴーストピースで確認できます。
+## 新しいゲームの追加方法
 
-## ルール
+1. `games/<ゲーム名>/` を作る。最低限、次のファイルを置く。
+   - `package.json`（`"name"` はフォルダ名と同じにする。例: `"snake"`）
+   - `index.html`
+   - `vite.config.ts`（他ゲームと重ならない `server.port` を指定する）
+   - `tsconfig.json`
+   - `src/`
+   - 必要なら `tests/` と `README.md`
+2. ルートで `npm install` する。`games/*` が workspace なので、新しいフォルダは自動で対象になる。
+3. ルートの `package.json` に起動用スクリプトを足す。
 
-- 盤面は 10×20
-- テトリミノは I, O, T, S, Z, J, L の7種
-- 出現順は 7-bag ランダマイザ
-- 回転は SRS（ウォールキックあり）
-- 10ライン消去ごとにレベルが上がり、落下速度が速くなる
-- スコアはライン消去、ソフトドロップ、ハードドロップで加算
+   ```json
+   "dev:snake": "npm run dev -w snake",
+   "build:snake": "npm run build -w snake"
+   ```
 
-## 構成
+4. `src/games.ts` の `GAMES` に、タイトル・説明・ポート・起動コマンドを1件追加する。
+5. ルートの README に、そのゲームの起動コマンドを追記する。
 
-- `src/game/` … 盤面、ピース、回転、ライン消去、スコアなどの純粋なゲームロジック
-- `src/scenes/GameScene.ts` … Phaser 3 による描画とキーボード入力
-- `tests/` … ゲームロジックのユニットテスト
+既存ゲームを雛形にする場合は、`games/tetris/` をコピーして中身を差し替えるのが早いです。ゲーム同士は依存させず、共通化したくなった処理だけ後から切り出してください。
