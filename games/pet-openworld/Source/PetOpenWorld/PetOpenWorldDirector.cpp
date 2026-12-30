@@ -169,14 +169,20 @@ void APetOpenWorldDirector::UpdateVerify(float DeltaSeconds)
 			VerifyStep = 3;
 		}
 	}
-	else if (VerifyStep == 3 && VerifyTime >= 10.5f)
+	else if (VerifyStep == 3 && VerifyTime >= 8.0f)
 	{
 		CaptureShot(TEXT("03_pet_follow"));
+		VerifyStep = 4;
+	}
+	else if (VerifyStep == 4 && VerifyTime >= 15.0f)
+	{
+		CaptureShot(TEXT("04_pet_idle"));
 		const float Moved = PlayerPawn ? FVector::Dist2D(PlayerPawn->GetActorLocation(), VerifyStartLocation) : 0.f;
 		const float PetDistance = Pet ? Pet->GetDistanceToTarget() : TNumericLimits<float>::Max();
 		const bool bMoved = Moved > 400.f;
 		const bool bPetClose = PetDistance < 700.f;
-		FinishVerify(bMoved && bPetClose, FString::Printf(TEXT("moved=%.1f petDistance=%.1f"), Moved, PetDistance));
+		const bool bIdle = Pet && !Pet->IsPlayingWalkAnimation();
+		FinishVerify(bMoved && bPetClose && bIdle, FString::Printf(TEXT("moved=%.1f petDistance=%.1f idle=%s"), Moved, PetDistance, bIdle ? TEXT("true") : TEXT("false")));
 	}
 }
 

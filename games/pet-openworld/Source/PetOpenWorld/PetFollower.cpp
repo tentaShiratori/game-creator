@@ -1,12 +1,12 @@
 #include "PetFollower.h"
 
+#include "Animation/AnimSequence.h"
 #include "Components/CapsuleComponent.h"
-#include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMesh.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "AIController.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Materials/MaterialInstanceDynamic.h"
-#include "Materials/MaterialInterface.h"
+#include "PetOpenWorld.h"
 #include "UObject/ConstructorHelpers.h"
 
 APetFollower::APetFollower()
@@ -29,85 +29,79 @@ APetFollower::APetFollower()
 	GetCharacterMovement()->AirControl = 0.3f;
 	GetCharacterMovement()->BrakingDecelerationWalking = 1800.f;
 
-	GetMesh()->SetHiddenInGame(true);
-	GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> DogMeshFinder(TEXT("/Game/Pets/Dog/SK_Dog.SK_Dog"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequence> IdleFinder(TEXT("/Game/Pets/Dog/SK_DogIdle.SK_DogIdle"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequence> WalkFinder(TEXT("/Game/Pets/Dog/SK_DogWalk.SK_DogWalk"));
 
-	BodyMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BodyMesh"));
-	BodyMesh->SetupAttachment(RootComponent);
-	BodyMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-	HeadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeadMesh"));
-	HeadMesh->SetupAttachment(RootComponent);
-	HeadMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-	EarLeftMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EarLeftMesh"));
-	EarLeftMesh->SetupAttachment(RootComponent);
-	EarLeftMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-	EarRightMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EarRightMesh"));
-	EarRightMesh->SetupAttachment(RootComponent);
-	EarRightMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> ConeMesh(TEXT("/Engine/BasicShapes/Cone.Cone"));
-	if (SphereMesh.Succeeded())
+	if (DogMeshFinder.Succeeded())
 	{
-		BodyMesh->SetStaticMesh(SphereMesh.Object);
-		HeadMesh->SetStaticMesh(SphereMesh.Object);
+		DogMeshAsset = DogMeshFinder.Object;
 	}
-	if (ConeMesh.Succeeded())
+	if (IdleFinder.Succeeded())
 	{
-		EarLeftMesh->SetStaticMesh(ConeMesh.Object);
-		EarRightMesh->SetStaticMesh(ConeMesh.Object);
+		IdleAnimation = IdleFinder.Object;
+	}
+	if (WalkFinder.Succeeded())
+	{
+		WalkAnimation = WalkFinder.Object;
 	}
 
-	BodyMesh->SetRelativeLocation(FVector(0.f, 0.f, -8.f));
-	BodyMesh->SetRelativeScale3D(FVector(0.7f, 0.55f, 0.5f));
-
-	HeadMesh->SetRelativeLocation(FVector(28.f, 0.f, 16.f));
-	HeadMesh->SetRelativeScale3D(FVector(0.38f, 0.34f, 0.34f));
-
-	EarLeftMesh->SetRelativeLocation(FVector(30.f, -10.f, 36.f));
-	EarLeftMesh->SetRelativeRotation(FRotator(0.f, 0.f, -18.f));
-	EarLeftMesh->SetRelativeScale3D(FVector(0.12f, 0.08f, 0.22f));
-
-	EarRightMesh->SetRelativeLocation(FVector(30.f, 10.f, 36.f));
-	EarRightMesh->SetRelativeRotation(FRotator(0.f, 0.f, 18.f));
-	EarRightMesh->SetRelativeScale3D(FVector(0.12f, 0.08f, 0.22f));
+	SetupDogMesh();
 }
 
-void APetFollower::BeginPlay()
+void APetFollower::SetupDogMesh()
 {
-	Super::BeginPlay();
-	BuildSimpleBody();
-}
-
-void APetFollower::BuildSimpleBody()
-{
-	const FLinearColor BodyColor(1.0f, 0.62f, 0.12f);
-	const FLinearColor HeadColor(1.0f, 0.82f, 0.28f);
-	ApplyColor(BodyMesh, BodyColor);
-	ApplyColor(HeadMesh, HeadColor);
-	ApplyColor(EarLeftMesh, BodyColor);
-	ApplyColor(EarRightMesh, BodyColor);
-}
-
-void APetFollower::ApplyColor(UStaticMeshComponent* MeshComp, const FLinearColor& Color)
-{
+	USkeletalMeshComponent* MeshComp = GetMesh();
 	if (!MeshComp)
 	{
 		return;
 	}
 
-	UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
-	if (!BaseMat)
+	MeshComp->SetHiddenInGame(false);
+	MeshComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	MeshComp->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	MeshComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+
+	// SK_Dog is authored with feet at the origin and length along Y.
+	// Character actors face +X, so yaw -90 matches the mannequin convention.
+	const float HalfHeight = GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+	MeshComp->SetRelativeLocation(FVector(0.f, 0.f, -HalfHeight));
+	MeshComp->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
+
+	if (DogMeshAsset)
 	{
-		return;
+		MeshComp->SetSkeletalMeshAsset(DogMeshAsset);
+	}
+}
+
+void APetFollower::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (!DogMeshAsset)
+	{
+		DogMeshAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Pets/Dog/SK_Dog.SK_Dog"));
+	}
+	if (!IdleAnimation)
+	{
+		IdleAnimation = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Pets/Dog/SK_DogIdle.SK_DogIdle"));
+	}
+	if (!WalkAnimation)
+	{
+		WalkAnimation = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Pets/Dog/SK_DogWalk.SK_DogWalk"));
 	}
 
-	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(BaseMat, this);
-	Mid->SetVectorParameterValue(TEXT("Color"), Color);
-	MeshComp->SetMaterial(0, Mid);
+	SetupDogMesh();
+
+	if (!DogMeshAsset || !IdleAnimation || !WalkAnimation)
+	{
+		UE_LOG(LogPetOpenWorld, Error, TEXT("Dog assets missing. Mesh=%s Idle=%s Walk=%s"),
+			DogMeshAsset ? TEXT("ok") : TEXT("missing"),
+			IdleAnimation ? TEXT("ok") : TEXT("missing"),
+			WalkAnimation ? TEXT("ok") : TEXT("missing"));
+	}
+
+	PlayLoopingAnimation(IdleAnimation, 1.f);
 }
 
 void APetFollower::SetFollowTarget(AActor* InTarget)
@@ -124,6 +118,45 @@ float APetFollower::GetDistanceToTarget() const
 	return FVector::Dist(GetActorLocation(), FollowTarget->GetActorLocation());
 }
 
+bool APetFollower::IsPlayingWalkAnimation() const
+{
+	return CurrentAnimation && CurrentAnimation == WalkAnimation;
+}
+
+void APetFollower::PlayLoopingAnimation(UAnimSequence* Animation, float PlayRate)
+{
+	USkeletalMeshComponent* MeshComp = GetMesh();
+	if (!MeshComp || !Animation)
+	{
+		return;
+	}
+
+	if (CurrentAnimation != Animation)
+	{
+		MeshComp->PlayAnimation(Animation, true);
+		CurrentAnimation = Animation;
+		UE_LOG(LogPetOpenWorld, Log, TEXT("Pet animation -> %s"), *Animation->GetName());
+	}
+
+	MeshComp->SetPlayRate(PlayRate);
+}
+
+void APetFollower::UpdateLocomotionAnimation(bool bFollowing)
+{
+	const float Speed2D = GetVelocity().Size2D();
+	const bool bCurrentlyWalking = CurrentAnimation && CurrentAnimation == WalkAnimation;
+	const float Threshold = bCurrentlyWalking ? MoveAnimSpeedThreshold * 0.5f : MoveAnimSpeedThreshold;
+	if ((bFollowing || Speed2D > Threshold) && WalkAnimation)
+	{
+		const float SpeedForRate = FMath::Max(Speed2D, bFollowing ? GetCharacterMovement()->MaxWalkSpeed : Speed2D);
+		const float PlayRate = FMath::Clamp(SpeedForRate / WalkSpeed, 1.f, 2.f);
+		PlayLoopingAnimation(WalkAnimation, PlayRate);
+		return;
+	}
+
+	PlayLoopingAnimation(IdleAnimation, 1.f);
+}
+
 void APetFollower::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -131,6 +164,7 @@ void APetFollower::Tick(float DeltaSeconds)
 	AActor* Target = FollowTarget.Get();
 	if (!Target)
 	{
+		UpdateLocomotionAnimation(false);
 		return;
 	}
 
@@ -145,17 +179,21 @@ void APetFollower::Tick(float DeltaSeconds)
 		const FVector Behind = TargetLocation - Target->GetActorForwardVector() * 160.f + FVector(0.f, 0.f, 20.f);
 		SetActorLocation(Behind, false, nullptr, ETeleportType::TeleportPhysics);
 		GetCharacterMovement()->StopMovementImmediately();
+		UpdateLocomotionAnimation(false);
 		return;
 	}
 
 	if (Distance <= WaitDistance)
 	{
 		GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+		UpdateLocomotionAnimation(false);
 		return;
 	}
 
+	bool bFollowing = false;
 	if (Distance > FollowDistance)
 	{
+		bFollowing = true;
 		const float Speed = Distance > CatchUpDistance ? RunSpeed : WalkSpeed;
 		GetCharacterMovement()->MaxWalkSpeed = Speed;
 		const FVector Direction = ToTarget.GetSafeNormal();
@@ -167,4 +205,6 @@ void APetFollower::Tick(float DeltaSeconds)
 			SetActorLocation(FVector(Next.X, Next.Y, PetLocation.Z), true);
 		}
 	}
+
+	UpdateLocomotionAnimation(bFollowing);
 }
