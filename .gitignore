@@ -4,6 +4,20 @@ dist
 *.local
 .DS_Store
 
+# Unreal Engine
+games/**/Binaries/
+games/**/DerivedDataCache/
+games/**/Intermediate/
+games/**/Saved/
+games/**/Build/
+games/**/.vs/
+games/**/*.sln
+games/**/*.suo
+games/**/*.opensdf
+games/**/*.sdf
+games/**/*.VC.db
+games/**/*.VC.opendb
+
 # Godot
 .godot/
 *.translation
