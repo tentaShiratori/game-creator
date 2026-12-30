@@ -17,3 +17,11 @@ games/**/*.opensdf
 games/**/*.sdf
 games/**/*.VC.db
 games/**/*.VC.opendb
+
+# Godot
+.godot/
+*.translation
+export.cfg
+*.apk
+*.aab
+games/hopdash/export/

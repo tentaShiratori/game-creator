@@ -9,8 +9,11 @@
   "scripts": {
     "dev": "vite",
     "dev:tetris": "npm run dev -w tetris",
+    "dev:hopdash": "npm run dev -w hopdash",
+    "dev:hopdash:godot": "npm run godot -w hopdash",
     "build": "tsc && vite build && npm run build --workspaces --if-present",
     "build:tetris": "npm run build -w tetris",
+    "build:hopdash": "npm run build -w hopdash",
     "preview": "vite preview",
     "preview:tetris": "npm run preview -w tetris"
   },

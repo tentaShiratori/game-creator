@@ -60,3 +60,8 @@ h1 {
   color: #fff;
   text-decoration: none;
 }
+
+.hint {
+  margin: 0;
+  color: #90caf9;
+}
