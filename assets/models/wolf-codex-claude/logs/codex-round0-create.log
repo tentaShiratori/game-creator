@@ -1,0 +1,1878 @@
+﻿=== Codex create start: 2026-12-31 01:30:23 +09:00 ===
+=== Command: codex exec --sandbox workspace-write -i C:\Users\tenta\wolf-reference\wolf_turnaround.jpg - ===
+=== Version: codex-cli 0.180.0 ===
+Reading prompt from stdin...
+OpenAI Codex v0.180.0
+--------
+workdir: D:\workspace\project\game-creator-wt\wolf-codex-claude
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2c7c9-d7ca-7142-be74-1fcaff2eeae0
+--------
+user
+Blenderで、参考画像の三面図どおりの「凛々しい成狼」の3Dモデルを作ってください。
+System.Management.Automation.RemoteException
+参考画像: C:\Users\tenta\wolf-reference\wolf_turnaround.jpg（左から正面・右側面・背面の三面図。同じスケールで地面の高さをそろえてある）
+System.Management.Automation.RemoteException
+三面図の生成に使ったプロンプト（形の意図）:
+Character turnaround model sheet of a noble, majestic ADULT wolf for a 3D game, stylized (like a stylized 3D action game or animated film), not photorealistic, but proud and dignified, not cute or puppy-like. Mature proportions: long strong legs, deep chest, lean athletic body, long narrow muzzle, sharp narrow amber eyes with a confident calm expression, tall pointed ears, thick neck ruff/mane, long bushy tail. Clean cel-shaded colors with simple shape-based fur tufts, no fine fur strands. Three orthographic views side by side at identical scale aligned on one ground line: front view (left), right side profile (center), back view (right). Neutral standing pose on four legs, head held high, mouth closed. Colors: medium gray body, darker charcoal saddle on back, cream belly, chest, muzzle and inner ears. Flat even lighting, no cast shadows, no perspective, plain pure white background, no text, no labels.
+System.Management.Automation.RemoteException
+要件:
+- スタイライズ調（リアルではない）。毛は1本ずつではなく、房の形で表現
+- 肩高 約0.8m（実寸、メートル単位）、原点は足元、前方向は既存の犬と同じ Blender の -Y
+- ゲーム用: 1万〜3万三角形くらい、動かしやすい整ったメッシュ
+- 色: 胴は中間グレー、背中は濃いチャコール、腹・胸・口元・耳の内側はクリーム、目は琥珀色
+- 四足のアーマチュアを入れ、Idle と Walk のアクションを作る
+- Blender を Python スクリプトで動かして再現できるように作る（`blender -b --python` で実行）
+- 出力: .blend / .fbx / .glb、正面・横・背面・斜めのプレビュー画像（三面図と並べて比較できるもの）、README（三角形数、作り方、所要時間、うまくいかなかった点）
+System.Management.Automation.RemoteException
+成果物はこのリポジトリの `assets/models/wolf-codex-claude/` に置くこと。既存の `assets/models/dog/create_dog.py` が参考になる。Blender 5.3.1 が入っている。参考画像は実際に開いて見ること。
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+codex
+参考画像を開いて体の比率と配色を確認し、既存の犬のスクリプトも調べます。Blenderで生成後、四方向のレンダーと書き出したモデルを検証します。
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Get-Command blender; Get-ChildItem 'C:\\Program Files\\Blender Foundation'; Get-Content assets/models/dog/create_dog.py -TotalCount 40; python -c \"import PIL\"; Get-Date" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 1075ms:
+System.Management.Automation.RemoteException
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     blender.exe                                        5.3.1.0    C:\Program Files\Blender Foundation\Bl...
+System.Management.Automation.RemoteException
+PSPath            : Microsoft.PowerShell.Core\FileSystem::C:\Program Files\Blender Foundation\Blender 5.3
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::C:\Program Files\Blender Foundation
+PSChildName       : Blender 5.3
+PSDrive           : C
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : Blender 5.3
+FullName          : C:\Program Files\Blender Foundation\Blender 5.3
+Parent            : Blender Foundation
+Exists            : True
+Root              : C:\
+Extension         : .3
+CreationTime      : 2026/12/30 19:15:51
+CreationTimeUtc   : 2026/12/30 10:15:51
+LastAccessTime    : 2026/12/31 0:34:58
+LastAccessTimeUtc : 2026/12/30 15:34:58
+LastWriteTime     : 2026/12/30 19:16:06
+LastWriteTimeUtc  : 2026/12/30 10:16:06
+Attributes        : Directory
+Mode              : d-----
+BaseName          : Blender 5.3
+Target            : {}
+LinkType          : 
+System.Management.Automation.RemoteException
+"""
+邁｡蜊倥↑繝ｭ繝ｼ繝昴Μ迥ｬ繝｢繝・Ν繧・Blender 縺ｧ逕滓・縺吶ｋ縲・
+System.Management.Automation.RemoteException
+菴ｿ縺・婿:
+  blender --background --python assets/models/dog/create_dog.py
+System.Management.Automation.RemoteException
+蜃ｺ蜉・(縺薙・繧ｹ繧ｯ繝ｪ繝励ヨ縺ｨ蜷後§繝輔か繝ｫ繝):
+  dog.blend / dog.fbx / dog.glb
+  preview/three_quarter.png, side.png, front.png
+"""
+System.Management.Automation.RemoteException
+from __future__ import annotations
+System.Management.Automation.RemoteException
+import math
+import os
+from mathutils import Euler, Vector
+System.Management.Automation.RemoteException
+import bpy
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+PREVIEW_DIR = os.path.join(OUT_DIR, "preview")
+System.Management.Automation.RemoteException
+# 繧ｲ繝ｼ繝蜷代￠: 蜴溽せ縺ｯ雜ｳ蜈・∝燕譁ｹ蜷代・ Blender 縺ｮ -Y縲・
+# 菴馴聞縺翫ｈ縺・0.9m縲・ｭ鬆ゅ♀繧医◎ 0.62m 縺ｮ蟆丞梛迥ｬ繧ｵ繧､繧ｺ縲・
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+def clear_scene() -> None:
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete(use_global=False)
+    for block in (bpy.data.meshes, bpy.data.materials, bpy.data.armatures, bpy.data.cameras, bpy.data.lights, bpy.data.actions):
+        for item in list(block):
+            block.remove(item)
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+def make_material(name: str, color: tuple[float, float, float], roughness: float = 0.55) -> bpy.types.Material:
+    mat = bpy.data.materials.new(name)
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Roughness"].default_value = roughness
+プログラム 'python.exe' の実行に失敗しました: The file cannot be accessed by the system発生場所 行:2 文字:135
++ ... dels/dog/create_dog.py -TotalCount 40; python -c "import PIL"; Get-Da ...
++                                            ~~~~~~~~~~~~~~~~~~~~~~。
+発生場所 行:2 文字:135
++ ... dels/dog/create_dog.py -TotalCount 40; python -c "import PIL"; Get-Da ...
++                                            ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ResourceUnavailable: (:) [], ApplicationFailedException
+    + FullyQualifiedErrorId : NativeCommandFailed
+ 
+System.Management.Automation.RemoteException
+DisplayHint : DateTime
+Date        : 2026/12/31 0:00:00
+Day         : 31
+DayOfWeek   : Thursday
+DayOfYear   : 365
+Hour        : 1
+Kind        : Local
+Millisecond : 871
+Minute      : 30
+Month       : 12
+Second      : 32
+Ticks       : 639342774328713907
+TimeOfDay   : 01:30:32.8713907
+Year        : 2026
+DateTime    : 2026年12月31日 1:30:32
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+codex
+参考画像を開いて確認しました。側面図の地面から肩までを約370ピクセルと読み取り、これを0.8mに換算します。横から見た胸の深さと後脚の折れ方、正面から見た目の傾きと頬の幅を重点的に合わせます。
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command 'New-Item -ItemType Directory -Force assets/models/wolf-codex-claude/preview; git status --short' in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 294ms:
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+    ディレクトリ: D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026/12/31      1:30                preview                                                              
+?? assets/models/wolf-codex-claude/
+?? codex-wolf-prompt.txt
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command 'Get-ChildItem -Force assets/models/wolf-codex-claude' in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 186ms:
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+    ディレクトリ: D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026/12/31      1:30                logs                                                                 
+d-----        2026/12/31      1:30                preview                                                              
+-a----        2026/12/31      1:30             49 run-meta.txt                                                         
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+codex
+頭部、首のたてがみ、胴の形をスクリプトにしました。脚と尾には関節に沿って断面を追加し、曲げたときに隣り合うボーンの影響が滑らかに切り替わるようにします。
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    base=len(V)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                M.append(c(i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.68),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,9,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,4,4,3,3,3,3,3][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+loft([(0,y,z,r,h) for y,z,r,h in [(477,137,35,36),(484,156,54,52),(498,185,63,65),(510,216,71,74),(525,245,77,84),(539,273,79,89),(547,307,75,88),(552,341,66,78),(555,373,52,61),(559,404,31,32),(560,415,6,9)]],lambda i,j:2 if j<([0,2,3,4,4,4,3,3,2,1,1][i]) else 1 if j>=8 or i==6 else 0,24,True)
+for s in [-1,1]:
+    for i,(x,y,z,X,Y,Z,r,h,c) in enumerate([
+        (36,504,151,54,571,193,19,21,0),(39,516,170,62,595,222,22,27,0),
+        (42,528,196,68,615,242,24,30,1),(45,536,216,78,579,284,27,32,1),
+        (54,509,215,82,524,308,24,32,0),(49,491,235,67,497,339,24,32,0),
+        (36,484,241,46,476,361,22,34,2),(24,468,224,35,448,298,20,22,2),
+        (48,527,259,66,537,351,22,32,1),(29,509,292,37,508,377,20,29,1)]):
+        tuft((s*x,y,z),(s*X,Y,Z),r,h,c)
+tuft((0,476,238),(0,486,345),47,34,2)
+tuft((0,510,288),(0,518,389),48,34,1)
+tuft((0,532,340),(0,541,425),43,35,2)
+weight='Head'
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(420,184,239,24),(427,156,236,34),(441,137,239,47),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+oval(0,405,231,19,24,15,2)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    for i in range(8):
+        t=i/7
+        oval(s*(13+12*sin(t*1.55)),382+t*54,234+3*sin(pi*t)-10*t*t,1.6,5,1.45,5,8)
+    for x,y,z,X,Y,Z,r,h,c in [
+        (41,450,163,79,500,179,19,20,0),(47,459,173,87,514,199,20,24,0),
+        (45,455,184,83,522,214,23,27,0),(39,448,190,78,503,220,23,25,2),
+        (39,452,199,62,491,238,21,26,2),(31,458,209,46,471,264,16,22,2)]:
+        tuft((s*x,y,z),(s*X,Y,Z),r,h,c)
+    # ears
+    for inner in (False,True):
+        rows=[(42,491,160,26,23),(45,485,139,28,22),(50,481,116,22,16),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        if inner: rows=[(46,464,142,13,5),(49,463,126,17,6),(53,466,108,12,5),(57,469,91,6,3),(58,471,82,1,1)]
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],2 if inner else 1,16,True)
+    # slanted almond eyes
+    for r,h,offset,c in [(16,9,0,5),(12,6.6,-1.6,6),(7,6.5,-3,7),(3.4,5.6,-4,5)]:
+        loft([(s*(27+r*t),423+12*t*r/16+offset,176-5*t*r/16,1.8,h*f,s*1.7) for t,f in [(-1,.05),(-.72,.63),(-.36,.92),(0,1),(.4,.93),(.78,.56),(1,.05)]],c,12)
+    oval(s*25,416,173,1.75,1.6,1.9,6,8)
+    tuft((s*25,427,153),(s*15,418,170),7,5,2)
+for s in [-1,0,1]:
+    tuft((s*10,474,129),(s*17,486,96+9*abs(s)),10,13,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(49 if front else 48)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(553,590),(513,609)] if front else [(799,316),(779,413),(865,504),(855,590),(819,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,10,18),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,12,24),(794,303,25,47),(792,339,31,61),(786,376,32,59),(780,403,29,49),(782,424,26,42),(798,447,24,40),(826,471,21,34),(853,491,19,28),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        loft([(x,y,z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        weight=names[-1]
+        y=548 if front else 850
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(7,578,16,14),(3,587,21,21),(-4,596,25,28),(-5,611,26,28),(-5,620,23,25),(-5,622,19,22)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*12
+            b=y-24+abs(j)*5
+            oval(a,b,607,8,17,15,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,498,37),(953,438,501,32),(975,452,495,22),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for s in [-1,1]:
+    tuft((s*24,875,349),(s*39,901,427),16,24,1)
+    tuft((s*23,901,404),(s*35,934,482),17,24,0)
+    tuft((s*16,924,445),(s*23,968,498),14,19,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber'.split(),'77767b 393a43 e9d8c3 898588 252329 100e13 fff8e8 ef981d'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    mat.use_nodes=True
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+print('TRIS',len(mesh.loop_triangles))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2,2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',.65*sin(t))
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=t+(pi if s<0 else 0)+(0 if front else pi*.62)
+            lift=max(0,sin(a)) if walk else 0
+            swing=14*cos(a) if walk else 0
+            vals=[swing+12*lift,-29*lift,6*lift,-swing+11*lift] if front else [swing-17*lift,32*lift,-19*lift,-swing+4*lift]
+            for name,val in zip(names,vals):rotate(name,val)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 create_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf.py -- --draft 2>&1 | Select-Object -Last 24" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ exited 1 in 5472ms:
+blender : D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\create_wolf.py:144: De
+precationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+発生場所 行:245 文字:49
++ ... te_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (D:\workspace\pr... in Blender 6.0:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  mat.use_nodes=True
+00:04.563  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\front.png'
+00:04.641  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\back.png'
+00:04.719  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\side.png'
+00:04.797  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\three_quarter.png'
+TRIS 17156
+SECONDS 2.839733600616455
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+System.Management.Automation.RemoteException
+Blender quit
+System.Management.Automation.RemoteException
+codex
+初回レンダーで、横から見ると眉が額から浮き、口の線が点々に見えることが分かりました。顔の断面と口の作り方を修正し、胸の配色や脚の輪郭も整えます。
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    smooth=n>=16 and len(rows)>=6
+    if smooth:
+        dense=[]
+        for i in range(len(rows)-1):
+            a,b,d,e=[Vector(rows[max(0,min(len(rows)-1,i+j))]) for j in (-1,0,1,2)]
+            dense.extend([b,(9*(b+d)-a-e)/16])
+        rows=dense+[rows[-1]]
+    base=len(V)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                M.append(c((i+1)//2 if smooth else i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i//2 if smooth else i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.68),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,9,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,5,4,4,4,4,4,4][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+loft([(0,y,z,r,h) for y,z,r,h in [(477,137,35,36),(484,156,54,52),(498,185,63,65),(510,216,71,74),(525,245,77,84),(539,273,79,89),(547,307,75,88),(552,341,66,78),(555,373,52,61),(559,404,31,32),(560,415,6,9)]],lambda i,j:2 if j<([0,2,3,4,4,4,0,0,4,4,4][i]) else 1 if j>=8 or i==6 else 0,24,True)
+for s in [-1,1]:
+    for i,(x,y,z,X,Y,Z,r,h,c) in enumerate([
+        (36,504,151,54,565,198,19,21,0),(39,516,170,62,595,222,22,27,0),
+        (42,528,196,68,592,246,24,30,1),(45,536,216,78,579,284,27,32,1),
+        (54,509,215,82,524,308,24,32,0),(49,491,235,67,497,339,24,32,0),
+        (36,484,241,46,476,361,22,34,2),(24,468,224,35,448,298,20,22,2),
+        (48,527,259,66,537,351,22,32,1),(29,509,292,37,508,377,20,29,1)]):
+        tuft((s*x,y,z),(s*X,Y,Z),r,h,c)
+tuft((0,467,224),(0,461,340),46,37,2)
+tuft((0,491,268),(0,499,387),62,47,1)
+tuft((0,510,334),(0,539,425),53,38,2)
+weight='Head'
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(415,181,239,26),(422,156,236,36),(437,137,239,49),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+oval(0,405,231,19,24,15,2)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    loft([(s*x,y,z,r,h) for x,y,z,r,h in [(0,380,231,1,1),(10,386,234,3,1),(16,394,235,3,1),(19,401,235,3,1),(21,411,232,3,1.2),(23,421,228,4,1.3),(28,431,225,4,1.1),(31,436,224,2,.4)]],5,10)
+    for x,y,z,X,Y,Z,r,h,c in [
+        (41,450,163,79,500,179,19,20,0),(47,459,173,87,514,199,20,24,0),
+        (45,455,184,83,522,214,23,27,0),(39,448,190,78,503,220,23,25,2),
+        (39,452,199,62,491,238,21,26,2),(31,458,209,46,471,264,16,22,2)]:
+        tuft((s*x,y,z),(s*X,Y,Z),r,h,c)
+    # ears
+    for inner in (False,True):
+        rows=[(42,491,160,26,23),(45,485,139,28,22),(50,481,116,22,16),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        if inner: rows=[(46,464,142,13,5),(49,463,126,17,6),(53,466,108,12,5),(57,469,91,6,3),(58,471,82,1,1)]
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],2 if inner else 1,16,True)
+    # slanted almond eyes
+    for r,h,offset,c in [(16,9,0,5),(12,6.6,-1.6,6),(7,6.5,-3,7),(3.4,5.6,-4,5)]:
+        loft([(s*(27+r*t),424+11*t*r/16+offset,176-5*t*r/16,1.8,h*f,s*1.7) for t,f in [(-1,.05),(-.72,.63),(-.36,.92),(0,1),(.4,.93),(.78,.56),(1,.05)]],c,12)
+    oval(s*25,416,173,1.75,1.6,1.9,6,8)
+    tuft((s*25,437,153),(s*15,423,170),7,8,2)
+for s in [-1,0,1]:
+    tuft((s*10,474,129),(s*17,486,96+9*abs(s)),10,13,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(49 if front else 48)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(553,590),(513,609)] if front else [(799,316),(779,413),(865,504),(855,590),(819,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,10,18),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,12,24),(794,303,25,47),(792,339,31,61),(786,376,32,59),(780,403,29,49),(782,424,26,42),(798,447,24,40),(826,471,21,34),(853,491,19,28),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        loft([(x,y,z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        weight=names[-1]
+        y=548 if front else 850
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(7,578,16,14),(3,587,21,21),(-4,596,25,28),(-5,611,26,28),(-5,620,23,25),(-5,622,19,22)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*12
+            b=y-24+abs(j)*5
+            oval(a,b,607,8,17,15,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,498,37),(953,438,501,32),(975,452,495,22),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for s in [-1,1]:
+    tuft((s*24,875,349),(s*39,901,427),16,24,1)
+    tuft((s*23,901,404),(s*35,934,482),17,24,0)
+    tuft((s*16,924,445),(s*19,957,496),14,19,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber'.split(),'77767b 393a43 e9d8c3 898588 252329 100e13 fff8e8 ef981d'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+print('TRIS',len(mesh.loop_triangles))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2,2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',.65*sin(t))
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=t+(pi if s<0 else 0)+(0 if front else pi*.62)
+            lift=max(0,sin(a)) if walk else 0
+            swing=14*cos(a) if walk else 0
+            vals=[swing+12*lift,-29*lift,6*lift,-swing+11*lift] if front else [swing-17*lift,32*lift,-19*lift,-swing+4*lift]
+            for name,val in zip(names,vals):rotate(name,val)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 create_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf.py  2>&1 | Select-Object -Last 24" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 6242ms:
+00:04.110  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\front.png'
+00:04.188  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\back.png'
+00:04.250  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\side.png'
+00:04.329  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\three_quarter.png'
+00:04.329  image.write      | ERROR OpenImageIO write failed: Could not open file "屰\.thumbnails\large\blender_80640_512e841b4a28672f1c290f1f2d79d4eb.png.png"
+TRIS 20468
+Info: Saved as "wolf.blend"
+System.Management.Automation.RemoteException
+FBX export starting... 'D:\\workspace\\project\\game-creator-wt\\wolf-codex-claude\\assets\\models\\wolf-codex-claude\\wolf.fbx'
+(bpy.data.armatures['Canine'], 'POSE')
+export finished in 0.1549 sec.
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+01:33:00 | INFO: Starting glTF 2.0 export
+01:33:00 | INFO: Extracting primitive: Wolf
+01:33:00 | INFO: Primitives created: 7
+01:33:00 | INFO: Finished glTF 2.0 export in 0.3353281021118164 s
+System.Management.Automation.RemoteException
+SECONDS 3.969108819961548
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+System.Management.Automation.RemoteException
+Blender quit
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    smooth=n>=16 and len(rows)>=6
+    if smooth:
+        dense=[]
+        for i in range(len(rows)-1):
+            a,b,d,e=[Vector(rows[max(0,min(len(rows)-1,i+j))]) for j in (-1,0,1,2)]
+            dense.extend([b,(9*(b+d)-a-e)/16])
+        rows=dense+[rows[-1]]
+    base=len(V)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                M.append(c((i+1)//2 if smooth else i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i//2 if smooth else i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.68),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,9,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,5,4,4,4,4,4,4][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+loft([(0,y,z,r,h) for y,z,r,h in [(477,137,35,36),(484,156,54,52),(498,185,63,65),(510,216,71,74),(525,245,77,84),(539,273,79,89),(547,307,75,88),(552,341,66,78),(555,373,52,61),(559,404,31,32),(560,415,6,9)]],lambda i,j:2 if j<([0,2,3,4,4,4,0,0,4,4,4][i]) else 1 if j>=8 or i==6 else 0,24,True)
+for s in [-1,1]:
+    for i,(x,y,z,X,Y,Z,r,h,c) in enumerate([
+        (36,504,151,54,565,198,19,21,0),(39,516,170,62,595,222,22,27,0),
+        (42,528,196,68,592,246,24,30,1),(45,536,216,78,579,284,27,32,1),
+        (54,509,215,82,524,308,24,32,0),(49,491,235,67,497,339,24,32,0),
+        (36,484,241,46,476,361,22,34,2),(24,468,224,35,448,298,20,22,2),
+        (48,527,259,66,537,351,22,32,1),(29,509,292,37,508,377,20,29,1)]):
+        tuft((s*x,y,z),(s*X,Y,Z),r,h,c)
+tuft((0,467,224),(0,461,340),46,37,2)
+tuft((0,491,268),(0,499,387),62,47,1)
+tuft((0,507,334),(0,539,425),54,42,2)
+weight='Head'
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(420,184,239,24),(427,156,236,34),(441,137,239,47),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+oval(0,405,231,19,24,15,2)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    loft([(s*x,y,z,r,h) for x,y,z,r,h in [(0,380,231,1,1),(10,386,234,3,1),(16,394,235,3,1),(19,401,235,3,1),(19,411,232,2,1.2),(20,421,228,2,1.3),(25,431,225,2,1.1),(27,436,224,1,.4)]],5,10)
+    for x,y,z,X,Y,Z,r,h,c in [
+        (41,450,163,79,500,179,19,20,0),(47,459,173,87,514,199,20,24,0),
+        (45,455,184,83,522,214,23,27,0),(39,448,190,78,503,220,23,25,2),
+        (39,452,199,62,491,238,21,26,2),(31,458,209,46,471,264,16,22,2)]:
+        tuft((s*x,y,z),(s*X,Y,Z),r,h,c)
+    # ears
+    for inner in (False,True):
+        rows=[(42,491,160,26,23),(45,485,139,28,22),(50,481,116,22,16),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        if inner: rows=[(46,464,142,13,5),(49,463,126,17,6),(53,466,108,12,5),(57,469,91,6,3),(58,471,82,1,1)]
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],2 if inner else 1,16,True)
+    # slanted almond eyes
+    for r,h,offset,c in [(16,9,0,5),(12,6.6,-1.6,6),(7,6.5,-3,7),(3.4,5.6,-4,5)]:
+        loft([(s*(27+r*t),423+12*t*r/16+offset,176-5*t*r/16,1.8,h*f,s*1.7) for t,f in [(-1,.05),(-.72,.63),(-.36,.92),(0,1),(.4,.93),(.78,.56),(1,.05)]],c,12)
+    oval(s*25,416,173,1.75,1.6,1.9,6,8)
+    tuft((s*25,441,153),(s*15,426,170),7,8,2)
+for s in [-1,0,1]:
+    tuft((s*10,474,129),(s*17,486,96+9*abs(s)),10,13,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(49 if front else 48)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(553,590),(513,609)] if front else [(799,316),(779,413),(865,504),(855,590),(819,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,10,18),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,12,24),(794,303,25,47),(792,339,31,61),(786,376,32,59),(780,403,29,49),(782,424,26,42),(798,447,24,40),(826,471,21,34),(853,491,19,28),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        loft([(x,y,z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        weight=names[-1]
+        y=548 if front else 850
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(7,578,16,14),(3,587,21,21),(-4,596,25,28),(-5,611,26,28),(-5,620,23,25),(-5,622,19,22)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*12
+            b=y-24+abs(j)*5
+            oval(a,b,607,8,17,15,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,498,37),(953,438,501,32),(975,452,495,22),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for s in [-1,1]:
+    tuft((s*24,875,349),(s*39,901,427),16,24,1)
+    tuft((s*23,901,404),(s*35,934,482),17,24,0)
+    tuft((s*16,924,445),(s*19,957,496),14,19,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber'.split(),'77767b 393a43 e9d8c3 898588 252329 100e13 fff8e8 ef981d'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+print('TRIS',len(mesh.loop_triangles))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2,2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',.65*sin(t))
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=t+(pi if s<0 else 0)+(0 if front else pi*.62)
+            lift=max(0,sin(a)) if walk else 0
+            swing=14*cos(a) if walk else 0
+            vals=[swing+12*lift,-29*lift,6*lift,-swing+11*lift] if front else [swing-17*lift,32*lift,-19*lift,-swing+4*lift]
+            for name,val in zip(names,vals):rotate(name,val)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 create_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf.py  2>&1 | Select-Object -Last 24" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 6182ms:
+00:04.046  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\front.png'
+00:04.109  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\back.png'
+00:04.171  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\side.png'
+00:04.250  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\three_quarter.png'
+00:04.250  image.write      | ERROR OpenImageIO write failed: Could not open file "屰\.thumbnails\large\blender_97892_512e841b4a28672f1c290f1f2d79d4eb.png.png"
+TRIS 20468
+Info: Saved as "wolf.blend"
+System.Management.Automation.RemoteException
+FBX export starting... 'D:\\workspace\\project\\game-creator-wt\\wolf-codex-claude\\assets\\models\\wolf-codex-claude\\wolf.fbx'
+(bpy.data.armatures['Canine'], 'POSE')
+export finished in 0.1530 sec.
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+01:33:21 | INFO: Starting glTF 2.0 export
+01:33:21 | INFO: Extracting primitive: Wolf
+01:33:21 | INFO: Primitives created: 7
+01:33:21 | INFO: Finished glTF 2.0 export in 0.29106831550598145 s
+System.Management.Automation.RemoteException
+SECONDS 3.9143242835998535
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+System.Management.Automation.RemoteException
+Blender quit
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,os
+for ext in ['blend','glb','fbx']:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    path=os.path.abspath('wolf.'+ext)
+    if ext=='blend':bpy.ops.wm.open_mainfile(filepath=path)
+    elif ext=='fbx':bpy.ops.import_scene.fbx(filepath=path)
+    else:bpy.ops.import_scene.gltf(filepath=path)
+    print('CHECK',ext,[(a.name,list(a.frame_range)) for a in bpy.data.actions],[(o.name,len(o.data.bones)) for o in bpy.context.scene.objects if o.type=='ARMATURE'])
+    for o in bpy.context.scene.objects:
+        if o.type=='MESH':print('CHECK',len(o.data.loop_triangles),list(o.dimensions),sum(not v.groups for v in o.data.vertices))
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 verify.py; blender -b --python verify.py | Select-String 'CHECK|Error'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 3288ms:
+System.Management.Automation.RemoteException
+CHECK blend [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK 20468 [0.3783455193042755, 1.3783234357833862, 1.1956757307052612] 0
+CHECK glb [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK 20468 [0.3783455193042755, 1.3759989738464355, 1.1824041604995728] 0
+CHECK 80 [1.9021157026290894, 1.9999998807907104, 2.0] 42
+CHECK fbx [('Canine|Idle', [1.0, 49.0]), ('Canine|Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK 20468 [0.3783455193042755, 1.375998854637146, 1.1824041604995728] 0
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+codex
+3形式をBlenderで読み直し、狼本体が20,468三角形、25ボーンで、IdleとWalkが両方入っていることを確認しました。次に歩行中の足先の高さを測り、参考画像と同じ配置で比較できる三面図を作ります。
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,os
+for ext in ['blend','glb','fbx']:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    path=os.path.abspath('wolf.'+ext)
+    if ext=='blend':bpy.ops.wm.open_mainfile(filepath=path)
+    elif ext=='fbx':bpy.ops.import_scene.fbx(filepath=path)
+    else:bpy.ops.import_scene.gltf(filepath=path)
+    print('CHECK',ext,[(a.name,list(a.frame_range)) for a in bpy.data.actions],[(o.name,len(o.data.bones)) for o in bpy.context.scene.objects if o.type=='ARMATURE'])
+    for o in bpy.context.scene.objects:
+        if o.type=='MESH':print('CHECK',o.name,len(o.data.loop_triangles),list(o.dimensions),sum(not v.groups for v in o.data.vertices))
+    if ext=='blend':
+        rig=bpy.data.objects['Canine']
+        rig.animation_data.action=bpy.data.actions['Walk']
+        for f in range(1,26,2):
+            bpy.context.scene.frame_set(f)
+            print('CHECK',f,[(round(p.tail.y*100),round(p.tail.z*100,1)) for p in rig.pose.bones if p.name.startswith('Paw')])
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 verify.py; blender -b --python verify.py | Select-String 'CHECK|Error'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 3159ms:
+System.Management.Automation.RemoteException
+CHECK blend [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 20468 [0.3783455193042755, 1.3783234357833862, 1.1956757307052612] 0
+CHECK 1 [(-51, 4.2), (-22, 5.0), (35, 4.1), (23, 9.4)]
+CHECK 3 [(-48, 3.7), (-26, 5.5), (41, 6.2), (18, 6.3)]
+CHECK 5 [(-43, 2.8), (-33, 6.1), (44, 7.4), (15, 2.6)]
+CHECK 7 [(-35, 2.6), (-41, 6.7), (42, 9.3), (16, 1.6)]
+CHECK 9 [(-28, 3.3), (-47, 6.7), (36, 10.8), (21, 1.7)]
+CHECK 11 [(-23, 4.4), (-51, 5.8), (29, 10.9), (28, 2.4)]
+CHECK 13 [(-22, 5.0), (-51, 4.2), (23, 9.4), (35, 4.1)]
+CHECK 15 [(-27, 5.6), (-49, 4.0), (18, 6.3), (41, 6.2)]
+CHECK 17 [(-34, 6.4), (-44, 3.3), (15, 2.6), (44, 7.4)]
+CHECK 19 [(-42, 7.2), (-37, 3.0), (16, 1.6), (42, 9.3)]
+CHECK 21 [(-48, 7.3), (-29, 3.6), (21, 1.7), (36, 10.8)]
+CHECK 23 [(-51, 6.2), (-24, 4.5), (28, 2.4), (29, 10.9)]
+CHECK 25 [(-51, 4.2), (-22, 5.0), (35, 4.1), (23, 9.4)]
+CHECK glb [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 20468 [0.3783455193042755, 1.3759989738464355, 1.1824041604995728] 0
+CHECK Icosphere 80 [1.9021157026290894, 1.9999998807907104, 2.0] 42
+CHECK fbx [('Canine|Idle', [1.0, 49.0]), ('Canine|Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 20468 [0.3783455193042755, 1.375998854637146, 1.1824041604995728] 0
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    smooth=n>=16 and len(rows)>=6
+    if smooth:
+        dense=[]
+        for i in range(len(rows)-1):
+            a,b,d,e=[Vector(rows[max(0,min(len(rows)-1,i+j))]) for j in (-1,0,1,2)]
+            dense.extend([b,(9*(b+d)-a-e)/16])
+        rows=dense+[rows[-1]]
+    base=len(V)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                M.append(c((i+1)//2 if smooth else i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i//2 if smooth else i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.68),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,9,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,5,4,4,4,4,4,4][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+loft([(0,y,z,r,h) for y,z,r,h in [(477,137,35,36),(484,156,54,52),(498,185,63,65),(510,216,71,74),(525,245,77,84),(539,273,79,89),(547,307,75,88),(552,341,66,78),(555,373,52,61),(559,404,31,32),(560,415,6,9)]],lambda i,j:2 if j<([0,2,3,4,4,4,0,0,4,4,4][i]) else 1 if j>=8 or i==6 else 0,24,True)
+for s in [-1,1]:
+    for i,(x,y,z,X,Y,Z,r,h,c) in enumerate([
+        (36,504,151,54,565,198,19,21,0),(39,516,170,62,595,222,22,27,0),
+        (42,528,196,68,592,246,24,30,1),(45,536,216,78,579,284,27,32,1),
+        (54,509,215,82,524,308,24,32,0),(49,491,235,67,497,339,24,32,0),
+        (36,484,241,46,476,361,22,34,2),(24,468,224,35,448,298,20,22,2),
+        (48,527,259,66,537,351,22,32,1),(29,509,292,37,508,377,20,29,1)]):
+        tuft((s*x,y,z),(s*X,Y,Z),r,h,c)
+tuft((0,467,224),(0,461,340),46,37,2)
+tuft((0,491,268),(0,499,387),62,47,1)
+tuft((0,507,334),(0,539,425),54,42,2)
+weight='Head'
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(420,184,239,24),(427,156,236,34),(441,137,239,47),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+oval(0,405,231,19,24,15,2)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    loft([(s*x,y,z,r,h) for x,y,z,r,h in [(0,380,231,1,1),(10,386,234,3,1),(16,394,235,3,1),(19,401,235,3,1),(19,411,232,2,1.2),(20,421,228,2,1.3),(25,431,225,2,1.1),(27,436,224,1,.4)]],5,10)
+    for x,y,z,X,Y,Z,r,h,c in [
+        (41,450,163,79,500,179,19,20,0),(47,459,173,87,514,199,20,24,0),
+        (45,455,184,83,522,214,23,27,0),(39,448,190,78,503,220,23,25,2),
+        (39,452,199,62,491,238,21,26,2),(31,458,209,46,471,264,16,22,2)]:
+        tuft((s*x,y,z),(s*X,Y,Z),r,h,c)
+    # ears
+    for inner in (False,True):
+        rows=[(42,491,160,26,23),(45,485,139,28,22),(50,481,116,22,16),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        if inner: rows=[(46,464,142,13,5),(49,463,126,17,6),(53,466,108,12,5),(57,469,91,6,3),(58,471,82,1,1)]
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],2 if inner else 1,16,True)
+    # slanted almond eyes
+    for r,h,offset,c in [(16,9,0,5),(12,6.6,-1.6,6),(7,6.5,-3,7),(3.4,5.6,-4,5)]:
+        loft([(s*(27+r*t),423+12*t*r/16+offset,176-5*t*r/16,1.8,h*f,s*1.7) for t,f in [(-1,.05),(-.72,.63),(-.36,.92),(0,1),(.4,.93),(.78,.56),(1,.05)]],c,12)
+    oval(s*25,416,173,1.75,1.6,1.9,6,8)
+    tuft((s*25,441,153),(s*15,426,170),7,8,2)
+for s in [-1,0,1]:
+    tuft((s*10,474,129),(s*17,486,96+9*abs(s)),10,13,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(49 if front else 48)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(553,590),(513,609)] if front else [(799,316),(779,413),(865,504),(855,590),(819,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            if z<340:return mix((\"Chest\" if front else \"Spine\"),names[0],(z-283)/57)
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,10,18),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,12,24),(794,303,25,47),(792,339,31,61),(786,376,32,59),(780,403,29,49),(782,424,26,42),(798,447,24,40),(826,471,21,34),(853,491,19,28),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        loft([(x,y,z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        weight=names[-1]
+        y=548 if front else 850
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(7,578,16,14),(3,587,21,21),(-4,596,25,28),(-5,611,26,28),(-5,620,23,25),(-5,622,19,22)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*12
+            b=y-24+abs(j)*5
+            oval(a,b,607,8,17,15,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,498,37),(953,438,501,32),(975,452,495,22),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for s in [-1,1]:
+    tuft((s*24,875,349),(s*39,901,427),16,24,1)
+    tuft((s*23,901,404),(s*35,934,482),17,24,0)
+    tuft((s*16,924,445),(s*19,957,496),14,19,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber'.split(),'77767b 393a43 e9d8c3 898588 252329 100e13 fff8e8 ef981d'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+print('TRIS',len(mesh.loop_triangles))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',.65*sin(t))
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=t+(pi if s<0 else 0)+(0 if front else pi*.62)
+            lift=max(0,sin(a)) if walk else 0
+            swing=14*cos(a) if walk else 0
+            vals=[swing+12*lift,-29*lift,6*lift,-swing+11*lift] if front else [swing-17*lift,32*lift,-19*lift,-swing+4*lift]
+            for name,val in zip(names,vals):rotate(name,val)
+        if walk:
+            bpy.context.view_layer.update()
+            for front,s,names in legs:
+                a=(t+(pi if s<0 else 0)+(0 if front else pi*.62))%tau
+                # Bake the stance line and swing arc into the upper limb.
+                u=a/pi
+                stride=cos(a) if u<1 else 2*u-3
+                target=bones[names[-1]][1]+Vector((0,.125*stride,.054*max(0,sin(a))**2))
+                upper=rig.pose.bones[names[0]]
+                delta=target-rig.pose.bones[names[-1]].tail
+                upper.location+=upper.matrix.to_3x3().inverted()@delta
+                upper.keyframe_insert(data_path='location',frame=frame)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+# Match the reference sheet's pixel scale, ground row and horizontal centers.
+import numpy as np
+sheet=np.ones((720,1280,4),dtype=np.float32)
+for name,center,width in [('front',197,125),('side',682,330),('back',1106,125)]:
+    img=bpy.data.images.load(os.path.join(out,'preview',name+'.png'))
+    img.scale(800,667)
+    data=np.asarray(img.pixels[:],dtype=np.float32).reshape(667,800,4)
+    sheet[42:709,center-width:center+width]=data[:,400-width:400+width]
+    bpy.data.images.remove(img)
+img=bpy.data.images.new('Turnaround',width=1280,height=720)
+img.pixels.foreach_set(sheet.ravel())
+img.filepath_raw=os.path.join(out,'preview','turnaround.png')
+img.file_format='PNG'
+img.save()
+bpy.data.images.remove(img)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 create_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf.py  2>&1 | Select-Object -Last 24" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 6521ms:
+00:04.094  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\front.png'
+00:04.156  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\back.png'
+00:04.250  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\side.png'
+00:04.328  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\three_quarter.png'
+00:05.078  image.write      | ERROR OpenImageIO write failed: Could not open file "屰\.thumbnails\large\blender_29316_512e841b4a28672f1c290f1f2d79d4eb.png.png"
+TRIS 20468
+Info: Saved as "wolf.blend"
+System.Management.Automation.RemoteException
+FBX export starting... 'D:\\workspace\\project\\game-creator-wt\\wolf-codex-claude\\assets\\models\\wolf-codex-claude\\wolf.fbx'
+(bpy.data.armatures['Canine'], 'POSE')
+export finished in 0.1511 sec.
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+01:34:00 | INFO: Starting glTF 2.0 export
+01:34:00 | INFO: Extracting primitive: Wolf
+01:34:00 | INFO: Primitives created: 7
+01:34:00 | INFO: Finished glTF 2.0 export in 0.264850378036499 s
+System.Management.Automation.RemoteException
+SECONDS 4.27375054359436
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+System.Management.Automation.RemoteException
+Blender quit
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+for ext in ['blend','glb','fbx']:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    path=os.path.abspath('wolf.'+ext)
+    if ext=='blend':bpy.ops.wm.open_mainfile(filepath=path)
+    elif ext=='fbx':bpy.ops.import_scene.fbx(filepath=path)
+    else:bpy.ops.import_scene.gltf(filepath=path)
+    print('CHECK',ext,[(a.name,list(a.frame_range)) for a in bpy.data.actions],[(o.name,len(o.data.bones)) for o in bpy.context.scene.objects if o.type=='ARMATURE'])
+    for o in bpy.context.scene.objects:
+        if o.type=='MESH' and o.name=='Wolf':print('CHECK',o.name,len(o.data.loop_triangles),list(o.dimensions),sum(not v.groups for v in o.data.vertices))
+    if ext=='blend':
+        rig=bpy.data.objects['Canine']
+        rig.animation_data.action=bpy.data.actions['Walk']
+        for f in range(1,26,2):
+            bpy.context.scene.frame_set(f)
+            print('CHECK',f,[(round(p.tail.y*100),round(p.tail.z*100,1)) for p in rig.pose.bones if p.name.startswith('Paw')])
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 verify.py; blender -b --python verify.py | Select-String 'CHECK|Error'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 3291ms:
+System.Management.Automation.RemoteException
+CHECK blend [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 20468 [0.3783455193042755, 1.3783234357833862, 1.2208671569824219] 0
+CHECK 1 [(-48, 3.4), (-24, 3.4), (33, 3.0), (26, 8.6)]
+CHECK 3 [(-44, 2.9), (-25, 3.6), (37, 2.9), (20, 4.7)]
+CHECK 5 [(-40, 2.7), (-29, 6.6), (41, 2.5), (17, 2.9)]
+CHECK 7 [(-36, 2.8), (-36, 8.2), (42, 3.4), (21, 3.1)]
+CHECK 9 [(-32, 3.0), (-42, 6.9), (38, 6.2), (25, 2.7)]
+CHECK 11 [(-28, 2.8), (-47, 4.1), (32, 8.2), (29, 2.8)]
+CHECK 13 [(-24, 2.3), (-49, 2.6), (25, 7.5), (33, 3.0)]
+CHECK 15 [(-25, 3.6), (-44, 3.0), (20, 4.9), (37, 2.9)]
+CHECK 17 [(-29, 6.5), (-40, 2.7), (17, 2.9), (41, 2.5)]
+CHECK 19 [(-36, 8.1), (-36, 2.8), (21, 3.1), (42, 3.4)]
+CHECK 21 [(-42, 6.9), (-32, 3.0), (25, 2.7), (38, 6.2)]
+CHECK 23 [(-47, 4.1), (-28, 2.9), (29, 2.8), (32, 8.2)]
+CHECK 25 [(-49, 2.5), (-24, 2.4), (33, 3.0), (25, 7.5)]
+CHECK glb [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 20468 [0.3783455193042755, 1.3759989738464355, 1.1935805082321167] 0
+CHECK fbx [('Canine|Idle', [1.0, 49.0]), ('Canine|Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 20468 [0.3783455193042755, 1.375998854637146, 1.1935805082321167] 0
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    smooth=n>=16 and len(rows)>=6
+    if smooth:
+        dense=[]
+        for i in range(len(rows)-1):
+            a,b,d,e=[Vector(rows[max(0,min(len(rows)-1,i+j))]) for j in (-1,0,1,2)]
+            dense.extend([b,(9*(b+d)-a-e)/16])
+        rows=dense+[rows[-1]]
+    base=len(V)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                M.append(c((i+1)//2 if smooth else i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i//2 if smooth else i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.68),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,9,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,5,4,4,4,4,4,4][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+loft([(0,y,z,r,h) for y,z,r,h in [(477,137,35,36),(484,156,54,52),(498,185,63,65),(510,216,71,74),(525,245,77,84),(539,273,79,89),(547,307,75,88),(552,341,66,78),(555,373,52,61),(559,404,31,32),(560,415,6,9)]],lambda i,j:2 if j<([0,2,3,4,4,4,0,0,4,4,4][i]) else 1 if j>=8 or i==6 else 0,24,True)
+for s in [-1,1]:
+    for i,(x,y,z,X,Y,Z,r,h,c) in enumerate([
+        (36,504,151,54,565,198,19,21,0),(39,516,170,62,595,222,22,27,0),
+        (42,528,196,68,592,246,24,30,1),(45,536,216,78,579,284,27,32,1),
+        (54,509,215,82,524,308,24,32,0),(49,491,235,67,497,339,24,32,0),
+        (36,484,241,46,476,361,22,34,2),(24,468,224,35,448,298,20,22,2),
+        (48,527,259,66,537,351,22,32,1),(29,509,292,37,508,377,20,29,1)]):
+        tuft((s*x,y,z),(s*X,Y,Z),r,h,c)
+tuft((0,467,224),(0,461,340),46,37,2)
+tuft((0,491,268),(0,499,387),62,47,1)
+tuft((0,507,334),(0,539,425),54,42,2)
+weight='Head'
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(420,184,239,24),(427,156,236,34),(441,137,239,47),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+oval(0,405,231,19,24,15,2)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    loft([(s*x,y,z,r,h) for x,y,z,r,h in [(0,380,231,1,1),(10,386,234,3,1),(16,394,235,3,1),(19,401,235,3,1),(19,411,232,2,1.2),(20,421,228,2,1.3),(25,431,225,2,1.1),(27,436,224,1,.4)]],5,10)
+    for x,y,z,X,Y,Z,r,h,c in [
+        (41,450,163,79,500,179,19,20,0),(47,459,173,87,514,199,20,24,0),
+        (45,455,184,83,522,214,23,27,0),(39,448,190,78,503,220,23,25,2),
+        (39,452,199,62,491,238,21,26,2),(31,458,209,46,471,264,16,22,2)]:
+        tuft((s*x,y,z),(s*X,Y,Z),r,h,c)
+    # ears
+    for inner in (False,True):
+        rows=[(42,491,160,26,23),(45,485,139,28,22),(50,481,116,22,16),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        if inner: rows=[(46,464,142,13,5),(49,463,126,17,6),(53,466,108,12,5),(57,469,91,6,3),(58,471,82,1,1)]
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],2 if inner else 1,16,True)
+    # slanted almond eyes
+    for r,h,offset,c in [(16,9,0,5),(12,6.6,-1.6,6),(7,6.5,-3,7),(3.4,5.6,-4,5)]:
+        loft([(s*(27+r*t),423+12*t*r/16+offset,176-5*t*r/16,1.8,h*f,s*1.7) for t,f in [(-1,.05),(-.72,.63),(-.36,.92),(0,1),(.4,.93),(.78,.56),(1,.05)]],c,12)
+    oval(s*25,416,173,1.75,1.6,1.9,6,8)
+    tuft((s*25,441,153),(s*15,426,170),7,8,2)
+for s in [-1,0,1]:
+    tuft((s*10,474,129),(s*17,486,96+9*abs(s)),10,13,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(49 if front else 48)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(553,590),(513,609)] if front else [(799,316),(779,413),(865,504),(855,590),(819,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            if z<340:return mix((\"Chest\" if front else \"Spine\"),names[0],(z-283)/57)
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,10,18),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,12,24),(794,303,25,47),(792,339,31,61),(786,376,32,59),(780,403,29,49),(782,424,26,42),(798,447,24,40),(826,471,21,34),(853,491,19,28),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        loft([(x,y,z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        weight=names[-1]
+        y=548 if front else 850
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(7,578,16,14),(3,587,21,21),(-4,596,25,28),(-5,611,26,28),(-5,620,23,25),(-5,622,19,22)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*12
+            b=y-24+abs(j)*5
+            oval(a,b,607,8,17,15,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,498,37),(953,438,501,32),(975,452,495,22),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for s in [-1,1]:
+    tuft((s*24,875,349),(s*39,901,427),16,24,1)
+    tuft((s*23,901,404),(s*35,934,482),17,24,0)
+    tuft((s*16,924,445),(s*19,957,496),14,19,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber'.split(),'77767b 393a43 e9d8c3 898588 252329 100e13 fff8e8 ef981d'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+print('TRIS',len(mesh.loop_triangles))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',.65*sin(t))
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=t+(pi if s<0 else 0)+(0 if front else pi*.62)
+            lift=max(0,sin(a)) if walk else 0
+            swing=14*cos(a) if walk else 0
+            vals=[swing+12*lift,-29*lift,6*lift,-swing+11*lift] if front else [swing-17*lift,32*lift,-19*lift,-swing+4*lift]
+            for name,val in zip(names,vals):rotate(name,val)
+            upper=rig.pose.bones[names[0]]
+            upper.location=(0,0,0)
+            if not walk:upper.keyframe_insert(data_path='location',frame=frame)
+        if walk:
+            bpy.context.view_layer.update()
+            evaluated=rig.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            for front,s,names in legs:
+                a=(t+(pi if s<0 else 0)+(0 if front else pi*.62))%tau
+                # Bake the stance line and swing arc into the upper limb.
+                u=a/pi
+                stride=cos(a) if u<1 else 2*u-3
+                target=bones[names[-1]][1]+Vector((0,.125*stride,.054*max(0,sin(a))**2))
+                upper=rig.pose.bones[names[0]]
+                delta=target-evaluated.pose.bones[names[-1]].tail
+                upper.location=evaluated.pose.bones[names[0]].location+evaluated.pose.bones[names[0]].matrix.to_3x3().inverted()@delta
+                upper.keyframe_insert(data_path='location',frame=frame)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+# Match the reference sheet's pixel scale, ground row and horizontal centers.
+import numpy as np
+sheet=np.ones((720,1280,4),dtype=np.float32)
+for name,center,width in [('front',197,125),('side',682,330),('back',1106,98)]:
+    img=bpy.data.images.load(os.path.join(out,'preview',name+'.png'))
+    img.scale(800,667)
+    data=np.asarray(img.pixels[:],dtype=np.float32).reshape(667,800,4)
+    sheet[42:709,center-width:center+width]=data[:,400-width:400+width]
+    bpy.data.images.remove(img)
+img=bpy.data.images.new('Turnaround',width=1280,height=720)
+img.pixels.foreach_set(sheet.ravel())
+img.filepath_raw=os.path.join(out,'preview','turnaround.png')
+img.file_format='PNG'
+img.save()
+bpy.data.images.remove(img)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 create_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf.py  2>&1 | Select-Object -Last 24" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 7613ms:
+00:03.938  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\front.png'
+00:04.000  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\back.png'
+00:04.078  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\side.png'
+00:04.141  render           | Saved: 'D:\workspace\project\game-creator-wt\wolf-codex-claude\assets\models\wolf-codex-claude\preview\three_quarter.png'
+00:04.860  image.write      | ERROR OpenImageIO write failed: Could not open file "屰\.thumbnails\large\blender_100848_512e841b4a28672f1c290f1f2d79d4eb.png.png"
+TRIS 20468
+Info: Saved as "wolf.blend"
+System.Management.Automation.RemoteException
+FBX export starting... 'D:\\workspace\\project\\game-creator-wt\\wolf-codex-claude\\assets\\models\\wolf-codex-claude\\wolf.fbx'
+(bpy.data.armatures['Canine'], 'POSE')
+export finished in 0.1575 sec.
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+01:34:20 | INFO: Starting glTF 2.0 export
+01:34:20 | INFO: Extracting primitive: Wolf
+01:34:21 | INFO: Primitives created: 7
+01:34:21 | INFO: Finished glTF 2.0 export in 0.5222563743591309 s
+System.Management.Automation.RemoteException
+SECONDS 4.577152967453003
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+System.Management.Automation.RemoteException
+Blender quit
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+for ext in ['blend','glb','fbx']:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    path=os.path.abspath('wolf.'+ext)
+    if ext=='blend':bpy.ops.wm.open_mainfile(filepath=path)
+    elif ext=='fbx':bpy.ops.import_scene.fbx(filepath=path)
+    else:bpy.ops.import_scene.gltf(filepath=path)
+    print('CHECK',ext,[(a.name,list(a.frame_range)) for a in bpy.data.actions],[(o.name,len(o.data.bones)) for o in bpy.context.scene.objects if o.type=='ARMATURE'])
+    for o in bpy.context.scene.objects:
+        if o.type=='MESH' and o.name=='Wolf':print('CHECK',o.name,len(o.data.loop_triangles),list(o.dimensions),sum(not v.groups for v in o.data.vertices))
+    if ext=='blend':
+        rig=bpy.data.objects['Canine']
+        rig.animation_data.action=bpy.data.actions['Walk']
+        for f in range(1,26,2):
+            bpy.context.scene.frame_set(f)
+            print('CHECK',f,[(round(p.tail.y*100),round(p.tail.z*100,1)) for p in rig.pose.bones if p.name.startswith('Paw')])
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 verify.py; blender -b --python verify.py | Select-String 'CHECK|Error'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 10058ms:
+System.Management.Automation.RemoteException
+CHECK blend [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 20468 [0.3783455193042755, 1.3783234357833862, 1.1956757307052612] 0
+CHECK 1 [(-48, 3.4), (-24, 3.4), (33, 3.0), (26, 8.6)]
+CHECK 3 [(-44, 3.7), (-26, 4.0), (37, 3.6), (21, 5.9)]
+CHECK 5 [(-40, 3.1), (-30, 5.9), (40, 3.5), (18, 3.6)]
+CHECK 7 [(-36, 2.8), (-36, 7.2), (41, 3.6), (20, 3.7)]
+CHECK 9 [(-32, 3.3), (-42, 6.6), (38, 6.3), (25, 3.4)]
+CHECK 11 [(-28, 3.8), (-47, 4.6), (33, 8.9), (29, 2.8)]
+CHECK 13 [(-24, 3.4), (-48, 3.4), (26, 8.6), (33, 3.0)]
+CHECK 15 [(-26, 3.8), (-44, 3.8), (21, 5.9), (37, 3.6)]
+CHECK 17 [(-30, 5.5), (-40, 3.3), (18, 3.6), (40, 3.5)]
+CHECK 19 [(-36, 7.0), (-36, 2.8), (20, 3.7), (41, 3.6)]
+CHECK 21 [(-42, 6.5), (-32, 3.1), (25, 3.4), (38, 6.3)]
+CHECK 23 [(-47, 4.6), (-28, 3.7), (29, 2.8), (33, 8.9)]
+CHECK 25 [(-48, 3.4), (-24, 3.4), (33, 3.0), (26, 8.6)]
+CHECK glb [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 20468 [0.3783455193042755, 1.3759989738464355, 1.1935805082321167] 0
+CHECK fbx [('Canine|Idle', [1.0, 49.0]), ('Canine|Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 20468 [0.3783455193042755, 1.375998854637146, 1.1935805082321167] 0
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command 'git status --short -uall assets/models/wolf-codex-claude | Select-Object -First 18' in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 223ms:
+?? assets/models/wolf-codex-claude/create_wolf.py
+?? assets/models/wolf-codex-claude/logs/codex-round0-create.log
+?? assets/models/wolf-codex-claude/preview/back.png
+?? assets/models/wolf-codex-claude/preview/front.png
+?? assets/models/wolf-codex-claude/preview/side.png
+?? assets/models/wolf-codex-claude/preview/three_quarter.png
+?? assets/models/wolf-codex-claude/preview/turnaround.png
+?? assets/models/wolf-codex-claude/run-meta.txt
+?? assets/models/wolf-codex-claude/verify.py
+?? assets/models/wolf-codex-claude/wolf.blend
+?? assets/models/wolf-codex-claude/wolf.fbx
+?? assets/models/wolf-codex-claude/wolf.glb
+System.Management.Automation.RemoteException
+codex
+歩行時の足先の上下動を補正し、ループの始点と終点で四肢の位置が一致することを確認しました。比較用の三面図も確認できたので、再生成手順と参考画像との差をREADMEにまとめます。
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude
+@'
+# 成狼モデル
+System.Management.Automation.RemoteException
+"'![正面・右側面・背面](preview/turnaround.png)
+System.Management.Automation.RemoteException
+参考画像 wolf_turnaround.jpg の側面の地面を622行目、肩を約252行目として、370 px を0.8 mに換算した。正面と背面から幅を決めた。原点は四足の間の地面、Blenderで前方は -Y、上は +Z。鼻から尾まで約1.38 m、耳先まで約1.20 m。
+System.Management.Automation.RemoteException
+## 再生成
+System.Management.Automation.RemoteException
+リポジトリのルートから Blender 5.3.1 で実行する。既存の同名成果物を上書きする。参考画像や外部パッケージの追加は不要。
+System.Management.Automation.RemoteException
+~~~powershell
+blender -b --python-exit-code 1 --python assets/models/wolf-codex-claude/create_wolf.py
+blender -b --python-exit-code 1 --python assets/models/wolf-codex-claude/verify.py
+~~~
+System.Management.Automation.RemoteException
+生成スクリプトは断面の座標を補間し、四角面のループで胴、脚、顔、尾を構築する。頬や首には先細りの房を重ね、色は面ごとに割り当てた。関節付近では隣のボーンとの間でウェイトを線形補間した。制作と反復検証に約4分、生成処理は実測約4.6秒（Blenderの起動時間を除く）。
+System.Management.Automation.RemoteException
+## 出力と確認
+System.Management.Automation.RemoteException
+- wolf.blend は編集用。wolf.glb と wolf.fbx はスキニングと動作を含む交換用。
+- 3形式を再読込し、Wolf 本体は20,468三角形、未割り当て頂点0、Canine は25ボーン、2アクションを確認した。verify.py はこれらの値と歩行時の足先ボーン座標（cm）を表示する。
+- 24 fps。Action Editor で Idle（1〜49、2秒）と Walk（1〜25、1秒）を選択する。最終キーは先頭と同じ姿勢。ループ再生範囲はそれぞれ1〜48、1〜24。Walk はその場歩きで、前進速度の目安は0.5 m/s。FBX再読込時のアクション名には Canine| が付く。
+- preview/ に [正面](preview/front.png)、[右側面](preview/side.png)、[背面](preview/back.png)、[斜め](preview/three_quarter.png) を収録。turnaround.png は元画像と同じ1280×720で、各ビューの中心と接地線を合わせた。プレビューはWorkbenchのスタジオ照明。ゲーム内では照明に応じて色の見え方が変わる。
+System.Management.Automation.RemoteException
+## 調整した点と残る差
+System.Management.Automation.RemoteException
+初稿では眉が浮き、口元が点線状になったため、眉の位置を調整し口を連続した形に変更した。歩行は足先の目標軌道から脚の付け根の移動量を補正した。IKによる接地固定はなく、足裏にわずかな浮きや滑りが残り得る。ゲームエンジンでの再生は未検証。
+System.Management.Automation.RemoteException
+左右対称の立ち姿を採用したため、真横では左右の脚が重なる。元絵は背面の尾が側面より低く垂れており、モデルは側面の高さを優先した。毛房と色境界は原画より大きく単純化している。単一メッシュ内に複数の独立した閉じた部品があり、大きく関節を曲げると重なりが見える場合がある。
+System.Management.Automation.RemoteException
+実行環境では保存時にBlenderのサムネイルキャッシュへの書き込みエラーが出た。blend本体と各PNGの保存・再読込は確認済み。
+'"'@ | Set-Content -Encoding utf8 README.md
+Get-ChildItem -File | Select-Object Name,Length" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 194ms:
+System.Management.Automation.RemoteException
+Name           Length
+----           ------
+create_wolf.py  13942
+README.md        3124
+run-meta.txt       49
+verify.py        1050
+wolf.blend     440977
+wolf.fbx       791516
+wolf.glb       665048
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+codex
+参考画像の三面図をもとに、Blenderで成狼の3Dモデルを作成しました。
+System.Management.Automation.RemoteException
+![成狼の三面図](assets/models/wolf-codex-claude/preview/turnaround.png)
+System.Management.Automation.RemoteException
+### 成果物
+System.Management.Automation.RemoteException
+- [Blenderモデル](assets/models/wolf-codex-claude/wolf.blend)
+- [FBX](assets/models/wolf-codex-claude/wolf.fbx) / [GLB](assets/models/wolf-codex-claude/wolf.glb)
+- [斜めプレビュー](assets/models/wolf-codex-claude/preview/three_quarter.png)
+- [生成スクリプト](assets/models/wolf-codex-claude/create_wolf.py)
+- [README](assets/models/wolf-codex-claude/README.md)
+System.Management.Automation.RemoteException
+| 項目 | 結果 |
+|---|---|
+| 三角形数 | 20,468 |
+| 肩高 | 約0.8m |
+| ボーン数 | 25 |
+| アニメーション | Idle / Walk |
+| 前方向 | -Y |
+| 原点 | 足元 |
+System.Management.Automation.RemoteException
+3形式ともBlenderで再読み込みし、メッシュとアニメーションを確認済みです。
+System.Management.Automation.RemoteException
+**残る課題**は、参考画像に比べて毛房や配色の境界が単純化されていることと、歩行時にわずかな足滑りが生じ得ることです。詳細はREADMEに記載しました。
+tokens used
+38,532
+参考画像の三面図をもとに、Blenderで成狼の3Dモデルを作成しました。
+
+![成狼の三面図](assets/models/wolf-codex-claude/preview/turnaround.png)
+
+### 成果物
+
+- [Blenderモデル](assets/models/wolf-codex-claude/wolf.blend)
+- [FBX](assets/models/wolf-codex-claude/wolf.fbx) / [GLB](assets/models/wolf-codex-claude/wolf.glb)
+- [斜めプレビュー](assets/models/wolf-codex-claude/preview/three_quarter.png)
+- [生成スクリプト](assets/models/wolf-codex-claude/create_wolf.py)
+- [README](assets/models/wolf-codex-claude/README.md)
+
+| 項目 | 結果 |
+|---|---|
+| 三角形数 | 20,468 |
+| 肩高 | 約0.8m |
+| ボーン数 | 25 |
+| アニメーション | Idle / Walk |
+| 前方向 | -Y |
+| 原点 | 足元 |
+
+3形式ともBlenderで再読み込みし、メッシュとアニメーションを確認済みです。
+
+**残る課題**は、参考画像に比べて毛房や配色の境界が単純化されていることと、歩行時にわずかな足滑りが生じ得ることです。詳細はREADMEに記載しました。
+=== Codex CLI end: 2026-12-31 01:35:10 +09:00 ===
+=== Duration seconds: 288 ===
+=== Exit: 0 ===

@@ -1,0 +1,3118 @@
+﻿=== Codex fix 3 start: 2026-12-31 01:51:17 +09:00 ===
+=== Command: codex exec resume 01a2c7c9-d7ca-7142-be74-1fcaff2eeae0 -i C:\Users\tenta\wolf-reference\wolf_turnaround.jpg - ===
+=== Version: codex-cli 0.180.0 ===
+OpenAI Codex v0.180.0
+--------
+workdir: D:\workspace\project\game-creator-wt\wolf-codex-claude
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2c7c9-d7ca-7142-be74-1fcaff2eeae0
+--------
+user
+Claude Code からのレビューです。これに沿ってモデルを修正し、プレビュー・比較画像・README を更新してください
+System.Management.Automation.RemoteException
+三面図との差がまだ大きいため、承認は見送ります。数値要件は満たしています。前回指摘した棒状の頬、浮いた花びら状の房、白目の広さは改善しました。一方、後脚の形、首の襟、喉と胸の模様、頬は、一目で参考画像と違って見えます。
+System.Management.Automation.RemoteException
+作業は `%TEMP%\wolfrev3` で行い、モデルやスクリプトは編集していません。
+System.Management.Automation.RemoteException
+## 要件の確認結果
+System.Management.Automation.RemoteException
+| 項目 | 結果 |
+|---|---|
+| 三角形数 | blend / fbx / glb とも 26,124（3万まで残り3,876） |
+| 寸法・原点・向き | 背の高さ約0.78m、最下点 z=0、原点は四足の間の地面、鼻先は -Y |
+| リグ | 25ボーン、未割り当て頂点0、影響ボーンは最大2 |
+| アクション | 3形式とも Idle（1〜49）と Walk（1〜25）あり |
+| 出力ファイル | 3形式、4方向のプレビュー、比較画像、README がそろっている |
+| 輪郭の一致率（IoU） | 正面0.875、側面0.869、背面0.841 |
+System.Management.Automation.RemoteException
+Walk は4フレームを目視し、大きな破綻はありませんでした。接地誤差の数値は今回測り直していません。
+System.Management.Automation.RemoteException
+## 修正指示（優先度順）
+System.Management.Automation.RemoteException
+単位は参考画像の px（1px ≒ 2.2mm）です。側面の x は鼻側が小さく、尾側が大きい値です。比較画像の下段では y に720を足してください。1〜6を必須とします。
+System.Management.Automation.RemoteException
+1. **後脚: 腿とすねを後ろへ移し、「く」の字の曲がりを弱める**
+   - 膝が前に出すぎ、腿の後ろが大きくえぐれています。側面で最も目立つ差で、前回の私のレビューでは見落としていました。
+   - 手前の脚の前縁と後縁を、次の位置に合わせてください。
+System.Management.Automation.RemoteException
+   | y | 現在（前縁〜後縁） | 目標（前縁〜後縁） |
+   |---|---|---|
+   | 400 | 737〜820 | 775〜856 |
+   | 450 | 757〜850 | 800〜857 |
+   | 480 | 805〜895 | 832〜880 |
+System.Management.Automation.RemoteException
+   - 膝の関節 `(779,413)` は (815,415) 前後へ、約35px後ろに移します。飛節から下はほぼ合っているので、位置を維持します。
+   - 膝を動かした後、`Thigh`・`Shin` のボーンと Walk のIKを再計算し、接地を確認してください。
+   - 尻の下（x=830〜858、y=355〜385）にクリームの胴の端が丸く飛び出しています。腿の後縁で覆ってください。
+System.Management.Automation.RemoteException
+2. **首: 帯状の襟をやめ、斜めに流れるたてがみにする**
+   - 今はチャコールの帯が首を水平に一周し、上端も y≒200〜215 で水平に切れて、ケープのように見えます。
+   - 側面では、き甲（x=560〜635、y=215〜245）から首の付け根（x≒515、y≒345）へ、前下がりの斜めの帯にします。幅は上で約70px、下で約20pxです。
+   - 帯より前と上（x=500〜590、y=130〜215）は中間グレーにします。うなじの輪郭に出る房も、y<205 はグレーにしてください。
+   - 背面では、頭頂から始まる中央の筋にします。幅は y=130 で約25px、y=200 で約70px、y=240 で約100pxとし、両脇はグレーにします。耳の間を横に埋める黒も消してください。
+   - 中央に縦に並ぶ菱形の房は、三つ編みに見えます。左右に15〜25pxずらし、長さも変えてください。
+   - 裾の形が左右で違い、正面では左側だけ黒い板が目立ちます。原因は `drop` の `sin(7*a)` なので、左右対称の式に変えてください。
+System.Management.Automation.RemoteException
+3. **喉と胸: 貼り付けた三角の板をなくし、V字の毛の層にする**
+   - 側面で、喉のクリームの塊が x≒442〜460、y=270〜335 に突き出ています。上端を首の面に埋め、段差をなくしてください。y=260〜290 の輪郭は約8px後ろへ下げます。
+   - グレーのV字は、上端が (±50, 295) で切れて浮いています。上端を首の両脇のグレーまで伸ばし、つながった襟にしてください。V字の外側から首の脇まで見えているクリームは、グレーに変えます。
+   - 喉のクリームは、上幅約±48px（y≒250）から下の頂点（y≒340）へ細くし、左右の縁に長さ10〜20pxの歯を各5〜6個付けます。
+   - 側面の喉から胸の輪郭（y=265〜400）にも、下向きの房を6〜8個、外へ4〜8px出してください。
+   - 胸の上端（y≒345）のちぎれた縁と、腹側に出た小さな破片は、V字の下に隠すか削除します。
+System.Management.Automation.RemoteException
+4. **頬と頭: 球に付けたひれのような頬を、顔から続く面にする**
+   - 正面で頭が丸い球に見え、頬との間に縦の境目があります。頬の付け根を目の外側（x≒±45）まで広げ、段差を1px以下にし、法線も頭からなじませてください。
+   - 正面の頬の幅を、y=190〜210 で片側約8px広げます。歯は片側6〜8個にし、y=160〜230 に外側やや下向きで並べます。
+   - 顔のクリームの境界は、今は y≒195 でほぼ水平です。正面の目の外側では y≒183 まで上げ、目の下では y≒197 まで下げて、弧にしてください。側面のクリームは x≒508、y≒225 まで後ろ下へ伸ばします。
+   - 頬の下端（側面 x=440〜460、y=212〜225）に、つぶれてねじれた面があります。`rim` の最後の4行を整理し、あごの下へ滑らかに埋めてください。
+System.Management.Automation.RemoteException
+5. **目: 見開いた印象を、落ち着いた鋭い目にする**
+   - 目の幅を約22pxから26pxへ、外側だけに広げます。目尻は目頭より4〜5px高くします。
+   - 側面では目が x=421〜432 と前に寄り、正面向きの目に見えます。目尻を頭の側面へ回し込み、x≒447 まで届かせてください。
+   - 虹彩の上端20〜25%を上まぶたで隠します。上の縁は2〜3px、下の縁は約1pxです。
+   - 虹彩は明るい黄橙の単色です。`ef981d` を `c98220` 前後に下げ、外周に濃い茶色の輪を1px入れてください。
+   - 眉の斑は目から離れ、怒った形に見えます。約4px下げ、内側を丸く太く、外側を細くします。
+System.Management.Automation.RemoteException
+6. **尾: 房を大きくし、先端と配色を直す**
+   - 背面では先端が丸い玉と突起に見えます。先端30%を平たく絞り、下向きの尖った房を3〜5本重ねてください。
+   - 側面のグレーは x≒897 で縦にまっすぐ切れています。チャコールからグレーへの境界を、上側 (925,390) から下側 (880,420) への斜めのギザギザにします。
+   - クリームの境界は、上側 (970,450) から下側 (880,445) まで続く、長さ15〜30pxの歯にします。
+   - 下側の輪郭（x=865〜960）に、長さ15〜30pxの房を5〜7本出します。今ある3本の小さなトゲは削除してください。
+System.Management.Automation.RemoteException
+7. **口: 切れ目と角張った口角を直す**
+   - 側面の x≒400 で線が途切れ、口角が小さな鉤形に折れています。下あごの楕円と頭の境目で投射面が変わるためと見られます。あごを頭と一続きの面にするか、線を境目の外側へ1px浮かせてください。
+   - 口角は側面で (436,223) へ、約8px上げます。x=405 付近から緩く上がる曲線にしてください。
+   - 正面の口角も約8px上げ、頬の内側で止めます。
+System.Management.Automation.RemoteException
+8. **鞍と腹の境界: 大きな階段状の切れ目を毛並みにする**
+   - 鞍の前端（x≒610、y=270〜335）は縦の直線です。上端を x≒650、下端を x≒615 とする斜めの線にし、後ろ下向きの歯を5〜6個付けます。
+   - 鞍の下端と腹の境界は、長さ8〜25pxの不揃いな歯にし、先端を後ろへ寝かせます。
+   - 境界付近だけ面を細かくしてください。残り約3,800三角形を、2、3、6とここに優先して使います。
+System.Management.Automation.RemoteException
+9. **耳と頭頂**
+   - 内耳の根元の3本は、小さな爪や歯に見えます。長さを約2倍、厚みを半分にし、耳の内側の縁に沿って上向きに重ねます。
+   - 側面の内耳は幅約15pxです。約25pxに広げ、下端を y≒150 まで伸ばして先を細くします。
+   - 耳の下に横たわる黒い棒状の房は、薄くして根元を耳の後ろへ埋めます。
+   - 頭頂のトゲは、幅10〜14pxの平たい房3〜5枚に替え、額の y≒135 へV字に下ろします。
+System.Management.Automation.RemoteException
+10. **足: 靴のような段差と丸い玉をなくす**
+    - 足首（y≒580〜590）の段差は、足の上端の半径を脚と同じにして埋めます。
+    - 外側の指が、側面では大きな球に見えます。指の幅を約15%減らし、上面を足の甲へつなげてください。
+    - 後脚の裏のクリーム帯は、同じ大きさの波形です。上端を y≒430 まで下げ、歯の長さを不揃いにします。
+System.Management.Automation.RemoteException
+11. **メッシュと README**
+    - 面積ほぼ0の面が24枚あります。`bmesh.ops.dissolve_degenerate` などで取り除いてください。
+    - README に第2回修正の実測266秒を追記します。
+    - 「残る差」には、後脚の形、帯状の襟、頬の境目を加えてください。直した場合は不要です。
+System.Management.Automation.RemoteException
+VERDICT: CHANGES_REQUESTED
+System.Management.Automation.RemoteException
+codex
+後脚の断面と膝の位置を先に直し、歩行の接地を再計測します。首と胸は配色を面に沿わせ、頬は顔との境目を重点的に確認します。
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command 'Set-Location assets/models/wolf-codex-claude; Get-Content -Raw create_wolf.py' in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 119ms:
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    smooth=n>=16 and len(rows)>=6
+    if smooth:
+        dense=[]
+        for i in range(len(rows)-1):
+            a,b,d,e=[Vector(rows[max(0,min(len(rows)-1,i+j))]) for j in (-1,0,1,2)]
+            dense.extend([b,(9*(b+d)-a-e)/16])
+        rows=dense+[rows[-1]]
+    base=len(V)
+    kind=(n,len(rows),vertical)
+    saddle=kind==(28,27,False)
+    face=kind==(28,21,False)
+    limb=vertical and n==16 and len(rows) in (25,27)
+    brush=kind==(20,21,False)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            k=min(j,n-j)
+            if kind==(24,21,True):
+                p=(p[0],p[1]+max(v,0)*max(0,1-abs(z-183)/95)*18,p[2])
+            if saddle or face:
+                edge=6 if saddle else 7
+                if saddle:
+                    line=333-.30*max(0,min(150,y-635))+((3+i%5) if i%2 else -3-i%4)
+                else:
+                    line=196+max(0,416-y)*.42+(2 if i%2 else -1)
+                line=max(z-h*.65,min(z+h*.65,line))
+                angle=acos((z-line)/h)
+                angle=angle*k/edge if k<=edge else angle+(pi-angle)*(k-edge)/(14-edge)
+                if saddle and k>=8:
+                    angle=pi*8/14+(k-8)*pi/14
+                    if k==10:angle+=(.04+.012*(i%5))*(-1)**i
+                p=(copysign(r*sin(angle),u),y+(8*sin(i*2.3) if saddle and k in (6,10) else 0),z-h*cos(angle))
+            if limb:
+                center=14 if front else 18
+                side=u*s
+                goal=(507-79*(k/8)**1.4-43*max(0,-side) if front else 515-30*k/8)+(-1)**j*7
+                f=max(0,1-abs(i-center)/(6 if i>center else 10))
+                p=(p[0],p[1],z+f*(goal-(494 if front else 504)))
+                if not front and k==7 and i>=5 and i<18:
+                    p=(x+u*r*(.12 if i==5 else .55 if i==6 else 1+.22*(-1)**i),p[1],p[2])
+            if brush and i in (9,10,11,12,13):
+                shift=(.57*(-1)**j-.72*v)*max(0,1-abs(i-11)/3)
+                neighbor=rows[i+(1 if shift>0 else -1)]
+                _,ny,nz,nr,nh=neighbor
+                p=Vector(p).lerp(Vector((nr*u,ny,nz+nh*v)),abs(shift))
+            if brush and i in (6,8,10,12) and k<=2:
+                p=(p[0],p[1]+(2-k)*3,p[2]-(2-k)*1.5)
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                m=min(j,n-j-1)
+                if saddle:M.append(1 if m<6 and y>=615 else 2 if m>=10 or (y<570 and m>=8) else 0)
+                elif face:M.append(2 if m>=7 else 1 if y>480 and m<2 else 0)
+                elif kind==(24,21,True):
+                    band=4<=i<=14 and 10-(i-4)*.62<=m<13-(i-4)*.68
+                    M.append(1 if m>=10 and i<10 else 2 if m<4 else 0)
+                elif limb:M.append(2 if i>(14 if front else 18) or (not front and m==7 and i>=6) else 0)
+                elif brush:M.append(2 if i>11-2*v else 0 if i>8 else 1)
+                else:M.append(c((i+1)//2 if smooth else i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i//2 if smooth else i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.13),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,8,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,5,4,4,4,4,4,4][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+loft([(0,y,z,r,h) for y,z,r,h in [(477,137,35,36),(484,156,54,52),(498,185,63,65),(510,216,71,74),(525,245,77,84),(539,273,79,89),(547,307,75,88),(552,341,66,78),(555,373,52,61),(559,404,31,32),(560,415,6,9)]],lambda i,j:2 if j<([0,2,3,4,3,2,0,0,4,4,4][i]) else 1 if j>=8 else 0,24,True)
+for s in [-1,1]:
+    for j in range(4):
+        tuft((s*4,523+24*j,135+24*j),(s*(6+j*3),574+26*j,164+j*28),13,13,1)
+# Continuous shingled collar with staggered points
+for tier in range(2):
+    base=len(V)
+    for u in [0,.32,.68,1]:
+        for j in range(64):
+            a=tau*j/64
+            q=abs(sin(a))
+            d=-cos(a)
+            drop=(15+6*sin(7*a))*(j%2)
+            z=181+tier*40+u*(149-97*(d+1)/2+drop+15*tier)
+            y=510+(z-210)*.42
+            extent=sin(pi*u)*11+u*(13+drop*.38)-tier*3-17*(1-u)**3
+            p=(sin(a)*(62+extent),y+d*(74+extent+12*d)+max(0,-d)**4*13,z)
+            V.append(world(p));W.append(weight(*p))
+            if u:
+                k=len(V)-1
+                l=k+1 if j<63 else k-63
+                F.append((k-64,l-64,l,k))
+                M.append(2 if d<-.68 and tier==0 else 1 if tier==0 and d>-.15 and (u>.4 or d>.86) else 0)
+tuft((0,493,267),(0,488,378),57,36,0)
+loft([(0,y,z,r,h) for y,z,r,h in [(471,218,35,18),(472,242,48,22),(476,263,50,22),(472,284,42,29),(470,307,27,26),(455,336,1,1)]],2,20,True)
+loft([(0,503,322,40,24),(0,508,349,50,24),(0,518,378,46,28),(0,530,400,31,22),(0,540,419,6,9)],2,16,True)
+for j in range(-3,4):
+    tuft((j*10,490+abs(j)*5,330),(j*12,526,423-abs(j)*9),19,19,2)
+weight='Head'
+head_start=len(F)
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(420,184,239,24),(427,156,236,34),(441,137,239,47),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+oval(0,405,231,16,23,13,2)
+from mathutils.bvhtree import BVHTree
+skin=BVHTree.FromPolygons(V,F[head_start:])
+def surface(x,z):
+    hit=skin.ray_cast(world((x,300,z)),Vector((0,1,0)))[0]
+    return hit.y/S+680
+def patch(s,rows,c,offset):
+    base=len(V)
+    for i,(x,z,h) in enumerate(rows):
+        for q in range(7):
+            height=z+h*(q/3-1)
+            V.append(world((s*x,surface(s*x,height)-offset,height)))
+            W.append({'Head':1})
+            if i and q:
+                k=len(V)-1
+                F.append((k-8,k-7,k,k-1) if s==-1 else (k-1,k,k-7,k-8))
+                M.append(c)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    patch(s,[(i/4,233+2*sin(pi*i/104)-6*(i/104)**3,.72) for i in range(97)],5,1.45)
+    patch(s,[(.01,229,4.4),(.55,229,4.4)],5,.6)
+    # One swept cheek with a serrated outer rim
+    rim=[(141,41),(157,60),(171,78),(174,65),(189,86),(192,70),
+         (207,84),(209,69),(220,78),(220,61),(225,67),(226,52),(226.5,54),(227,39)]
+    base=len(V)
+    for i,(z,x) in enumerate(rim):
+        for j in range(32):
+            t=(1+sin(tau*j/32))/2
+            X=24+(x-24)*t
+            Y=449-min(16,max(0,(z-170)*.55))+.68*(X-24)+.008*(X-24)**2+2.6*cos(tau*j/32)
+            Z=z+max(0,45-X)*.025*(193-z)+((t-.5)*5+.6*(-1)**j if i==5 else 0)
+            V.append(world((s*X,Y,Z)));W.append({'Head':1})
+            if i:
+                k=len(V)-1
+                l=k+1 if j<31 else k-31
+                F.append((k-32,l-32,l,k))
+                M.append(2 if i>=6 else 0)
+    for i in [0,len(rim)-1]:
+        F.append(tuple(range(base+i*32,base+i*32+32)));M.append(2 if i else 0)
+    # ears
+    for inner in (False,):
+        rows=[(33,492,171,17,17),(41,490,139,32,27),(47,485,116,25,20),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        ear_base=len(V)
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],lambda i,j:2 if i in (2,3,4) and j<2 else 1,20,True)
+        for i in range(ear_base,len(V)):
+            k=min((i-ear_base)%20,20-(i-ear_base)%20)
+            if k<3:V[i].y+=S*(12-3*k)*min(1,(i-ear_base)//20/2,(10-(i-ear_base)//20)/5)
+    for j in range(3):
+        tuft((s*(40+j*6),482,129+j*5),(s*(55+j*7),506+j*6,153+j*6),9,13,1)
+    for j in range(3):
+        tuft((s*(37+j*6),473+j*2,148),(s*(42+j*6),463+j*3,132-j*4),5,4,2)
+    for r,h,c,d in [(11,7,5,.75),(8,5.2,6,1.1),(6,6,7,1.5),(2.5,2.5,5,1.9),(.85,.85,6,2.2)]:
+        rows=[]
+        for j in range(25):
+            t=sin((j-12)*.1305)
+            x=26+t*r
+            z=176.5
+            half=h*sqrt(1-t*t)
+            if r>6:
+                z-=3*t+(.6 if c==5 else 0)
+                half*=1-.32*abs(t)
+            if c==7:
+                clip=max(0,half-4.3-2*t)
+                z+=clip/2
+                half-=clip/2
+            if r<1:x-=1.7;z-=2
+            rows.append((x,z,half))
+        patch(s,rows,c,d)
+    patch(s,[(15,169,.3),(17,163,5),(20,159,6),(24,157,5),(28,156,3),(33,156,.2)],2,.65)
+for j in range(-2,3):
+    tuft((j*7,469,131),(j*9+4,490,97+abs(j)*6+j%2*4),9,4,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+limbs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(54 if front else 53)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(558,590),(533,609)] if front else [(799,316),(779,413),(875,504),(865,590),(844,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            if z<340:return mix(("Chest" if front else "Spine"),names[0],(z-283)/57)
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,3,6),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,3,7),(794,303,25,47),(792,339,31,54),(786,376,32,52),(780,403,29,43),(782,424,26,42),(798,447,24,40),(826,471,21,34),(853,491,19,28),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        limbs.append(len(V))
+        loft([(x*(.48+.43*min(1,(z-278)/63)+.09*max(0,min(1,(z-430)/120))),y+((5 if front else 10)*max(0,min(1,(z-(555 if front else 450))/45))),z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        limbs.append(len(V))
+        weight=names[-1]
+        y=556 if front else 870
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(3,578,10,10),(0,587,18,18),(-3,596,23,21),(0,611,24,19),(0,620,22,18),(0,622,19,17)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*12
+            b=y-(25 if front else 21)+abs(j)*5
+            oval(a,b,607,8,17,15,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,498,33),(953,438,498,24),(975,452,492,15),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for j in range(5):
+    tuft((0,884+17*j,396+19*j),(0,887+22*j,445+14*j),14,12,0 if j<2 else 2)
+for j in [-1,0,1]:
+    tuft((j*13,934,461),(j*16,954,507-8*abs(j)),13,16,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber'.split(),'6c6c6f 3b3f45 d4c5b2 898588 252329 100e13 fff8e8 ef981d'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+body=BVHTree.FromPolygons(V,F[:26*28])
+normals=[v.normal.copy() for v in mesh.vertices]
+for lo,hi in zip(limbs[::2],limbs[1::2]):
+    for i in range(lo,hi):
+        t=min(1,max(0,(V[i].z/S-258)/45))
+        if t:
+            n=body.find_nearest(V[i])[1]
+            if n.x*V[i].x<0:n.negate()
+            normals[i]=normals[i].lerp(n,t).normalized()
+mesh.normals_split_custom_set_from_vertices(normals)
+print('TRIS',len(mesh.loop_triangles))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',0 if walk else .65*sin(t))
+        drop=.014 if walk else 0
+        spine=rig.pose.bones['Spine']
+        spine.location=spine.bone.matrix_local.to_3x3().inverted()@Vector((0,0,-drop))
+        spine.keyframe_insert(data_path='location',frame=frame)
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=(t+(pi if s<0 else 0)+(0 if front else pi*.62))%tau
+            stride=cos(a) if a<pi else 2*a/pi-3
+            # Planar two-link IK. Forearm and carpus move together.
+            A,B,_=bones[names[0]]
+            C=bones[names[2 if front else 1]][1]
+            D=C-A+Vector((0,.078*stride,drop+.042*max(0,sin(a))**2))
+            L,R=(B-A).length,(C-B).length
+            angle=lambda v:atan2(v.y,-v.z)
+            bend=acos(max(-1,min(1,(D.length_squared-L*L-R*R)/(2*L*R))))*(-1 if front else 1)
+            theta=angle(D)-atan2(R*sin(bend),L+R*cos(bend))
+            first=theta-angle(B-A)
+            second=theta+bend-angle(C-B)
+            for name,val in zip(names,[first,second-first,0,-second] if front else [first,second-first,-second,0]):
+                rotate(name,degrees(val) if walk else 0)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+    if name=='side':
+        rig.animation_data.action=bpy.data.actions['Walk']
+        sc.frame_set(7)
+        sc.render.filepath=os.path.join(out,'preview','walk07.png')
+        bpy.ops.render.render(write_still=True)
+        rig.animation_data.action=bpy.data.actions['Idle']
+        sc.frame_set(1)
+# Match the reference sheet's pixel scale, ground row and horizontal centers.
+import numpy as np
+sheet=np.ones((720,1280,4),dtype=np.float32)
+for name,center,width in [('front',197,125),('side',682,330),('back',1106,98)]:
+    img=bpy.data.images.load(os.path.join(out,'preview',name+'.png'))
+    img.scale(800,667)
+    data=np.asarray(img.pixels[:],dtype=np.float32).reshape(667,800,4)
+    sheet[42:709,center-width:center+width]=data[:,400-width:400+width]
+    bpy.data.images.remove(img)
+img=bpy.data.images.new('Turnaround',width=1280,height=720)
+img.pixels.foreach_set(sheet.ravel())
+img.filepath_raw=os.path.join(out,'preview','turnaround.png')
+img.file_format='PNG'
+img.save()
+ref=os.getenv('WOLF_REFERENCE',r'C:\Users\tenta\wolf-reference\wolf_turnaround.jpg')
+if os.path.isfile(ref):
+    source=bpy.data.images.load(ref)
+    comparison=bpy.data.images.new('Comparison',width=1280,height=1440)
+    comparison.pixels.foreach_set(np.concatenate((sheet.ravel(),np.array(source.pixels[:],dtype=np.float32))))
+    comparison.filepath_raw=os.path.join(out,'preview','comparison.png')
+    comparison.file_format='PNG'
+    comparison.save()
+    bpy.data.images.remove(source)
+    bpy.data.images.remove(comparison)
+bpy.data.images.remove(img)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+codex
+後脚の断面と膝の位置を変更しました。歩幅を保ったまま接地できるよう、後脚を伸ばす局面では飛節の回転もIKの計算に含めました。首と胸は同じ面の中でV字に色を切り替える構造にします。
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    smooth=n>=16 and len(rows)>=6
+    if smooth:
+        dense=[]
+        for i in range(len(rows)-1):
+            a,b,d,e=[Vector(rows[max(0,min(len(rows)-1,i+j))]) for j in (-1,0,1,2)]
+            dense.extend([b,(9*(b+d)-a-e)/16])
+        rows=dense+[rows[-1]]
+    base=len(V)
+    kind=(n,len(rows),vertical)
+    saddle=kind==(28,27,False)
+    face=kind==(28,21,False)
+    limb=vertical and n==16 and len(rows) in (25,27)
+    brush=kind==(20,21,False)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            k=min(j,n-j)
+            if kind==(24,21,True):
+                p=(p[0],p[1]+max(v,0)*max(0,1-abs(z-183)/95)*18,p[2])
+            if saddle or face:
+                edge=6 if saddle else 7
+                if saddle:
+                    line=333-.30*max(0,min(150,y-635))+((3+i%5) if i%2 else -3-i%4)
+                else:
+                    line=197+max(0,416-y)*.42-13*exp(-((y-449)/14)**2)+max(0,y-465)*.58+(2 if i%2 else -1)
+                line=max(z-h*.65,min(z+h*.65,line))
+                angle=acos((z-line)/h)
+                angle=angle*k/edge if k<=edge else angle+(pi-angle)*(k-edge)/(14-edge)
+                if saddle and k>=8:
+                    angle=pi*8/14+(k-8)*pi/14
+                    if k==10:angle+=(.04+.012*(i%5))*(-1)**i
+                p=(copysign(r*sin(angle),u),y+(8*sin(i*2.3) if saddle and k in (6,10) else 0),z-h*cos(angle))
+            if limb:
+                center=14 if front else 18
+                side=u*s
+                goal=(507-79*(k/8)**1.4-43*max(0,-side) if front else 515-30*k/8)+(-1)**j*7
+                f=max(0,1-abs(i-center)/(6 if i>center else 10))
+                p=(p[0],p[1],z+f*(goal-(494 if front else 504)))
+                if not front and k==7 and i>=5 and i<18:
+                    p=(x+u*r*(.12 if i==5 else .55 if i==6 else 1+(.11+.04*(i%4))*(-1)**i),p[1],p[2])
+            if brush and i in (9,10,11,12,13):
+                shift=(.57*(-1)**j-.72*v)*max(0,1-abs(i-11)/3)
+                neighbor=rows[i+(1 if shift>0 else -1)]
+                _,ny,nz,nr,nh=neighbor
+                p=Vector(p).lerp(Vector((nr*u,ny,nz+nh*v)),abs(shift))
+            if brush and i in (6,8,10,12) and k<=2:
+                p=(p[0],p[1]+(2-k)*3,p[2]-(2-k)*1.5)
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                m=min(j,n-j-1)
+                if saddle:M.append(1 if m<6 and y>=648-6*m+5*(-1)**m else 2 if m>=10 or (y<570 and m>=8) else 0)
+                elif face:M.append(2 if m>=7 else 1 if y>510 and m<1 else 0)
+                elif kind==(24,21,True):
+                    band=4<=i<=14 and 10-(i-4)*.62<=m<13-(i-4)*.68
+                    M.append(1 if m>=10 and i<10 else 2 if m<4 else 0)
+                elif limb:M.append(2 if i>(14 if front else 18) or (not front and m==7 and i>=11) else 0)
+                elif brush:M.append(2 if i>11.5-3.8*v+.65*(-1)**j else 0 if i>8-2.4*v+.55*(-1)**j else 1)
+                else:M.append(c((i+1)//2 if smooth else i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i//2 if smooth else i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.13),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,8,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,5,4,4,4,4,4,4][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+# Continuous neck surface with two chevrons following the front rings
+sections=[(132,480,34,37),(155,484,54,55),(185,500,63,79),(216,516,71,81),(245,531,78,83),(273,539,79,88),(307,547,76,87),(341,552,67,79),(373,555,54,62),(404,559,32,37),(418,560,3,5)]
+def neck(z):
+    for a,b in zip(sections,sections[1:]):
+        if z<=b[0]:
+            return Vector(a[1:]).lerp(Vector(b[1:]),(z-a[0])/(b[0]-a[0]))
+    return Vector(sections[-1][1:])
+def mantle(y,z,x):
+    w=max(12,(z-100)*.36)
+    return y>550 and x<w and z<260 or 209<z<348 and 565-.46*(z-210)<y<640-.85*(z-210)
+base=len(V)
+N=80
+for i in range(25):
+    for j in range(N):
+        a=tau*j/N
+        k=min(j,N-j)
+        d=-cos(a)
+        edge=min(1,k/11)
+        tooth=(k%2)*(12+4*cos(k*3))*sin(edge*pi)
+        top=339-97*edge+tooth
+        bottom=378-80*edge+tooth*.72
+        z=132+(top-132)*i/12 if i<=12 else top+(bottom-top)*(i-12)/6 if i<=18 else bottom+(418-bottom)*(i-18)/6
+        y,r,h=neck(z)
+        x=r*sin(a)
+        y+=h*d
+        if k<12 and 230<z<392:
+            y-=4*sin(pi*(z-230)/162)*(k%2)
+        V.append(world((x,y,z)));W.append(weight(x,y,z))
+        if i:
+            idx=len(V)-1
+            l=idx+1 if j<N-1 else idx-N+1
+            F.append((idx-N,l-N,l,idx))
+            m=min(j,N-j-1)
+            M.append(2 if m<11 and (i<=12 or i>18) else 1 if mantle(y,z,abs(x)) else 0)
+for i in [0,24]:
+    F.append(tuple(range(base+i*N,base+(i+1)*N)));M.append(2 if i else 0)
+for s in [-1,1]:
+    for j in range(4):
+        tuft((s*15,522+23*j,137+j*24),(s*(21+4*j),565+25*j,165+j*27+4*(j%2)),12,14,0 if j<2 else 1)
+    for j in range(6):
+        z=254+j*23
+        y,r,h=neck(z)
+        tuft((s*29,y-h+16,z),(s*30,y-h+2+j*2,z+29),10,11,2 if j<2 or j>4 else 0)
+# overlapping tapered side fringe
+for s in [-1,1]:
+    for j in range(10):
+        a=1.19+j*.148
+        z=341-10*j+5*cos(4*j)
+        y,r,h=neck(z)
+        x=r*sin(a)
+        y-=h*cos(a)
+        tuft((s*(x-12),y+4,z-58),(s*(x+7),y+3,z),13,17,1 if 1<=j<=7 else 0)
+weight='Head'
+head_start=len(F)
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(420,184,239,24),(427,156,236,34),(441,137,239,47),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+cheeks=[]
+from mathutils.bvhtree import BVHTree
+skin=BVHTree.FromPolygons(V,F[head_start:])
+def surface(x,z):
+    hit=skin.ray_cast(world((x,300,z)),Vector((0,1,0)))[0]
+    return hit.y/S+680
+def patch(s,rows,c,offset):
+    base=len(V)
+    for i,(x,z,h) in enumerate(rows):
+        for q in range(7):
+            height=z+h*(q/3-1)
+            V.append(world((s*x,surface(s*x,height)-offset,height)))
+            W.append({'Head':1})
+            if i and q:
+                k=len(V)-1
+                F.append((k-8,k-7,k,k-1) if s==-1 else (k-1,k,k-7,k-8))
+                M.append(c)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    patch(s,[(i/4,234+1.5*sin(pi*i/110)-11*(i/110)**4,.82) for i in range(111)],5,1.25)
+    patch(s,[(.01,229,4.4),(.55,229,4.4)],5,.6)
+    # One swept cheek with a serrated outer rim
+    rim=[(149,44),(161,62),(172,77),(176,66),(187,86),(192,72),
+         (203,87),(205,73),(214,81),(216,65),(224,70),(226,54),(233,56),(236,34)]
+    base=len(V)
+    cheeks.append(base)
+    for i,(z,x) in enumerate(rim):
+        for j in range(32):
+            t=(1+sin(tau*j/32))/2
+            X=24+(x-24)*t
+            Y=429+.85*(X-30)+.009*(X-30)**2+3*cos(tau*j/32)+max(0,z-204)*.52
+            Z=z+max(0,46-X)*.018*(194-z)+(max(0,X-45)*.45-7 if i==5 else 0)
+            if i==4:Z-=6
+            V.append(world((s*X,Y,Z)));W.append({'Head':1})
+            if i:
+                k=len(V)-1
+                l=k+1 if j<31 else k-31
+                F.append((k-32,l-32,l,k))
+                M.append(2 if i>=6 else 0)
+    for i in [0,len(rim)-1]:
+        F.append(tuple(range(base+i*32,base+i*32+32)));M.append(2 if i else 0)
+    # ears
+    for inner in (False,):
+        rows=[(33,492,171,17,17),(41,490,139,32,27),(47,485,116,25,20),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        ear_base=len(V)
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],lambda i,j:2 if i in (2,3,4) and j<3 else 1,20,True)
+        for i in range(ear_base,len(V)):
+            k=min((i-ear_base)%20,20-(i-ear_base)%20)
+            if k<3:V[i].y+=S*(12-3*k)*min(1,(i-ear_base)//20/2,(10-(i-ear_base)//20)/5)
+    for j in range(3):
+        tuft((s*(40+j*6),482,129+j*5),(s*(55+j*7),506+j*6,153+j*6),6,7,1)
+    for j in range(3):
+        tuft((s*(37+j*6),473+j*2,148),(s*(42+j*6),463+j*3,119-j*4),4,2,2)
+    for r,h,c,d in [(13,6.6,5,.75),(10.5,4.8,6,1.1),(6,6,8,1.3),(5.1,5.1,7,1.5),(2.5,2.5,5,1.9),(.85,.85,6,2.2)]:
+        rows=[]
+        for j in range(25):
+            t=sin((j-12)*.1305)
+            x=28+t*r
+            z=176.5
+            half=h*sqrt(1-t*t)
+            if r>6:
+                z-=2.5*t+(.8 if c==5 else 0)
+                half*=1-.32*abs(t)
+            if c in (7,8):
+                clip=max(0,half-3.3-1.4*t)
+                z+=clip/2
+                half-=clip/2
+            if r<1:x-=1.7;z-=2
+            rows.append((x,z,half))
+        patch(s,rows,c,d)
+    patch(s,[(15,167,1),(17,165,4),(20,163,6),(24,161,5),(28,160,3),(33,160,.2)],2,.65)
+for j in range(-2,3):
+    tuft((j*7,469,131),(j*9+4,490,97+abs(j)*6+j%2*4),7,3,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+limbs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(54 if front else 53)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(558,590),(533,609)] if front else [(799,316),(815,415),(875,504),(865,590),(844,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            if z<340:return mix((\"Chest\" if front else \"Spine\"),names[0],(z-283)/57)
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,3,6),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,3,7),(800,303,25,45),(808,339,31,50),(814,376,32,46),(815,403,29,40),(817,424,26,36),(827,450,24,29),(846,480,21,24),(861,493,19,24),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        limbs.append(len(V))
+        loft([(x*(.48+.43*min(1,(z-278)/63)+.09*max(0,min(1,(z-430)/120))),y+((5 if front else 10)*max(0,min(1,(z-(555 if front else 450))/45))),z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        limbs.append(len(V))
+        weight=names[-1]
+        y=556 if front else 870
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(3,576,14,14),(0,587,18,18),(-3,596,23,21),(0,611,24,19),(0,620,22,18),(0,622,19,17)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*11
+            b=y-(25 if front else 21)+abs(j)*5
+            oval(a,b,609,6.9,17,13,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,495,30),(953,438,490,20),(975,452,486,11),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for j in range(6):
+    tuft((0,879+15*j,391+16*j),(0,885+19*j,448+10*j),18,14,0 if j<2 else 2)
+for j in range(-2,3):
+    tuft((j*11,927,452),(j*12,956+3*abs(j),507-10*abs(j)),12,19,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber IrisEdge'.split(),'6c6c6f 3b3f45 d4c5b2 898588 252329 100e13 fff8e8 c98220 683712'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+for f in list(bm.faces):
+    if f.calc_area()<1e-11:bm.faces.remove(f)
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+body=BVHTree.FromPolygons(V,F[:26*28])
+normals=[v.normal.copy() for v in mesh.vertices]
+for lo,hi in zip(limbs[::2],limbs[1::2]):
+    for i in range(lo,hi):
+        t=min(1,max(0,(V[i].z/S-258)/45))
+        if t:
+            n=body.find_nearest(V[i])[1]
+            if n.x*V[i].x<0:n.negate()
+            normals[i]=normals[i].lerp(n,t).normalized()
+for base in cheeks:
+    for i in range(base,base+14*32):
+        x,y,z=V[i]/S
+        n=Vector((x*.8,-42+max(0,abs(x)-43)*.7,z-435)).normalized()
+        normals[i]=n
+mesh.normals_split_custom_set_from_vertices(normals)
+print('TRIS',len(mesh.loop_triangles))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',0 if walk else .65*sin(t))
+        drop=.014 if walk else 0
+        spine=rig.pose.bones['Spine']
+        spine.location=spine.bone.matrix_local.to_3x3().inverted()@Vector((0,0,-drop))
+        spine.keyframe_insert(data_path='location',frame=frame)
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=(t+(pi if s<0 else 0)+(0 if front else pi*.62))%tau
+            stride=cos(a) if a<pi else 2*a/pi-3
+            # Planar two-link IK. Forearm and carpus move together.
+            A,B,_=bones[names[0]]
+            C=bones[names[2 if front else 1]][1]
+            D=C-A+Vector((0,.078*stride,drop+.042*max(0,sin(a))**2))
+            hock=0
+            if not front:
+                hock=.24*max(0,stride)
+                link=bones[names[2]][1]-C
+                rotated=link.copy()
+                rotated.y=link.y*cos(hock)-link.z*sin(hock)
+                rotated.z=link.y*sin(hock)+link.z*cos(hock)
+                D+=link-rotated
+            L,R=(B-A).length,(C-B).length
+            angle=lambda v:atan2(v.y,-v.z)
+            bend=acos(max(-1,min(1,(D.length_squared-L*L-R*R)/(2*L*R))))*(-1 if front else 1)
+            theta=angle(D)-atan2(R*sin(bend),L+R*cos(bend))
+            first=theta-angle(B-A)
+            second=theta+bend-angle(C-B)
+            for name,val in zip(names,[first,second-first,0,-second] if front else [first,second-first,hock-second,-hock]):
+                rotate(name,degrees(val) if walk else 0)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+    if name=='side':
+        rig.animation_data.action=bpy.data.actions['Walk']
+        sc.frame_set(7)
+        sc.render.filepath=os.path.join(out,'preview','walk07.png')
+        bpy.ops.render.render(write_still=True)
+        rig.animation_data.action=bpy.data.actions['Idle']
+        sc.frame_set(1)
+# Match the reference sheet's pixel scale, ground row and horizontal centers.
+import numpy as np
+sheet=np.ones((720,1280,4),dtype=np.float32)
+for name,center,width in [('front',197,125),('side',682,330),('back',1106,98)]:
+    img=bpy.data.images.load(os.path.join(out,'preview',name+'.png'))
+    img.scale(800,667)
+    data=np.asarray(img.pixels[:],dtype=np.float32).reshape(667,800,4)
+    sheet[42:709,center-width:center+width]=data[:,400-width:400+width]
+    bpy.data.images.remove(img)
+img=bpy.data.images.new('Turnaround',width=1280,height=720)
+img.pixels.foreach_set(sheet.ravel())
+img.filepath_raw=os.path.join(out,'preview','turnaround.png')
+img.file_format='PNG'
+img.save()
+ref=os.getenv('WOLF_REFERENCE',r'C:\\Users\\tenta\\wolf-reference\\wolf_turnaround.jpg')
+if os.path.isfile(ref):
+    source=bpy.data.images.load(ref)
+    comparison=bpy.data.images.new('Comparison',width=1280,height=1440)
+    comparison.pixels.foreach_set(np.concatenate((sheet.ravel(),np.array(source.pixels[:],dtype=np.float32))))
+    comparison.filepath_raw=os.path.join(out,'preview','comparison.png')
+    comparison.file_format='PNG'
+    comparison.save()
+    bpy.data.images.remove(source)
+    bpy.data.images.remove(comparison)
+bpy.data.images.remove(img)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 create_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf.py | Select-String 'TRIS|Error|line |SECONDS'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 5600ms:
+System.Management.Automation.RemoteException
+00:04.063  image.write      | ERROR OpenImageIO write failed: Could not open file "屰\.thumbnails\large\blender_101956_5
+12e841b4a28672f1c290f1f2d79d4eb.png.png"
+TRIS 30556
+SECONDS 3.3926076889038086
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command 'Set-Location assets/models/wolf-codex-claude; blender -b --python verify.py | Select-String CONTACT' in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 3242ms:
+System.Management.Automation.RemoteException
+CONTACT mm -7.296140580592692e-05 6.117965511975854e-05
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    smooth=n>=16 and len(rows)>=6
+    if smooth:
+        dense=[]
+        for i in range(len(rows)-1):
+            a,b,d,e=[Vector(rows[max(0,min(len(rows)-1,i+j))]) for j in (-1,0,1,2)]
+            dense.extend([b,(9*(b+d)-a-e)/16])
+        rows=dense+[rows[-1]]
+    base=len(V)
+    kind=(n,len(rows),vertical)
+    saddle=kind==(28,27,False)
+    face=kind==(28,21,False)
+    limb=vertical and n==16 and len(rows) in (25,27)
+    brush=kind==(20,21,False)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            k=min(j,n-j)
+            if kind==(24,21,True):
+                p=(p[0],p[1]+max(v,0)*max(0,1-abs(z-183)/95)*18,p[2])
+            if saddle or face:
+                edge=6 if saddle else 7
+                if saddle:
+                    line=333-.30*max(0,min(150,y-635))+((3+i%5) if i%2 else -3-i%4)
+                else:
+                    line=197+max(0,416-y)*.42-13*exp(-((y-449)/14)**2)+max(0,y-465)*.58+(2 if i%2 else -1)
+                line=max(z-h*.65,min(z+h*.65,line))
+                angle=acos((z-line)/h)
+                angle=angle*k/edge if k<=edge else angle+(pi-angle)*(k-edge)/(14-edge)
+                if saddle and k>=8:
+                    angle=pi*8/14+(k-8)*pi/14
+                    if k==10:angle+=(.04+.012*(i%5))*(-1)**i
+                p=(copysign(r*sin(angle),u),y+(8*sin(i*2.3) if saddle and k in (6,10) else 0),z-h*cos(angle))
+            if limb:
+                center=14 if front else 18
+                side=u*s
+                goal=(507-79*(k/8)**1.4-43*max(0,-side) if front else 515-30*k/8)+(-1)**j*7
+                f=max(0,1-abs(i-center)/(6 if i>center else 10))
+                p=(p[0],p[1],z+f*(goal-(494 if front else 504)))
+                if not front and k==7 and i>=5 and i<18:
+                    p=(x+u*r*(.12 if i==5 else .55 if i==6 else 1+(.11+.04*(i%4))*(-1)**i),p[1],p[2])
+            if brush and i in (9,10,11,12,13):
+                shift=(.57*(-1)**j-.72*v)*max(0,1-abs(i-11)/3)
+                neighbor=rows[i+(1 if shift>0 else -1)]
+                _,ny,nz,nr,nh=neighbor
+                p=Vector(p).lerp(Vector((nr*u,ny,nz+nh*v)),abs(shift))
+            if brush and i in (6,8,10,12) and k<=2:
+                p=(p[0],p[1]+(2-k)*3,p[2]-(2-k)*1.5)
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                m=min(j,n-j-1)
+                if saddle:M.append(1 if m<6 and y>=650-7*m else 2 if (m>=10 and y<790) or (y<570 and m>=8) else 0)
+                elif face:M.append(2 if m>=7 else 1 if y>510 and m<1 else 0)
+                elif kind==(24,21,True):
+                    band=4<=i<=14 and 10-(i-4)*.62<=m<13-(i-4)*.68
+                    M.append(1 if m>=10 and i<10 else 2 if m<4 else 0)
+                elif limb:M.append(2 if i>(14 if front else 18) or (not front and m==7 and i>=11) else 0)
+                elif brush:M.append(2 if i>12-3.5*v+.5*(-1)**m else 0 if i>8.5-2.3*v+.35*(-1)**m else 1)
+                else:M.append(c((i+1)//2 if smooth else i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i//2 if smooth else i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.13),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,8,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,5,4,4,4,4,4,4][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+# Continuous neck surface with two chevrons following the front rings
+sections=[(132,483,26,28),(155,484,54,55),(185,500,63,79),(216,516,71,81),(245,531,78,83),(273,539,79,88),(307,547,76,87),(341,552,67,79),(373,555,54,62),(404,559,32,37),(418,560,3,5)]
+def neck(z):
+    for a,b in zip(sections,sections[1:]):
+        if z<=b[0]:
+            return Vector(a[1:]).lerp(Vector(b[1:]),(z-a[0])/(b[0]-a[0]))
+    return Vector(sections[-1][1:])
+def mantle(y,z,x):
+    w=max(12,(z-100)*.36)
+    return y>550 and x<w and z<260 or 209<z<348 and 565-.46*(z-210)<y<640-.85*(z-210)
+base=len(V)
+N=80
+for i in range(25):
+    for j in range(N):
+        a=tau*j/N
+        k=min(j,N-j)
+        d=-cos(a)
+        edge=min(1,k/11)
+        tooth=(k%2)*(12+4*cos(k*3))*sin(edge*pi)
+        top=339-97*edge+tooth
+        bottom=378-80*edge+tooth*.72
+        z=132+(top-132)*i/12 if i<=12 else top+(bottom-top)*(i-12)/6 if i<=18 else bottom+(418-bottom)*(i-18)/6
+        y,r,h=neck(z)
+        x=r*sin(a)
+        y+=h*d
+        if k<5 and 235<z<395 and i%2:
+            y-=5*(1-k/5)
+        V.append(world((x,y,z)));W.append(weight(x,y,z))
+        if i:
+            idx=len(V)-1
+            l=idx+1 if j<N-1 else idx-N+1
+            F.append((idx-N,l-N,l,idx))
+            m=min(j,N-j-1)
+            M.append(2 if m<10 and (5<i<=12 or i>18) else 1 if mantle(y,z,abs(x)) else 0)
+for i in [0,24]:
+    F.append(tuple(range(base+i*N,base+(i+1)*N)));M.append(2 if i else 0)
+for s in [-1,1]:
+    for j in range(4):
+        tuft((s*15,522+23*j,137+j*24),(s*(21+4*j),561+25*j,165+j*27+4*(j%2)),9,11,0 if j<2 else 1)
+# overlapping tapered side fringe
+for s in [-1,1]:
+    for j in range(8):
+        a=1.19+j*.148
+        z=341-10*j+5*cos(4*j)
+        y,r,h=neck(z)
+        x=r*sin(a)
+        y-=h*cos(a)
+        tuft((s*(x-15),y-15,z-49),(s*(x+4),y+4,z),10,14,1 if 1<=j<=7 else 0)
+weight='Head'
+head_start=len(F)
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(420,184,239,24),(427,156,236,34),(441,137,239,47),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+cheeks=[]
+from mathutils.bvhtree import BVHTree
+skin=BVHTree.FromPolygons(V,F[head_start:])
+def surface(x,z):
+    hit=skin.ray_cast(world((x,300,z)),Vector((0,1,0)))[0]
+    return hit.y/S+680
+def patch(s,rows,c,offset):
+    base=len(V)
+    for i,(x,z,h) in enumerate(rows):
+        for q in range(7):
+            height=z+h*(q/3-1)
+            V.append(world((s*x,surface(s*x,height)-offset,height)))
+            W.append({'Head':1})
+            if i and q:
+                k=len(V)-1
+                F.append((k-8,k-7,k,k-1) if s==-1 else (k-1,k,k-7,k-8))
+                M.append(c)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    patch(s,[(i/4,234+1.5*sin(pi*i/110)-7*(i/110)**4,.82) for i in range(97)],5,1.25)
+    patch(s,[(.01,229,4.4),(.55,229,4.4)],5,.6)
+    # One swept cheek with a serrated outer rim
+    rim=[(149,44),(161,62),(172,77),(176,66),(187,86),(192,72),
+         (203,87),(205,73),(214,81),(216,65),(224,70),(226,54),(233,56),(236,34)]
+    base=len(V)
+    cheeks.append(base)
+    for i,(z,x) in enumerate(rim):
+        for j in range(32):
+            t=(1+sin(tau*j/32))/2
+            X=24+(x-24)*t
+            Y=435+.85*(X-30)+.009*(X-30)**2+3*cos(tau*j/32)+max(0,z-204)*.52
+            Z=z+max(0,46-X)*.018*(194-z)+(max(0,X-45)*.45-7 if i==5 else 0)
+            if i==4:Z-=6
+            V.append(world((s*X,Y,Z)));W.append({'Head':1})
+            if i:
+                k=len(V)-1
+                l=k+1 if j<31 else k-31
+                F.append((k-32,l-32,l,k))
+                M.append(2 if i>=6 else 0)
+    for i in [0,len(rim)-1]:
+        F.append(tuple(range(base+i*32,base+i*32+32)));M.append(2 if i else 0)
+    # ears
+    for inner in (False,):
+        rows=[(33,492,171,17,17),(41,490,139,32,27),(47,485,116,25,20),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        ear_base=len(V)
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],lambda i,j:2 if i in (2,3,4) and j<3 else 1,20,True)
+        for i in range(ear_base,len(V)):
+            k=min((i-ear_base)%20,20-(i-ear_base)%20)
+            if k<3:V[i].y+=S*(12-3*k)*min(1,(i-ear_base)//20/2,(10-(i-ear_base)//20)/5)
+    for j in range(3):
+        tuft((s*(40+j*6),482,129+j*5),(s*(55+j*7),506+j*6,153+j*6),6,7,1)
+    for j in range(3):
+        tuft((s*(37+j*6),473+j*2,148),(s*(42+j*6),463+j*3,119-j*4),4,2,2)
+    for r,h,c,d in [(13,7.1,5,.75),(10.5,4.8,6,1.1),(6,6,8,1.3),(5.1,5.1,7,1.5),(2.5,2.5,5,1.9),(.85,.85,6,2.2)]:
+        rows=[]
+        for j in range(25):
+            t=sin((j-12)*.1305)
+            x=28+t*r
+            z=176.5
+            half=h*sqrt(1-t*t)
+            if r>6:
+                z-=2.5*t+(.5 if c==5 else 0)
+                half*=1-.32*abs(t)
+            if c in (7,8):
+                clip=max(0,half-4.1-1.4*t)
+                z+=clip/2
+                half-=clip/2
+            if r<1:x-=1.7;z-=2
+            rows.append((x,z,half))
+        patch(s,rows,c,d)
+    patch(s,[(15,167,1),(17,165,4),(20,163,6),(24,161,5),(28,160,3),(33,160,.2)],2,.65)
+for j in range(-2,3):
+    tuft((j*7,469,131),(j*9+4,490,97+abs(j)*6+j%2*4),7,3,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+limbs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(54 if front else 53)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(558,590),(533,609)] if front else [(799,316),(815,415),(875,504),(865,590),(844,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            if z<340:return mix((\"Chest\" if front else \"Spine\"),names[0],(z-283)/57)
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,3,6),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,3,7),(800,303,25,45),(808,339,31,50),(814,376,32,46),(815,403,29,40),(817,424,26,36),(827,450,24,29),(846,480,21,24),(861,493,19,24),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        limbs.append(len(V))
+        loft([(x*(.48+.43*min(1,(z-278)/63)+.09*max(0,min(1,(z-430)/120))),y+((5 if front else 10)*max(0,min(1,(z-(555 if front else 450))/45))),z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        limbs.append(len(V))
+        weight=names[-1]
+        y=556 if front else 870
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(3,576,14,14),(0,587,18,18),(-3,596,23,21),(0,611,24,19),(0,620,22,18),(0,622,19,17)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*11
+            b=y-(25 if front else 21)+abs(j)*5
+            oval(a,b,609,6.9,17,13,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,495,30),(953,438,490,20),(975,452,486,11),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for j in range(6):
+    tuft((0,881+15*j,396+15*j),(0,886+17*j,450+10*j),14,12,0 if j<2 else 2)
+for j in range(-2,3):
+    tuft((j*9,924,459),(j*11,944+3*abs(j),507-7*abs(j)),10,12,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber IrisEdge'.split(),'6c6c6f 3b3f45 d4c5b2 898588 252329 100e13 fff8e8 c98220 683712'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+for f in list(bm.faces):
+    if f.calc_area()<1e-11:bm.faces.remove(f)
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+body=BVHTree.FromPolygons(V,F[:26*28])
+normals=[v.normal.copy() for v in mesh.vertices]
+for lo,hi in zip(limbs[::2],limbs[1::2]):
+    for i in range(lo,hi):
+        t=min(1,max(0,(V[i].z/S-258)/45))
+        if t:
+            n=body.find_nearest(V[i])[1]
+            if n.x*V[i].x<0:n.negate()
+            normals[i]=normals[i].lerp(n,t).normalized()
+for base in cheeks:
+    for i in range(base,base+14*32):
+        x,y,z=V[i]/S
+        n=Vector((x*.8,-42+max(0,abs(x)-43)*.7,z-435)).normalized()
+        normals[i]=n if normals[i].y<0 else -n
+mesh.normals_split_custom_set_from_vertices(normals)
+print('TRIS',len(mesh.loop_triangles))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',0 if walk else .65*sin(t))
+        drop=.014 if walk else 0
+        spine=rig.pose.bones['Spine']
+        spine.location=spine.bone.matrix_local.to_3x3().inverted()@Vector((0,0,-drop))
+        spine.keyframe_insert(data_path='location',frame=frame)
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=(t+(pi if s<0 else 0)+(0 if front else pi*.62))%tau
+            stride=cos(a) if a<pi else 2*a/pi-3
+            # Planar two-link IK. Forearm and carpus move together.
+            A,B,_=bones[names[0]]
+            C=bones[names[2 if front else 1]][1]
+            D=C-A+Vector((0,.078*stride,drop+.042*max(0,sin(a))**2))
+            hock=0
+            if not front:
+                hock=.24*max(0,stride)
+                link=bones[names[2]][1]-C
+                rotated=link.copy()
+                rotated.y=link.y*cos(hock)-link.z*sin(hock)
+                rotated.z=link.y*sin(hock)+link.z*cos(hock)
+                D+=link-rotated
+            L,R=(B-A).length,(C-B).length
+            angle=lambda v:atan2(v.y,-v.z)
+            bend=acos(max(-1,min(1,(D.length_squared-L*L-R*R)/(2*L*R))))*(-1 if front else 1)
+            theta=angle(D)-atan2(R*sin(bend),L+R*cos(bend))
+            first=theta-angle(B-A)
+            second=theta+bend-angle(C-B)
+            for name,val in zip(names,[first,second-first,0,-second] if front else [first,second-first,hock-second,-hock]):
+                rotate(name,degrees(val) if walk else 0)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+    if name=='side':
+        rig.animation_data.action=bpy.data.actions['Walk']
+        sc.frame_set(7)
+        sc.render.filepath=os.path.join(out,'preview','walk07.png')
+        bpy.ops.render.render(write_still=True)
+        rig.animation_data.action=bpy.data.actions['Idle']
+        sc.frame_set(1)
+# Match the reference sheet's pixel scale, ground row and horizontal centers.
+import numpy as np
+sheet=np.ones((720,1280,4),dtype=np.float32)
+for name,center,width in [('front',197,125),('side',682,330),('back',1106,98)]:
+    img=bpy.data.images.load(os.path.join(out,'preview',name+'.png'))
+    img.scale(800,667)
+    data=np.asarray(img.pixels[:],dtype=np.float32).reshape(667,800,4)
+    sheet[42:709,center-width:center+width]=data[:,400-width:400+width]
+    bpy.data.images.remove(img)
+img=bpy.data.images.new('Turnaround',width=1280,height=720)
+img.pixels.foreach_set(sheet.ravel())
+img.filepath_raw=os.path.join(out,'preview','turnaround.png')
+img.file_format='PNG'
+img.save()
+ref=os.getenv('WOLF_REFERENCE',r'C:\\Users\\tenta\\wolf-reference\\wolf_turnaround.jpg')
+if os.path.isfile(ref):
+    source=bpy.data.images.load(ref)
+    comparison=bpy.data.images.new('Comparison',width=1280,height=1440)
+    comparison.pixels.foreach_set(np.concatenate((sheet.ravel(),np.array(source.pixels[:],dtype=np.float32))))
+    comparison.filepath_raw=os.path.join(out,'preview','comparison.png')
+    comparison.file_format='PNG'
+    comparison.save()
+    bpy.data.images.remove(source)
+    bpy.data.images.remove(comparison)
+bpy.data.images.remove(img)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 create_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf.py | Select-String 'TRIS|Error|line |SECONDS'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 5318ms:
+System.Management.Automation.RemoteException
+00:03.860  image.write      | ERROR OpenImageIO write failed: Could not open file "屰\.thumbnails\large\blender_31324_51
+2e841b4a28672f1c290f1f2d79d4eb.png.png"
+TRIS 29004
+SECONDS 3.1895947456359863
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+codex
+修正版の三面図とWalkの7フレーム目を確認しました。後脚のえぐれが浅くなり、胸のV字も首の面につながりました。現在は29,004三角形です。口角の折れと尾の色境界を調整し、面積の小さい面も数え直します。
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    smooth=n>=16 and len(rows)>=6
+    if smooth:
+        dense=[]
+        for i in range(len(rows)-1):
+            a,b,d,e=[Vector(rows[max(0,min(len(rows)-1,i+j))]) for j in (-1,0,1,2)]
+            dense.extend([b,(9*(b+d)-a-e)/16])
+        rows=dense+[rows[-1]]
+    base=len(V)
+    kind=(n,len(rows),vertical)
+    saddle=kind==(28,27,False)
+    face=kind==(28,21,False)
+    limb=vertical and n==16 and len(rows) in (25,27)
+    brush=kind==(20,21,False)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            k=min(j,n-j)
+            if kind==(24,21,True):
+                p=(p[0],p[1]+max(v,0)*max(0,1-abs(z-183)/95)*18,p[2])
+            if saddle or face:
+                edge=6 if saddle else 7
+                if saddle:
+                    line=333-.30*max(0,min(150,y-635))+((3+i%5) if i%2 else -3-i%4)
+                else:
+                    line=197+max(0,416-y)*.42-13*exp(-((y-449)/14)**2)+max(0,y-465)*.58+(2 if i%2 else -1)
+                line=max(z-h*.65,min(z+h*.65,line))
+                angle=acos((z-line)/h)
+                angle=angle*k/edge if k<=edge else angle+(pi-angle)*(k-edge)/(14-edge)
+                if saddle and k>=8:
+                    angle=pi*8/14+(k-8)*pi/14
+                    if k==10:angle+=(.04+.012*(i%5))*(-1)**i
+                p=(copysign(r*sin(angle),u),y+(9*sin(i*2.3) if saddle and k in (6,10) else (6*(-1)**k if saddle and 605<y<670 and k<6 else 0)),z-h*cos(angle))
+            if limb:
+                center=14 if front else 18
+                side=u*s
+                goal=(507-79*(k/8)**1.4-43*max(0,-side) if front else 515-30*k/8)+(-1)**j*7
+                f=max(0,1-abs(i-center)/(6 if i>center else 10))
+                p=(p[0],p[1],z+f*(goal-(494 if front else 504)))
+                if not front and k==7 and i>=5 and i<18:
+                    p=(x+u*r*(.12 if i==5 else .55 if i==6 else 1+(.11+.04*(i%4))*(-1)**i),p[1],p[2])
+            if brush and i in (9,10,11,12,13):
+                shift=(.73*(-1)**j-.55*v)*max(0,1-abs(i-11)/3)
+                neighbor=rows[i+(1 if shift>0 else -1)]
+                _,ny,nz,nr,nh=neighbor
+                p=Vector(p).lerp(Vector((nr*u,ny,nz+nh*v)),abs(shift))
+            if brush and i in (6,8,10,12) and k<=2:
+                p=(p[0],p[1]+(2-k)*3,p[2]-(2-k)*1.5)
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                m=min(j,n-j-1)
+                if saddle:M.append(1 if m<6 and y>=650-7*m else 2 if (m>=10 and y<790) or (y<570 and m>=8) else 0)
+                elif face:M.append(2 if m>=7 else 1 if y>510 and m<1 and y<533 else 0)
+                elif kind==(24,21,True):
+                    band=4<=i<=14 and 10-(i-4)*.62<=m<13-(i-4)*.68
+                    M.append(1 if m>=10 and i<10 else 2 if m<4 else 0)
+                elif limb:M.append(2 if i>(14 if front else 18) or (not front and m==7 and i>=11) else 0)
+                elif brush:M.append(2 if i>12-3.5*v+.5*(-1)**m else 0 if i>8.5-2.3*v+.35*(-1)**m else 1)
+                else:M.append(c((i+1)//2 if smooth else i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i//2 if smooth else i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.13),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,8,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,5,4,4,4,4,4,4][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+# Continuous neck surface with two chevrons following the front rings
+sections=[(132,483,26,28),(155,484,54,55),(185,500,63,79),(216,516,71,81),(245,531,78,83),(273,539,79,88),(307,547,76,87),(341,552,67,79),(373,555,54,62),(404,559,32,37),(418,560,3,5)]
+def neck(z):
+    for a,b in zip(sections,sections[1:]):
+        if z<=b[0]:
+            return Vector(a[1:]).lerp(Vector(b[1:]),(z-a[0])/(b[0]-a[0]))
+    return Vector(sections[-1][1:])
+def mantle(y,z,x):
+    w=max(12,(z-100)*.36)
+    return y>521 and x<w and z<268+10*cos(x*.23) or 209<z<348 and 559-.44*(z-210)<y<640-.85*(z-210)
+base=len(V)
+N=80
+for i in range(25):
+    for j in range(N):
+        a=tau*j/N
+        k=min(j,N-j)
+        d=-cos(a)
+        edge=min(1,k/11)
+        tooth=(k%2)*(17+6*cos(k*3))*sin(edge*pi)
+        top=339-97*edge+tooth
+        bottom=378-80*edge+tooth*.72
+        z=132+(top-132)*i/12 if i<=12 else top+(bottom-top)*(i-12)/6 if i<=18 else bottom+(418-bottom)*(i-18)/6
+        y,r,h=neck(z)
+        x=r*sin(a)
+        y+=h*d
+        if 12<=k<=30 and 200<z<340:
+            z+=7*(-1)**k*sin((z-200)*pi/140)
+        if k<5 and 235<z<395 and i%2:
+            y-=2*(1-k/5)
+        V.append(world((x,y,z)));W.append(weight(x,y,z))
+        if i:
+            idx=len(V)-1
+            l=idx+1 if j<N-1 else idx-N+1
+            F.append((idx-N,l-N,l,idx))
+            m=min(j,N-j-1)
+            M.append(2 if m<10 and (5<i<=12 or i>18) else 1 if mantle(y,z,abs(x)) else 0)
+for i in [0,24]:
+    F.append(tuple(range(base+i*N,base+(i+1)*N)));M.append(2 if i else 0)
+for s in [-1,1]:
+    for j in range(4):
+        tuft((s*15,522+23*j,137+j*24),(s*(21+4*j),561+25*j,165+j*27+4*(j%2)),9,11,0 if j<2 else 1)
+# overlapping tapered side fringe
+for s in [-1,1]:
+    for j in range(8):
+        a=1.19+j*.148
+        z=341-10*j+5*cos(4*j)
+        y,r,h=neck(z)
+        x=r*sin(a)
+        y-=h*cos(a)
+        tuft((s*(x-15),y-15,z-49),(s*(x+4),y+4,z),10,14,1 if 1<=j<=7 else 0)
+weight='Head'
+head_start=len(F)
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(420,184,239,24),(427,156,236,34),(441,137,239,47),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+cheeks=[]
+from mathutils.bvhtree import BVHTree
+skin=BVHTree.FromPolygons(V,F[head_start:])
+def surface(x,z):
+    hit=skin.ray_cast(world((x,300,z)),Vector((0,1,0)))[0]
+    return hit.y/S+680
+def patch(s,rows,c,offset):
+    base=len(V)
+    for i,(x,z,h) in enumerate(rows):
+        for q in range(7):
+            height=z+h*(q/3-1)
+            V.append(world((s*x,surface(s*x,height)-offset,height)))
+            W.append({'Head':1})
+            if i and q:
+                k=len(V)-1
+                F.append((k-8,k-7,k,k-1) if s==-1 else (k-1,k,k-7,k-8))
+                M.append(c)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    # Sample the lip from the side so it cannot jump between jaw surfaces.
+    for j in range(121):
+        y=382+j*.45
+        z=232+3.6*sin(pi*j/120)-9*(j/120)**3
+        for dz in (-.72,.72):
+            hit=skin.ray_cast(world((90*s,y,z+dz)),Vector((-s,0,0)))[0]
+            if hit is None:hit=world((0,y,z+dz))
+            V.append(hit+Vector((s*.65*S,0,0)))
+            W.append({'Head':1})
+        if j:
+            k=len(V)-1
+            F.append((k-3,k-2,k,k-1));M.append(5)
+    patch(s,[(x,232+.28*x,.78) for x in range(10)],5,1)
+    patch(s,[(.01,229,4.4),(.55,229,4.4)],5,.6)
+    # One swept cheek with a serrated outer rim
+    rim=[(149,44),(161,62),(172,77),(176,66),(187,86),(192,72),
+         (203,87),(205,73),(214,81),(216,65),(224,70),(226,54),(233,56),(236,34)]
+    base=len(V)
+    cheeks.append(base)
+    for i,(z,x) in enumerate(rim):
+        for j in range(32):
+            t=(1+sin(tau*j/32))/2
+            X=24+(x-24)*t
+            Y=435+.85*(X-30)+.009*(X-30)**2+3*cos(tau*j/32)+max(0,z-204)*.52
+            Z=z+max(0,46-X)*.018*(194-z)+(max(0,X-45)*.45-7 if i==5 else 0)
+            if i==4:Z-=6
+            V.append(world((s*X,Y,Z)));W.append({'Head':1})
+            if i:
+                k=len(V)-1
+                l=k+1 if j<31 else k-31
+                F.append((k-32,l-32,l,k))
+                M.append(2 if i>=6 else 0)
+    for i in [0,len(rim)-1]:
+        F.append(tuple(range(base+i*32,base+i*32+32)));M.append(2 if i else 0)
+    # ears
+    for inner in (False,):
+        rows=[(33,492,171,17,17),(41,490,139,32,27),(47,485,116,25,20),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        ear_base=len(V)
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],lambda i,j:2 if i in (2,3,4) and j<3 else 1,20,True)
+        for i in range(ear_base,len(V)):
+            k=min((i-ear_base)%20,20-(i-ear_base)%20)
+            if k<3:V[i].y+=S*(12-3*k)*min(1,(i-ear_base)//20/2,(10-(i-ear_base)//20)/5)
+    for j in range(3):
+        tuft((s*(40+j*6),482,129+j*5),(s*(55+j*7),506+j*6,153+j*6),6,7,1)
+    for j in range(3):
+        tuft((s*(37+j*6),473+j*2,148),(s*(42+j*6),463+j*3,119-j*4),4,2,2)
+    for r,h,c,d in [(13,7.1,5,.75),(10.5,4.8,6,1.1),(6,6,8,1.3),(5.1,5.1,7,1.5),(2.5,2.5,5,1.9),(.85,.85,6,2.2)]:
+        rows=[]
+        for j in range(25):
+            t=sin((j-12)*.1305)
+            x=28+t*r
+            z=176.5
+            half=h*sqrt(1-t*t)
+            if r>6:
+                z-=2.5*t+(.5 if c==5 else 0)
+                half*=1-.32*abs(t)
+            if c in (7,8):
+                clip=max(0,half-4.1-1.4*t)
+                z+=clip/2
+                half-=clip/2
+            if r<1:x-=1.7;z-=2
+            rows.append((x,z,half))
+        patch(s,rows,c,d)
+    patch(s,[(15,167,1),(17,165,4),(20,163,6),(24,161,5),(28,160,3),(33,160,.2)],2,.65)
+for j in range(-2,3):
+    tuft((j*7,469,131),(j*9+4,490,97+abs(j)*6+j%2*4),7,3,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+limbs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(54 if front else 53)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(558,590),(533,609)] if front else [(799,316),(815,415),(875,504),(865,590),(844,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            if z<340:return mix((\"Chest\" if front else \"Spine\"),names[0],(z-283)/57)
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,3,6),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,3,7),(800,303,25,45),(808,339,31,50),(814,376,32,46),(815,403,29,40),(817,424,26,36),(827,450,24,29),(846,480,21,24),(861,493,19,24),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        limbs.append(len(V))
+        loft([(x*(.48+.43*min(1,(z-278)/63)+.09*max(0,min(1,(z-430)/120))),y+((5 if front else 10)*max(0,min(1,(z-(555 if front else 450))/45))),z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        limbs.append(len(V))
+        weight=names[-1]
+        y=556 if front else 870
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(3,576,14,14),(0,587,18,18),(-3,596,23,21),(0,611,24,19),(0,620,22,18),(0,622,19,17)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*11
+            b=y-(25 if front else 21)+abs(j)*5
+            oval(a,b,609,6.9,17,13,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,495,30),(953,438,490,20),(975,452,486,11),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for j in range(6):
+    tuft((0,882+15*j,395+15*j),(0,888+17*j,454+10*j),16,13,0 if j<2 else 2)
+for j in range(-2,3):
+    tuft((j*9,924,459),(j*10,940+3*abs(j),510-7*abs(j)),12,12,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber IrisEdge'.split(),'6c6c6f 3b3f45 d4c5b2 898588 252329 100e13 fff8e8 c98220 683712'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+for f in list(bm.faces):
+    if f.calc_area()<1e-10:bm.faces.remove(f)
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+body=BVHTree.FromPolygons(V,F[:26*28])
+normals=[v.normal.copy() for v in mesh.vertices]
+for lo,hi in zip(limbs[::2],limbs[1::2]):
+    for i in range(lo,hi):
+        t=min(1,max(0,(V[i].z/S-258)/45))
+        if t:
+            n=body.find_nearest(V[i])[1]
+            if n.x*V[i].x<0:n.negate()
+            normals[i]=normals[i].lerp(n,t).normalized()
+for base in cheeks:
+    for i in range(base,base+14*32):
+        x,y,z=V[i]/S
+        n=Vector((x*.8,-42+max(0,abs(x)-43)*.7,z-435)).normalized()
+        normals[i]=n if normals[i].y<0 else -n
+mesh.normals_split_custom_set_from_vertices(normals)
+print('TRIS',len(mesh.loop_triangles),'min area',min(p.area for p in mesh.polygons))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',0 if walk else .65*sin(t))
+        drop=.014 if walk else 0
+        spine=rig.pose.bones['Spine']
+        spine.location=spine.bone.matrix_local.to_3x3().inverted()@Vector((0,0,-drop))
+        spine.keyframe_insert(data_path='location',frame=frame)
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=(t+(pi if s<0 else 0)+(0 if front else pi*.62))%tau
+            stride=cos(a) if a<pi else 2*a/pi-3
+            # Planar two-link IK. Forearm and carpus move together.
+            A,B,_=bones[names[0]]
+            C=bones[names[2 if front else 1]][1]
+            D=C-A+Vector((0,.078*stride,drop+.042*max(0,sin(a))**2))
+            hock=0
+            if not front:
+                hock=.24*max(0,stride)
+                link=bones[names[2]][1]-C
+                rotated=link.copy()
+                rotated.y=link.y*cos(hock)-link.z*sin(hock)
+                rotated.z=link.y*sin(hock)+link.z*cos(hock)
+                D+=link-rotated
+            L,R=(B-A).length,(C-B).length
+            angle=lambda v:atan2(v.y,-v.z)
+            bend=acos(max(-1,min(1,(D.length_squared-L*L-R*R)/(2*L*R))))*(-1 if front else 1)
+            theta=angle(D)-atan2(R*sin(bend),L+R*cos(bend))
+            first=theta-angle(B-A)
+            second=theta+bend-angle(C-B)
+            for name,val in zip(names,[first,second-first,0,-second] if front else [first,second-first,hock-second,-hock]):
+                rotate(name,degrees(val) if walk else 0)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+    if name=='side':
+        rig.animation_data.action=bpy.data.actions['Walk']
+        sc.frame_set(7)
+        sc.render.filepath=os.path.join(out,'preview','walk07.png')
+        bpy.ops.render.render(write_still=True)
+        rig.animation_data.action=bpy.data.actions['Idle']
+        sc.frame_set(1)
+# Match the reference sheet's pixel scale, ground row and horizontal centers.
+import numpy as np
+sheet=np.ones((720,1280,4),dtype=np.float32)
+for name,center,width in [('front',197,125),('side',682,330),('back',1106,98)]:
+    img=bpy.data.images.load(os.path.join(out,'preview',name+'.png'))
+    img.scale(800,667)
+    data=np.asarray(img.pixels[:],dtype=np.float32).reshape(667,800,4)
+    sheet[42:709,center-width:center+width]=data[:,400-width:400+width]
+    bpy.data.images.remove(img)
+img=bpy.data.images.new('Turnaround',width=1280,height=720)
+img.pixels.foreach_set(sheet.ravel())
+img.filepath_raw=os.path.join(out,'preview','turnaround.png')
+img.file_format='PNG'
+img.save()
+ref=os.getenv('WOLF_REFERENCE',r'C:\\Users\\tenta\\wolf-reference\\wolf_turnaround.jpg')
+if os.path.isfile(ref):
+    source=bpy.data.images.load(ref)
+    comparison=bpy.data.images.new('Comparison',width=1280,height=1440)
+    comparison.pixels.foreach_set(np.concatenate((sheet.ravel(),np.array(source.pixels[:],dtype=np.float32))))
+    comparison.filepath_raw=os.path.join(out,'preview','comparison.png')
+    comparison.file_format='PNG'
+    comparison.save()
+    bpy.data.images.remove(source)
+    bpy.data.images.remove(comparison)
+bpy.data.images.remove(img)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 create_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf.py | Select-String 'TRIS|Error|line |SECONDS'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 5630ms:
+System.Management.Automation.RemoteException
+00:04.125  image.write      | ERROR OpenImageIO write failed: Could not open file "屰\.thumbnails\large\blender_53452_51
+2e841b4a28672f1c290f1f2d79d4eb.png.png"
+TRIS 27396 min area 7.482267583291957e-10
+SECONDS 3.3931729793548584
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    smooth=n>=16 and len(rows)>=6
+    if smooth:
+        dense=[]
+        for i in range(len(rows)-1):
+            a,b,d,e=[Vector(rows[max(0,min(len(rows)-1,i+j))]) for j in (-1,0,1,2)]
+            dense.extend([b,(9*(b+d)-a-e)/16])
+        rows=dense+[rows[-1]]
+    base=len(V)
+    kind=(n,len(rows),vertical)
+    saddle=kind==(28,27,False)
+    face=kind==(28,21,False)
+    limb=vertical and n==16 and len(rows) in (25,27)
+    brush=kind==(20,21,False)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            k=min(j,n-j)
+            if kind==(24,21,True):
+                p=(p[0],p[1]+max(v,0)*max(0,1-abs(z-183)/95)*18,p[2])
+            if saddle or face:
+                edge=6 if saddle else 7
+                if saddle:
+                    line=333-.30*max(0,min(150,y-635))+((3+i%5) if i%2 else -3-i%4)
+                else:
+                    line=197+max(0,416-y)*.42-13*exp(-((y-449)/14)**2)+max(0,y-465)*.58+(2 if i%2 else -1)
+                line=max(z-h*.65,min(z+h*.65,line))
+                angle=acos((z-line)/h)
+                angle=angle*k/edge if k<=edge else angle+(pi-angle)*(k-edge)/(14-edge)
+                if saddle and k>=8:
+                    angle=pi*8/14+(k-8)*pi/14
+                    if k==10:angle+=(.04+.012*(i%5))*(-1)**i
+                p=(copysign(r*sin(angle),u),y+(9*sin(i*2.3) if saddle and k in (6,10) else (6*(-1)**k if saddle and 605<y<670 and k<6 else 0)),z-h*cos(angle))
+            if limb:
+                center=14 if front else 18
+                side=u*s
+                goal=(507-79*(k/8)**1.4-43*max(0,-side) if front else 515-30*k/8)+(-1)**j*7
+                f=max(0,1-abs(i-center)/(6 if i>center else 10))
+                p=(p[0],p[1],z+f*(goal-(494 if front else 504)))
+                if not front and k==7 and i>=5 and i<18:
+                    p=(x+u*r*(.12 if i==5 else .55 if i==6 else 1+(.11+.04*(i%4))*(-1)**i),p[1],p[2])
+            if brush and i in (9,10,11,12,13):
+                shift=(.73*(-1)**j-.55*v)*max(0,1-abs(i-11)/3)
+                neighbor=rows[i+(1 if shift>0 else -1)]
+                _,ny,nz,nr,nh=neighbor
+                p=Vector(p).lerp(Vector((nr*u,ny,nz+nh*v)),abs(shift))
+            if brush and i in (6,8,10,12) and k<=2:
+                p=(p[0],p[1]+(2-k)*3,p[2]-(2-k)*1.5)
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                m=min(j,n-j-1)
+                if saddle:M.append(1 if m<6 and y>=650-7*m else 2 if (m>=10 and y<790) or (y<570 and m>=8) else 0)
+                elif face:M.append(2 if m>=7 else 1 if y>510 and m<1 and y<533 else 0)
+                elif kind==(24,21,True):
+                    band=4<=i<=14 and 10-(i-4)*.62<=m<13-(i-4)*.68
+                    M.append(1 if m>=10 and i<10 else 2 if m<4 else 0)
+                elif limb:M.append(2 if i>(14 if front else 18) or (not front and m==7 and i>=11) else 0)
+                elif brush:M.append(2 if i>12-3.5*v+.5*(-1)**m else 0 if i>8.5-2.3*v+.35*(-1)**m else 1)
+                else:M.append(c((i+1)//2 if smooth else i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i//2 if smooth else i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.13),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,8,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,5,4,4,4,4,4,4][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+# Continuous neck surface with two chevrons following the front rings
+sections=[(132,483,26,28),(155,484,54,55),(185,500,63,79),(216,516,71,81),(245,531,78,83),(273,539,79,88),(307,547,76,87),(341,552,67,79),(373,555,54,62),(404,559,32,37),(418,560,3,5)]
+def neck(z):
+    for a,b in zip(sections,sections[1:]):
+        if z<=b[0]:
+            return Vector(a[1:]).lerp(Vector(b[1:]),(z-a[0])/(b[0]-a[0]))
+    return Vector(sections[-1][1:])
+def mantle(y,z,x):
+    w=max(12,(z-100)*.36)
+    return y>521 and x<w and z<268+10*cos(x*.23) or 209<z<348 and 559-.44*(z-210)<y<640-.85*(z-210)
+base=len(V)
+N=80
+for i in range(25):
+    for j in range(N):
+        a=tau*j/N
+        k=min(j,N-j)
+        d=-cos(a)
+        edge=min(1,k/11)
+        tooth=(k%2)*(17+6*cos(k*3))*sin(edge*pi)
+        top=339-97*edge+tooth
+        bottom=378-80*edge+tooth*.72
+        z=132+(top-132)*i/12 if i<=12 else top+(bottom-top)*(i-12)/6 if i<=18 else bottom+(418-bottom)*(i-18)/6
+        y,r,h=neck(z)
+        x=r*sin(a)
+        y+=h*d
+        if 12<=k<=30 and 200<z<340:
+            z+=3*(-1)**k*sin((z-200)*pi/140)
+        if k<5 and 235<z<395 and i%2:
+            y-=2*(1-k/5)
+        V.append(world((x,y,z)));W.append(weight(x,y,z))
+        if i:
+            idx=len(V)-1
+            l=idx+1 if j<N-1 else idx-N+1
+            F.append((idx-N,l-N,l,idx))
+            m=min(j,N-j-1)
+            M.append(2 if m<10 and (5<i<=12 or i>18) else 1 if mantle(y,z,abs(x)) else 0)
+for i in [0,24]:
+    F.append(tuple(range(base+i*N,base+(i+1)*N)));M.append(2 if i else 0)
+for s in [-1,1]:
+    for j in range(4):
+        tuft((s*15,522+23*j,137+j*24),(s*(21+4*j),561+25*j,165+j*27+4*(j%2)),9,11,0 if j<2 else 1)
+# overlapping tapered side fringe
+for s in [-1,1]:
+    for j in range(8):
+        a=1.19+j*.148
+        z=341-10*j+5*cos(4*j)
+        y,r,h=neck(z)
+        x=r*sin(a)
+        y-=h*cos(a)
+        tuft((s*(x-15),y-15,z-49),(s*(x+4),y+4,z),10,14,1 if 1<=j<=7 else 0)
+weight='Head'
+head_start=len(F)
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(420,184,239,24),(427,156,236,34),(441,137,239,47),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+cheeks=[]
+from mathutils.bvhtree import BVHTree
+skin=BVHTree.FromPolygons(V,F[head_start:])
+def surface(x,z):
+    hit=skin.ray_cast(world((x,300,z)),Vector((0,1,0)))[0]
+    return hit.y/S+680
+def patch(s,rows,c,offset):
+    base=len(V)
+    for i,(x,z,h) in enumerate(rows):
+        for q in range(7):
+            height=z+h*(q/3-1)
+            V.append(world((s*x,surface(s*x,height)-offset,height)))
+            W.append({'Head':1})
+            if i and q:
+                k=len(V)-1
+                F.append((k-8,k-7,k,k-1) if s==-1 else (k-1,k,k-7,k-8))
+                M.append(c)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    # Sample the lip from the side so it cannot jump between jaw surfaces.
+    for j in range(121):
+        y=382+j*.45
+        z=233+3.1*sin(pi*j/120)-9*(j/120)**3
+        for dz in (-.72,.72):
+            hit=skin.ray_cast(world((90*s,y,z+dz)),Vector((-s,0,0)))[0]
+            if hit is None:hit=world((0,y,z+dz))
+            V.append(hit+Vector((s*.65*S,0,0)))
+            W.append({'Head':1})
+        if j:
+            k=len(V)-1
+            F.append((k-3,k-2,k,k-1));M.append(5)
+    patch(s,[(x,233+.10*x,.78) for x in range(13)],5,1)
+    patch(s,[(.01,229,4.7),(.55,229,4.7)],5,.6)
+    # One swept cheek with a serrated outer rim
+    rim=[(149,44),(161,62),(172,77),(176,66),(187,86),(192,72),
+         (203,87),(205,73),(214,81),(216,65),(224,70),(226,54),(233,56),(236,34)]
+    base=len(V)
+    cheeks.append(base)
+    for i,(z,x) in enumerate(rim):
+        for j in range(32):
+            t=(1+sin(tau*j/32))/2
+            X=24+(x-24)*t
+            Y=435+.85*(X-30)+.009*(X-30)**2+3*cos(tau*j/32)+max(0,z-204)*.52
+            Z=z+max(0,46-X)*.018*(194-z)+(max(0,X-45)*.45-7 if i==5 else 0)
+            if i==4:Z-=6
+            V.append(world((s*X,Y,Z)));W.append({'Head':1})
+            if i:
+                k=len(V)-1
+                l=k+1 if j<31 else k-31
+                F.append((k-32,l-32,l,k))
+                M.append(2 if i>=6 else 0)
+    for i in [0,len(rim)-1]:
+        F.append(tuple(range(base+i*32,base+i*32+32)));M.append(2 if i else 0)
+    # ears
+    for inner in (False,):
+        rows=[(33,492,171,17,17),(41,490,139,32,27),(47,485,116,25,20),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        ear_base=len(V)
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],lambda i,j:2 if i in (2,3,4) and j<3 else 1,20,True)
+        for i in range(ear_base,len(V)):
+            k=min((i-ear_base)%20,20-(i-ear_base)%20)
+            if k<3:V[i].y+=S*(12-3*k)*min(1,(i-ear_base)//20/2,(10-(i-ear_base)//20)/5)
+    for j in range(3):
+        tuft((s*(40+j*6),482,129+j*5),(s*(55+j*7),506+j*6,153+j*6),6,7,1)
+    for j in range(3):
+        tuft((s*(37+j*6),473+j*2,148),(s*(42+j*6),463+j*3,119-j*4),4,2,2)
+    for r,h,c,d in [(13,7.1,5,.75),(10.5,4.8,6,1.1),(6,6,8,1.3),(5.1,5.1,7,1.5),(2.5,2.5,5,1.9),(.85,.85,6,2.2)]:
+        rows=[]
+        for j in range(25):
+            t=sin((j-12)*.1305)
+            x=28+t*r
+            z=176.5
+            half=h*sqrt(1-t*t)
+            if r>6:
+                z-=2.5*t+(.5 if c==5 else 0)
+                half*=1-.32*abs(t)
+            if c in (7,8):
+                clip=max(0,half-4.1-1.4*t)
+                z+=clip/2
+                half-=clip/2
+            if r<1:x-=1.7;z-=2
+            rows.append((x,z,half))
+        patch(s,rows,c,d)
+    patch(s,[(15,167,1),(17,165,4),(20,163,6),(24,161,5),(28,160,3),(33,160,.2)],2,.65)
+for j in range(-2,3):
+    tuft((j*7,469,131),(j*9+4,490,97+abs(j)*6+j%2*4),7,3,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+limbs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(54 if front else 53)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(558,590),(533,609)] if front else [(799,316),(815,415),(875,504),(865,590),(844,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            if z<340:return mix((\"Chest\" if front else \"Spine\"),names[0],(z-283)/57)
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,3,6),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,3,7),(800,303,25,45),(808,339,31,50),(814,376,32,46),(815,403,29,40),(817,424,26,36),(827,450,24,29),(846,480,21,24),(861,493,19,24),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        limbs.append(len(V))
+        loft([(x*(.48+.43*min(1,(z-278)/63)+.09*max(0,min(1,(z-430)/120))),y+((5 if front else 10)*max(0,min(1,(z-(555 if front else 450))/45))),z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        limbs.append(len(V))
+        weight=names[-1]
+        y=556 if front else 870
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(3,576,14,14),(0,587,18,18),(-3,596,23,21),(0,611,24,19),(0,620,22,18),(0,622,19,17)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*11
+            b=y-(25 if front else 21)+abs(j)*5
+            oval(a,b,609,6.9,17,13,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,495,30),(953,438,490,20),(975,452,486,11),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for j in range(6):
+    tuft((0,882+15*j,395+15*j),(0,886+16*j,451+10*j),16,13,0 if j<2 else 2)
+for j in range(-2,3):
+    tuft((j*9,924,459),(j*10,941+3*abs(j),505-6*abs(j)),12,12,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber IrisEdge'.split(),'6c6c6f 3b3f45 d4c5b2 898588 252329 100e13 fff8e8 c98220 683712'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+for f in list(bm.faces):
+    if f.calc_area()<1e-9:bm.faces.remove(f)
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+body=BVHTree.FromPolygons(V,F[:26*28])
+normals=[v.normal.copy() for v in mesh.vertices]
+for lo,hi in zip(limbs[::2],limbs[1::2]):
+    for i in range(lo,hi):
+        t=min(1,max(0,(V[i].z/S-258)/45))
+        if t:
+            n=body.find_nearest(V[i])[1]
+            if n.x*V[i].x<0:n.negate()
+            normals[i]=normals[i].lerp(n,t).normalized()
+for base in cheeks:
+    for i in range(base,base+14*32):
+        x,y,z=V[i]/S
+        n=Vector((x*.8,-42+max(0,abs(x)-43)*.7,z-435)).normalized()
+        normals[i]=n if normals[i].y<0 else -n
+mesh.normals_split_custom_set_from_vertices(normals)
+print('TRIS',len(mesh.loop_triangles),'min area',min(p.area for p in mesh.polygons))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',0 if walk else .65*sin(t))
+        drop=.014 if walk else 0
+        spine=rig.pose.bones['Spine']
+        spine.location=spine.bone.matrix_local.to_3x3().inverted()@Vector((0,0,-drop))
+        spine.keyframe_insert(data_path='location',frame=frame)
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=(t+(pi if s<0 else 0)+(0 if front else pi*.62))%tau
+            stride=cos(a) if a<pi else 2*a/pi-3
+            # Planar two-link IK. Forearm and carpus move together.
+            A,B,_=bones[names[0]]
+            C=bones[names[2 if front else 1]][1]
+            D=C-A+Vector((0,.078*stride,drop+.042*max(0,sin(a))**2))
+            hock=0
+            if not front:
+                hock=.24*max(0,stride)
+                link=bones[names[2]][1]-C
+                rotated=link.copy()
+                rotated.y=link.y*cos(hock)-link.z*sin(hock)
+                rotated.z=link.y*sin(hock)+link.z*cos(hock)
+                D+=link-rotated
+            L,R=(B-A).length,(C-B).length
+            angle=lambda v:atan2(v.y,-v.z)
+            bend=acos(max(-1,min(1,(D.length_squared-L*L-R*R)/(2*L*R))))*(-1 if front else 1)
+            theta=angle(D)-atan2(R*sin(bend),L+R*cos(bend))
+            first=theta-angle(B-A)
+            second=theta+bend-angle(C-B)
+            for name,val in zip(names,[first,second-first,0,-second] if front else [first,second-first,hock-second,-hock]):
+                rotate(name,degrees(val) if walk else 0)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+    if name=='side':
+        rig.animation_data.action=bpy.data.actions['Walk']
+        sc.frame_set(7)
+        sc.render.filepath=os.path.join(out,'preview','walk07.png')
+        bpy.ops.render.render(write_still=True)
+        rig.animation_data.action=bpy.data.actions['Idle']
+        sc.frame_set(1)
+# Match the reference sheet's pixel scale, ground row and horizontal centers.
+import numpy as np
+sheet=np.ones((720,1280,4),dtype=np.float32)
+for name,center,width in [('front',197,125),('side',682,330),('back',1106,98)]:
+    img=bpy.data.images.load(os.path.join(out,'preview',name+'.png'))
+    img.scale(800,667)
+    data=np.asarray(img.pixels[:],dtype=np.float32).reshape(667,800,4)
+    sheet[42:709,center-width:center+width]=data[:,400-width:400+width]
+    bpy.data.images.remove(img)
+img=bpy.data.images.new('Turnaround',width=1280,height=720)
+img.pixels.foreach_set(sheet.ravel())
+img.filepath_raw=os.path.join(out,'preview','turnaround.png')
+img.file_format='PNG'
+img.save()
+ref=os.getenv('WOLF_REFERENCE',r'C:\\Users\\tenta\\wolf-reference\\wolf_turnaround.jpg')
+if os.path.isfile(ref):
+    source=bpy.data.images.load(ref)
+    comparison=bpy.data.images.new('Comparison',width=1280,height=1440)
+    comparison.pixels.foreach_set(np.concatenate((sheet.ravel(),np.array(source.pixels[:],dtype=np.float32))))
+    comparison.filepath_raw=os.path.join(out,'preview','comparison.png')
+    comparison.file_format='PNG'
+    comparison.save()
+    bpy.data.images.remove(source)
+    bpy.data.images.remove(comparison)
+bpy.data.images.remove(img)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 create_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf.py | Select-String 'TRIS|Error|line |SECONDS'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 5557ms:
+System.Management.Automation.RemoteException
+00:03.985  image.write      | ERROR OpenImageIO write failed: Could not open file "屰\.thumbnails\large\blender_91604_51
+2e841b4a28672f1c290f1f2d79d4eb.png.png"
+TRIS 27420 min area 4.840383649451496e-09
+SECONDS 3.4146816730499268
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; blender -b --python verify.py | Select-String 'CONTACT|CHECK (Wolf|blend|fbx|glb)'; Get-Content -Encoding utf8 README.md | Select-Object -Last 14" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 3344ms:
+System.Management.Automation.RemoteException
+CHECK blend [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 27420 [0.37621623277664185, 1.3783234357833862, 1.1956757307052612] 0
+CONTACT mm -7.296140580592692e-05 6.117965511975854e-05
+CHECK glb [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 27420 [0.37621623277664185, 1.375998854637146, 1.1816757917404175] 0
+CHECK fbx [('Canine|Idle', [1.0, 49.0]), ('Canine|Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 27420 [0.37621623277664185, 1.375998854637146, 1.181675672531128] 0
+System.Management.Automation.RemoteException
+## レビュー後の改修
+System.Management.Automation.RemoteException
+[上段が参考画像、下段が修正版の比較](preview/comparison.png) ・ [Walk の7フレーム目](preview/walk07.png)
+System.Management.Automation.RemoteException
+第2回修正で頬を片側一枚の薄い形状にし、首は縁に歯のある二層の襟に変更。虹彩、瞳孔、ハイライト、眉、口は頭部へのレイ投射で配置した。肩と腿の上端には胴の最近接面の法線を混合した。前後の足先を後ろへ移し、足幅とボーンの基準位置を調整。尾の上側は本体の断面で凹凸を作り、下側には房を配置。比較画像は preview/comparison.png に出力し、過去のラウンド別画像を保持する。
+Walk は上脚の平行移動を廃止し、平面2ボーンIKの解を毎フレーム回転キーにした。前脚は前腕と手根をまとめ、後脚は飛節から下の向きを維持する。歩行中の胴全体は静止時より14 mm低い。verify.py で blend の1〜25フレームの接地相を調べ、各足の静止時に床から1 mm未満の頂点群の最低点は床から±0.001 mm以内だった。補間中のサブフレームやゲームエンジン上の接地は未検証。
+System.Management.Automation.RemoteException
+## 残る差と注意点
+System.Management.Automation.RemoteException
+左右対称の立ち姿のため真横では脚が重なる。尾は側面の高さを優先し、背面では原画より先端が丸い。頬と胸の房や鞍の刻みは原画より規則的で大きい。喉の先端は横から見ると段差が残り、首の帯の下端は原画より高い。口角や頬の下端に小さな継ぎ目が見える角度がある。単一メッシュ内で胴と脚は独立した形状を重ねており、角度やポーズによって継ぎ目が見える。上まぶたによる遮蔽は虹彩の形と位置で近似した。
+System.Management.Automation.RemoteException
+この環境では保存時にサムネイルキャッシュの書き込みエラーが出る。3形式とも再読込を確認した。生成後に残った空のキャッシュ用フォルダーは削除済み。
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy
+o=bpy.data.objects['Wolf']
+v=o.data.vertices
+for z in [400,450,480]:
+    hits=[]
+    for e in o.data.edges:
+        a,b=[v[i] for i in e.vertices]
+        if not any('.H.L' in o.vertex_groups[g.group].name for g in a.groups):continue
+        u,w=[622-i.co.z*462.5 for i in (a,b)]
+        if min(u,w)<=z<max(u,w):hits.append(680+462.5*a.co.lerp(b.co,(z-u)/(w-u)).y)
+    print('EDGE',z,min(hits),max(hits))
+'@ | Set-Content -Encoding utf8 \""'$env:TEMP'"\\wolf_edge_test.py\"
+blender -b wolf.blend --python \""'$env:TEMP'"\\wolf_edge_test.py\" | Select-String EDGE
+Get-Content run-meta.txt | Select-String 'fix-2'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 2632ms:
+System.Management.Automation.RemoteException
+EDGE 400 774.2200053483248 855.6600048393011
+EDGE 450 793.2937358692288 860.097971111536
+EDGE 480 818.2710952311754 896.2406250834465
+STEP fix-2 START 2026-12-31 01:43:33 +09:00
+STEP fix-2 END 2026-12-31 01:47:58 +09:00 duration_s=266 exit=0
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command "Set-Location assets/models/wolf-codex-claude; @'
+import bpy,bmesh,os,time
+from math import *
+from mathutils import Vector
+start=time.time()
+out=os.path.dirname(os.path.abspath(__file__))
+os.chdir(out)
+os.makedirs('preview',exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.unit_settings.system='METRIC'
+sc.render.fps=24
+sc.frame_end=48
+S=.8/370
+def world(p):
+    x,y,z=p
+    return Vector((x,y-680,622-z))*S
+V,F,M,W=[],[],[],[]
+def mix(a,b,t):
+    t=max(0,min(1,t))
+    return {a:1-t,b:t}
+def loft(rows,c,n=16,vertical=False):
+    # center, half width, half depth, optional lateral shear
+    smooth=n>=16 and len(rows)>=6
+    if smooth:
+        dense=[]
+        for i in range(len(rows)-1):
+            a,b,d,e=[Vector(rows[max(0,min(len(rows)-1,i+j))]) for j in (-1,0,1,2)]
+            dense.extend([b,(9*(b+d)-a-e)/16])
+        rows=dense+[rows[-1]]
+    base=len(V)
+    kind=(n,len(rows),vertical)
+    saddle=kind==(28,27,False)
+    face=kind==(28,21,False)
+    limb=vertical and n==16 and len(rows) in (25,27)
+    brush=kind==(20,21,False)
+    for i,(x,y,z,r,h,*extra) in enumerate(rows):
+        for j in range(n):
+            u=sin(tau*j/n)
+            v=-cos(tau*j/n)
+            p=(x+r*u,y+(v*h if vertical else 0)+(extra[0]*u if extra else 0),z+(0 if vertical else v*h))
+            k=min(j,n-j)
+            if kind==(24,21,True):
+                p=(p[0],p[1]+max(v,0)*max(0,1-abs(z-183)/95)*18,p[2])
+            if saddle or face:
+                edge=6 if saddle else 7
+                if saddle:
+                    line=333-.30*max(0,min(150,y-635))+((3+i%5) if i%2 else -3-i%4)
+                else:
+                    line=197+max(0,416-y)*.42-13*exp(-((y-449)/14)**2)+max(0,y-465)*.58+(2 if i%2 else -1)
+                line=max(z-h*.65,min(z+h*.65,line))
+                angle=acos((z-line)/h)
+                angle=angle*k/edge if k<=edge else angle+(pi-angle)*(k-edge)/(14-edge)
+                if saddle and k>=8:
+                    angle=pi*8/14+(k-8)*pi/14
+                    if k==10:angle+=(.04+.012*(i%5))*(-1)**i
+                p=(copysign(r*sin(angle),u),y+(9*sin(i*2.3) if saddle and k in (6,10) else (6*(-1)**k if saddle and 605<y<670 and k<6 else 0)),z-h*cos(angle))
+            if limb:
+                center=14 if front else 18
+                side=u*s
+                goal=(507-79*(k/8)**1.4-43*max(0,-side) if front else 515-30*k/8)+(-1)**j*7
+                f=max(0,1-abs(i-center)/(6 if i>center else 10))
+                if not front:f*=max(0,min(1,(i-14)/4))
+                p=(p[0],p[1],z+f*(goal-(494 if front else 504)))
+                if not front and k==7 and i>=5 and i<18:
+                    p=(x+u*r*(.12 if i==5 else .55 if i==6 else 1+(.11+.04*(i%4))*(-1)**i),p[1],p[2])
+            if brush and i in (9,10,11,12,13):
+                shift=(.73*(-1)**j-.55*v)*max(0,1-abs(i-11)/3)
+                neighbor=rows[i+(1 if shift>0 else -1)]
+                _,ny,nz,nr,nh=neighbor
+                p=Vector(p).lerp(Vector((nr*u,ny,nz+nh*v)),abs(shift))
+            if brush and i in (6,8,10,12) and k<=2:
+                p=(p[0],p[1]+(2-k)*3,p[2]-(2-k)*1.5)
+            V.append(world(p))
+            W.append(weight(*p) if callable(weight) else {weight:1})
+            if i:
+                k=base+i*n+j
+                l=base+i*n+(j+1)%n
+                F.append((k-n,l-n,l,k))
+                m=min(j,n-j-1)
+                if saddle:M.append(1 if m<6 and y>=650-7*m else 2 if (m>=10 and y<790) or (y<570 and m>=8) else 0)
+                elif face:M.append(2 if m>=7 else 1 if y>510 and m<1 and y<533 else 0)
+                elif kind==(24,21,True):
+                    band=4<=i<=14 and 10-(i-4)*.62<=m<13-(i-4)*.68
+                    M.append(1 if m>=10 and i<10 else 2 if m<4 else 0)
+                elif limb:M.append(2 if i>(14 if front else 18) or (not front and m==7 and i>=11) else 0)
+                elif brush:M.append(2 if i>12-3.5*v+.5*(-1)**m else 0 if i>8.5-2.3*v+.35*(-1)**m else 1)
+                else:M.append(c((i+1)//2 if smooth else i,min(j,n-j-1)) if callable(c) else c)
+    for i in (0,len(rows)-1):
+        ids=[base+i*n+j for j in range(n)]
+        # fan caps
+        for j in range(1,n-1):
+            F.append((ids[0],ids[j],ids[j+1]))
+            M.append(c(max(i//2 if smooth else i,1),n//4) if callable(c) else c)
+def oval(x,y,z,r,d,h,c,n=12,shear=0):
+    loft([(x,y,z+h*sin(t),r*cos(t),d*cos(t),shear*cos(t)) for t in (-1.46,-1,-.52,0,.52,1,1.46)],c,n,True)
+def profile(rows,c,n=24):
+    loft([(0,y,(a+b)/2,r,(b-a)/2) for y,a,b,r in rows],c,n)
+def tuft(a,b,r,h,c):
+    loft([(*(Vector(a).lerp(Vector(b),t)+Vector((0,-5*sin(pi*t),0))),r*f,h*f) for t,f in [(0,.13),(.26,1),(.57,.66),(.83,.29),(1,.025)]],c,8,True)
+weight=lambda x,y,z:mix('Chest','Spine',(y-590)/130)
+profile([(483,301,351,21),(506,266,385,51),(541,250,410,70),(572,248,417,78),(610,252,423,76),(646,259,420,71),(685,260,408,64),(722,260,385,58),(755,259,373,60),(792,262,376,68),(826,271,389,63),(850,288,380,46),(864,312,360,24),(867,330,345,9)],lambda i,j:1 if j<[0,4,4,5,5,5,5,5,4,4,4,4,4,4][i] else 2 if j>=9 else 0,28)
+weight=lambda x,y,z:mix('Neck','Chest',(z-235)/100)
+# Continuous neck surface with two chevrons following the front rings
+sections=[(132,483,26,28),(155,484,54,55),(185,500,63,79),(216,516,71,81),(245,531,78,83),(273,539,79,88),(307,547,76,87),(341,552,67,79),(373,555,54,62),(404,559,32,37),(418,560,3,5)]
+def neck(z):
+    for a,b in zip(sections,sections[1:]):
+        if z<=b[0]:
+            return Vector(a[1:]).lerp(Vector(b[1:]),(z-a[0])/(b[0]-a[0]))
+    return Vector(sections[-1][1:])
+def mantle(y,z,x):
+    w=max(12,(z-100)*.36)
+    return y>521 and x<w and z<268+10*cos(x*.23) or 209<z<348 and 559-.44*(z-210)<y<640-.85*(z-210)
+base=len(V)
+N=80
+for i in range(25):
+    for j in range(N):
+        a=tau*j/N
+        k=min(j,N-j)
+        d=-cos(a)
+        edge=min(1,k/11)
+        tooth=(k%2)*(17+6*cos(k*3))*sin(edge*pi)
+        top=339-97*edge+tooth
+        bottom=378-80*edge+tooth*.72
+        z=132+(top-132)*i/12 if i<=12 else top+(bottom-top)*(i-12)/6 if i<=18 else bottom+(418-bottom)*(i-18)/6
+        y,r,h=neck(z)
+        x=r*sin(a)
+        y+=h*d
+        if 12<=k<=30 and 200<z<340:
+            z+=3*(-1)**k*sin((z-200)*pi/140)
+        if k<5 and 235<z<395 and i%2:
+            y-=2*(1-k/5)
+        V.append(world((x,y,z)));W.append(weight(x,y,z))
+        if i:
+            idx=len(V)-1
+            l=idx+1 if j<N-1 else idx-N+1
+            F.append((idx-N,l-N,l,idx))
+            m=min(j,N-j-1)
+            M.append(2 if m<10 and (5<i<=12 or i>18) else 1 if mantle(y,z,abs(x)) else 0)
+for i in [0,24]:
+    F.append(tuple(range(base+i*N,base+(i+1)*N)));M.append(2 if i else 0)
+for s in [-1,1]:
+    for j in range(4):
+        tuft((s*15,522+23*j,137+j*24),(s*(21+4*j),561+25*j,165+j*27+4*(j%2)),9,11,0 if j<2 else 1)
+# overlapping tapered side fringe
+for s in [-1,1]:
+    for j in range(8):
+        a=1.19+j*.148
+        z=341-10*j+5*cos(4*j)
+        y,r,h=neck(z)
+        x=r*sin(a)
+        y-=h*cos(a)
+        tuft((s*(x-15),y-15,z-49),(s*(x+4),y+4,z),10,14,1 if 1<=j<=7 else 0)
+weight='Head'
+head_start=len(F)
+profile([(376,209,228,12),(387,202,238,19),(401,196,244,22),(420,184,239,24),(427,156,236,34),(441,137,239,47),(460,120,243,58),(482,112,240,63),(504,123,232,58),(523,141,222,41),(535,169,208,21)],lambda i,j:2 if j>=[0,5,5,5,8,8,8,8,8,9,9][i] else 0,28)
+cheeks=[]
+from mathutils.bvhtree import BVHTree
+skin=BVHTree.FromPolygons(V,F[head_start:])
+def surface(x,z):
+    hit=skin.ray_cast(world((x,300,z)),Vector((0,1,0)))[0]
+    return hit.y/S+680
+def patch(s,rows,c,offset):
+    base=len(V)
+    for i,(x,z,h) in enumerate(rows):
+        for q in range(7):
+            height=z+h*(q/3-1)
+            V.append(world((s*x,surface(s*x,height)-offset,height)))
+            W.append({'Head':1})
+            if i and q:
+                k=len(V)-1
+                F.append((k-8,k-7,k,k-1) if s==-1 else (k-1,k,k-7,k-8))
+                M.append(c)
+profile([(364,212,217,6),(368,207,222,13),(376,204,227,16),(383,206,226,14),(386,210,221,10)],4,16)
+for s in [-1,1]:
+    oval(s*8,366,214,3,2,2,5,8,s*1)
+    # Sample the lip from the side so it cannot jump between jaw surfaces.
+    for j in range(121):
+        y=382+j*.45
+        z=233+3.1*sin(pi*j/120)-9*(j/120)**3
+        for dz in (-.72,.72):
+            hit=skin.ray_cast(world((90*s,y,z+dz)),Vector((-s,0,0)))[0]
+            if hit is None:hit=world((0,y,z+dz))
+            V.append(hit+Vector((s*.65*S,0,0)))
+            W.append({'Head':1})
+        if j:
+            k=len(V)-1
+            F.append((k-3,k-2,k,k-1));M.append(5)
+    patch(s,[(x,233+.10*x,.78) for x in range(13)],5,1)
+    patch(s,[(.01,229,4.7),(.55,229,4.7)],5,.6)
+    # One swept cheek with a serrated outer rim
+    rim=[(149,44),(161,62),(172,77),(176,66),(187,86),(192,72),
+         (203,87),(205,73),(214,81),(216,65),(224,70),(226,54),(233,56),(236,34)]
+    base=len(V)
+    cheeks.append(base)
+    for i,(z,x) in enumerate(rim):
+        for j in range(32):
+            t=(1+sin(tau*j/32))/2
+            X=24+(x-24)*t
+            Y=435+.85*(X-30)+.009*(X-30)**2+3*cos(tau*j/32)+max(0,z-204)*.52
+            Z=z+max(0,46-X)*.018*(194-z)+(max(0,X-45)*.45-7 if i==5 else 0)
+            if i==4:Z-=6
+            V.append(world((s*X,Y,Z)));W.append({'Head':1})
+            if i:
+                k=len(V)-1
+                l=k+1 if j<31 else k-31
+                F.append((k-32,l-32,l,k))
+                M.append(2 if i>=6 else 0)
+    for i in [0,len(rim)-1]:
+        F.append(tuple(range(base+i*32,base+i*32+32)));M.append(2 if i else 0)
+    # ears
+    for inner in (False,):
+        rows=[(33,492,171,17,17),(41,490,139,32,27),(47,485,116,25,20),(55,478,93,14,10),(58,477,76,6,5),(59,477,69,1,1)]
+        ear_base=len(V)
+        loft([(s*x,y,z,r,h,s*r*.45) for x,y,z,r,h in rows],lambda i,j:2 if i in (2,3,4) and j<3 else 1,20,True)
+        for i in range(ear_base,len(V)):
+            k=min((i-ear_base)%20,20-(i-ear_base)%20)
+            if k<3:V[i].y+=S*(12-3*k)*min(1,(i-ear_base)//20/2,(10-(i-ear_base)//20)/5)
+    for j in range(3):
+        tuft((s*(40+j*6),482,129+j*5),(s*(55+j*7),506+j*6,153+j*6),6,7,1)
+    for j in range(3):
+        tuft((s*(37+j*6),473+j*2,148),(s*(42+j*6),463+j*3,119-j*4),4,2,2)
+    for r,h,c,d in [(13,7.1,5,.75),(10.5,4.8,6,1.1),(6,6,8,1.3),(5.1,5.1,7,1.5),(2.5,2.5,5,1.9),(.85,.85,6,2.2)]:
+        rows=[]
+        for j in range(25):
+            t=sin((j-12)*.1305)
+            x=28+t*r
+            z=176.5
+            half=h*sqrt(1-t*t)
+            if r>6:
+                z-=2.5*t+(.5 if c==5 else 0)
+                half*=1-.32*abs(t)
+            if c in (7,8):
+                clip=max(0,half-4.1-1.4*t)
+                z+=clip/2
+                half-=clip/2
+            if r<1:x-=1.7;z-=2
+            rows.append((x,z,half))
+        patch(s,rows,c,d)
+    patch(s,[(15,167,1),(17,165,4),(20,163,6),(24,161,5),(28,160,3),(33,160,.2)],2,.65)
+for j in range(-2,3):
+    tuft((j*7,469,131),(j*9+4,490,97+abs(j)*6+j%2*4),7,3,0)
+bones={}
+def bone(name,a,b,parent=None):
+    bones[name]=(world(a),world(b),parent)
+bone('Root',(0,680,622),(0,620,622))
+bone('Spine',(0,798,321),(0,605,305),'Root')
+bone('Chest',(0,605,305),(0,535,265),'Spine')
+bone('Neck',(0,535,265),(0,485,183),'Chest')
+bone('Head',(0,485,183),(0,374,218),'Neck')
+legs=[]
+limbs=[]
+for s in [-1,1]:
+    for front in [True,False]:
+        x=s*(54 if front else 53)
+        suffix=('.F' if front else '.H')+('.L' if s>0 else '.R')
+        names=[k+suffix for k in (['Shoulder','Forearm','Carpus','Paw'] if front else ['Thigh','Shin','Hock','Paw'])]
+        joints=[(546,312),(574,413),(564,523),(558,590),(533,609)] if front else [(799,316),(815,415),(875,504),(865,590),(844,609)]
+        parent='Chest' if front else 'Spine'
+        for k,name in enumerate(names):
+            bone(name,(x,*joints[k]),(x,*joints[k+1]),parent)
+            parent=name
+        legs.append((front,s,names))
+        def weight(a,y,z):
+            if z<340:return mix((\"Chest\" if front else \"Spine\"),names[0],(z-283)/57)
+            for k,w in enumerate([37,23,15]):
+                d=z-joints[k+1][1]
+                if d<=w:return mix(names[k],names[k+1],.5+d/(2*w))
+            return {names[-1]:1}
+        rows=[(556,279,3,6),(552,303,24,40),(550,337,32,47),(557,377,30,43),(570,405,26,36),(573,428,23,29),(570,461,20,24),(566,494,18,22),(564,518,18,21),(563,538,17,21),(560,564,17,20),(554,585,20,22),(550,604,21,21)] if front else [(797,278,3,7),(800,303,25,45),(808,339,31,50),(814,376,32,46),(815,403,29,40),(817,424,26,36),(828,450,24,29),(849,480,21,24),(861,493,19,24),(865,504,18,23),(866,521,16,17),(864,552,15,15),(859,578,16,17),(854,601,20,22)]
+        limbs.append(len(V))
+        loft([(x*(.48+.43*min(1,(z-278)/63)+.09*max(0,min(1,(z-430)/120))),y+((5 if front else 10)*max(0,min(1,(z-(555 if front else 450))/45))),z,r,h) for y,z,r,h in rows],lambda i,j:2 if i>=(8 if front else 10)+(1 if 2<=j<=5 else 0) else 0,16,True)
+        limbs.append(len(V))
+        weight=names[-1]
+        y=556 if front else 870
+        loft([(x,y+d,z,r,h) for d,z,r,h in [(3,576,14,14),(0,587,18,18),(-3,596,23,21),(0,611,24,19),(0,620,22,18),(0,622,19,17)]],2,16,True)
+        for j in [-1.5,-.5,.5,1.5]:
+            a=x+j*11
+            b=y-(25 if front else 21)+abs(j)*5
+            oval(a,b,609,6.9,17,13,2,10)
+            oval(a,b-15,615,3,5,5,4,8)
+tail=[(824,306),(876,356),(907,433),(953,473),(1005,478)]
+for k in range(4):
+    bone('Tail'+str(k),(0,*tail[k]),(0,*tail[k+1]),'Tail'+str(k-1) if k else 'Spine')
+def weight(x,y,z):
+    t=(y-835)*.026
+    k=max(0,min(2,int(t)))
+    return mix('Tail'+str(k),'Tail'+str(k+1),t-k)
+profile([(815,286,344,22),(843,286,360,30),(866,297,398,36),(882,317,437,40),(898,345,466,43),(914,379,486,42),(935,414,495,30),(953,438,490,20),(975,452,486,11),(993,470,487,11),(1006,478,480,1)],lambda i,j:1 if i<5 or (i==5 and j<7) else 0 if i<8 else 2,20)
+for j in range(6):
+    tuft((0,882+15*j,395+15*j),(0,886+16*j,451+10*j),16,13,0 if j<2 else 2)
+for j in range(-2,3):
+    tuft((j*9,924,459),(j*10,941+3*abs(j),505-6*abs(j)),12,12,2)
+mesh=bpy.data.meshes.new('Wolf')
+mesh.from_pydata(V,[],F)
+obj=bpy.data.objects.new('Wolf',mesh)
+sc.collection.objects.link(obj)
+for name,col in zip('Slate Mantle Ivory Ash Nose Ink White Amber IrisEdge'.split(),'6c6c6f 3b3f45 d4c5b2 898588 252329 100e13 fff8e8 c98220 683712'.split()):
+    mat=bpy.data.materials.new(name)
+    rgb=tuple((b/255)**2.2 for b in bytes.fromhex(col))+(1,)
+    mat.diffuse_color=rgb
+    bs=mat.node_tree.nodes.get('Principled BSDF')
+    bs.inputs['Base Color'].default_value=rgb
+    bs.inputs['Roughness'].default_value=.72
+    mesh.materials.append(mat)
+for p,m in zip(mesh.polygons,M):
+    p.material_index=m
+    p.use_smooth=True
+bm=bmesh.new()
+bm.from_mesh(mesh)
+bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+for f in list(bm.faces):
+    if f.calc_area()<1e-9:bm.faces.remove(f)
+bm.to_mesh(mesh)
+bm.free()
+mesh.update()
+body=BVHTree.FromPolygons(V,F[:26*28])
+normals=[v.normal.copy() for v in mesh.vertices]
+for lo,hi in zip(limbs[::2],limbs[1::2]):
+    for i in range(lo,hi):
+        t=min(1,max(0,(V[i].z/S-258)/45))
+        if t:
+            n=body.find_nearest(V[i])[1]
+            if n.x*V[i].x<0:n.negate()
+            normals[i]=normals[i].lerp(n,t).normalized()
+for base in cheeks:
+    for i in range(base,base+14*32):
+        x,y,z=V[i]/S
+        n=Vector((x*.8,-42+max(0,abs(x)-43)*.7,z-435)).normalized()
+        normals[i]=n if normals[i].y<0 else -n
+mesh.normals_split_custom_set_from_vertices(normals)
+print('TRIS',len(mesh.loop_triangles),'min area',min(p.area for p in mesh.polygons))
+arm=bpy.data.armatures.new('Canine')
+rig=bpy.data.objects.new('Canine',arm)
+sc.collection.objects.link(rig)
+bpy.context.view_layer.objects.active=rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+for name,(a,b,parent) in bones.items():
+    eb=arm.edit_bones.new(name)
+    eb.head,eb.tail=a,b
+    if parent:eb.parent=arm.edit_bones[parent]
+bpy.ops.object.mode_set(mode='OBJECT')
+obj.parent=rig
+obj.modifiers.new('Skin','ARMATURE').object=rig
+for name in bones:
+    g=obj.vertex_groups.new(name=name)
+    for i,w in enumerate(W):
+        if w.get(name):g.add([i],w[name],'REPLACE')
+arm.display_type='STICK'
+rig.animation_data_create()
+for action,length in [('Walk',24),('Idle',48)]:
+    act=bpy.data.actions.new(action)
+    act.use_fake_user=True
+    rig.animation_data.action=act
+    walk=action=='Walk'
+    for frame in range(1,length+2):
+        t=tau*(frame-1)/length
+        def rotate(name,x=0,z=0):
+            p=rig.pose.bones[name]
+            p.rotation_mode='XYZ'
+            p.rotation_euler=(radians(x),0,radians(z))
+            p.keyframe_insert(data_path='rotation_euler',frame=frame)
+        rotate('Neck',1.7*sin(t*(2 if walk else 1)))
+        rotate('Head',-1.3*sin(t*(2 if walk else 1)),1.4*sin(t))
+        rotate('Chest',0 if walk else .65*sin(t))
+        drop=.014 if walk else 0
+        spine=rig.pose.bones['Spine']
+        spine.location=spine.bone.matrix_local.to_3x3().inverted()@Vector((0,0,-drop))
+        spine.keyframe_insert(data_path='location',frame=frame)
+        for k in range(4):rotate('Tail'+str(k),2*sin(t-k*.6),(6 if walk else 3)*sin(t-k*.7))
+        for front,s,names in legs:
+            a=(t+(pi if s<0 else 0)+(0 if front else pi*.62))%tau
+            stride=cos(a) if a<pi else 2*a/pi-3
+            # Planar two-link IK. Forearm and carpus move together.
+            A,B,_=bones[names[0]]
+            C=bones[names[2 if front else 1]][1]
+            D=C-A+Vector((0,.078*stride,drop+.042*max(0,sin(a))**2))
+            hock=0
+            if not front:
+                hock=.24*max(0,stride)
+                link=bones[names[2]][1]-C
+                rotated=link.copy()
+                rotated.y=link.y*cos(hock)-link.z*sin(hock)
+                rotated.z=link.y*sin(hock)+link.z*cos(hock)
+                D+=link-rotated
+            L,R=(B-A).length,(C-B).length
+            angle=lambda v:atan2(v.y,-v.z)
+            bend=acos(max(-1,min(1,(D.length_squared-L*L-R*R)/(2*L*R))))*(-1 if front else 1)
+            theta=angle(D)-atan2(R*sin(bend),L+R*cos(bend))
+            first=theta-angle(B-A)
+            second=theta+bend-angle(C-B)
+            for name,val in zip(names,[first,second-first,0,-second] if front else [first,second-first,hock-second,-hock]):
+                rotate(name,degrees(val) if walk else 0)
+    track=rig.animation_data.nla_tracks.new()
+    track.name=action
+    track.strips.new(action,1,act)
+    track.mute=True
+    rig.animation_data.action=None
+rig.animation_data.action=bpy.data.actions['Idle']
+sc.frame_set(1)
+obj.select_set(True)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.view_settings.view_transform='Standard'
+sh=sc.display.shading
+sh.light='STUDIO'
+sh.studio_light='paint.sl'
+sh.color_type='MATERIAL'
+sh.show_specular_highlight=False
+sh.show_cavity=True
+sh.cavity_type='WORLD'
+sh.curvature_ridge_factor=.35
+sc.world=bpy.data.worlds.new('Paper')
+sc.world.color=(1,1,1)
+sh.background_type='WORLD'
+sc.render.resolution_percentage=100
+sc.render.resolution_x=960
+sc.render.resolution_y=800
+cam=bpy.data.objects.new('Camera',bpy.data.cameras.new('Ortho'))
+sc.collection.objects.link(cam)
+sc.camera=cam
+cam.data.type='ORTHO'
+for name,d in [('front',(0,-1,0)),('back',(0,1,0)),('side',(1,0,0)),('three_quarter',(1,-1.25,.28))]:
+    cam.data.ortho_scale=800*S
+    cam.location=world((0,682,345))+Vector(d)*4
+    cam.rotation_euler=(-Vector(d)).to_track_quat('-Z','Y').to_euler()
+    sc.render.filepath=os.path.join(out,'preview',name+'.png')
+    bpy.ops.render.render(write_still=True)
+    if name=='side':
+        rig.animation_data.action=bpy.data.actions['Walk']
+        sc.frame_set(7)
+        sc.render.filepath=os.path.join(out,'preview','walk07.png')
+        bpy.ops.render.render(write_still=True)
+        rig.animation_data.action=bpy.data.actions['Idle']
+        sc.frame_set(1)
+# Match the reference sheet's pixel scale, ground row and horizontal centers.
+import numpy as np
+sheet=np.ones((720,1280,4),dtype=np.float32)
+for name,center,width in [('front',197,125),('side',682,330),('back',1106,98)]:
+    img=bpy.data.images.load(os.path.join(out,'preview',name+'.png'))
+    img.scale(800,667)
+    data=np.asarray(img.pixels[:],dtype=np.float32).reshape(667,800,4)
+    sheet[42:709,center-width:center+width]=data[:,400-width:400+width]
+    bpy.data.images.remove(img)
+img=bpy.data.images.new('Turnaround',width=1280,height=720)
+img.pixels.foreach_set(sheet.ravel())
+img.filepath_raw=os.path.join(out,'preview','turnaround.png')
+img.file_format='PNG'
+img.save()
+ref=os.getenv('WOLF_REFERENCE',r'C:\\Users\\tenta\\wolf-reference\\wolf_turnaround.jpg')
+if os.path.isfile(ref):
+    source=bpy.data.images.load(ref)
+    comparison=bpy.data.images.new('Comparison',width=1280,height=1440)
+    comparison.pixels.foreach_set(np.concatenate((sheet.ravel(),np.array(source.pixels[:],dtype=np.float32))))
+    comparison.filepath_raw=os.path.join(out,'preview','comparison.png')
+    comparison.file_format='PNG'
+    comparison.save()
+    bpy.data.images.remove(source)
+    bpy.data.images.remove(comparison)
+bpy.data.images.remove(img)
+if '--draft' not in __import__('sys').argv:
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'wolf.blend'))
+    rig.animation_data.action=None
+    for tr in rig.animation_data.nla_tracks:tr.mute=False
+    bpy.ops.export_scene.fbx(filepath=os.path.join(out,'wolf.fbx'),use_selection=True,add_leaf_bones=False,bake_anim_use_all_actions=False,bake_anim_simplify_factor=0)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'wolf.glb'),use_selection=True,export_animation_mode='NLA_TRACKS')
+print('SECONDS',time.time()-start)
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+'@ | Set-Content -Encoding utf8 create_wolf.py; blender -b -t 6 --python-exit-code 1 --python create_wolf.py | Select-String 'TRIS|Error|line |SECONDS'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 5606ms:
+System.Management.Automation.RemoteException
+00:04.079  image.write      | ERROR OpenImageIO write failed: Could not open file "屰\.thumbnails\large\blender_97288_51
+2e841b4a28672f1c290f1f2d79d4eb.png.png"
+TRIS 27420 min area 4.840383649451496e-09
+SECONDS 3.3732261657714844
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command 'Set-Location assets/models/wolf-codex-claude; blender -b wolf.blend --python "$env:TEMP'"\\wolf_edge_test.py\" | Select-String EDGE; blender -b --python verify.py | Select-String 'CONTACT|CHECK (Wolf|blend|glb|fbx)'" in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 5448ms:
+System.Management.Automation.RemoteException
+EDGE 400 774.2200053483248 855.6600048393011
+EDGE 450 799.0000183880329 857.0000163465738
+EDGE 480 831.6667030751705 879.6667042374611
+CHECK blend [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 27420 [0.37621623277664185, 1.3783234357833862, 1.1956757307052612] 0
+CONTACT mm -7.296140580592692e-05 6.117965511975854e-05
+CHECK glb [('Idle', [1.0, 49.0]), ('Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 27420 [0.37621623277664185, 1.375998854637146, 1.1816757917404175] 0
+CHECK fbx [('Canine|Idle', [1.0, 49.0]), ('Canine|Walk', [1.0, 25.0])] [('Canine', 25)]
+CHECK Wolf 27420 [0.37621623277664185, 1.375998854637146, 1.181675672531128] 0
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+codex
+後脚の前縁と後縁を3か所で実測し、すべて指定値の1px以内に収まりました。最終版は3形式とも27,420三角形です。READMEに測定値と、原画との差が残る箇所を記載します。
+exec
+"C:\\Users\\tenta\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe" -Command 'Set-Location assets/models/wolf-codex-claude; $dir=(Resolve-Path -LiteralPath '"'걄').Path
+if ("'$dir -eq '"'D:\\workspace\\project\\game-creator-wt\\wolf-codex-claude\\assets\\models\\wolf-codex-claude\\걄' -and "'!(Get-ChildItem -LiteralPath $dir -File -Recurse -Force)) {Remove-Item -LiteralPath $dir -Recurse -Force}
+$r=Get-Content README.md -Raw -Encoding UTF8
+$r=$r.Replace('"'26,124','27,420').Replace('初回修正202秒','初回修正202秒、第2回修正266秒').Replace('約3.3秒','約3.4秒').Replace('後脚は飛節から下の向きを維持する','後脚は伸展時に飛節の角度を調整し、足裏を水平に保つ')
+"'$r=$r.Replace('"'Walk は上脚',@'
+第3回修正では膝を (815,415) へ移動し、後脚の断面とIKを更新した。静止メッシュの左後脚に属する辺と指定高さの交点を側面図の座標に換算した結果は次のとおり。
+System.Management.Automation.RemoteException
+| 高さ（画像の行） | 前縁〜後縁の目標 px | 実測 px |
+|---|---|---|
+| 400 | 775〜856 | 774.2〜855.7 |
+| 450 | 800〜857 | 799.0〜857.0 |
+| 480 | 832〜880 | 831.7〜879.7 |
+System.Management.Automation.RemoteException
+首の断面を組み直し、喉と胸のV字を同じ面に配色した。たてがみの斜線、頬の外周と法線、目の縁と虹彩、口の投射方向、尾の断面と房、足指を変更。面積が1e-9 m²未満の面を除去し、生成時の最小面積は約4.84e-9 m²だった。
+System.Management.Automation.RemoteException
+Walk は上脚
+'@).Replace('喉の先端は横から見ると段差が残り、首の帯の下端は原画より高い。口角や頬の下端に小さな継ぎ目が見える角度がある。','首の斜めの模様には階段状の縁が残る。頬は別形状で顔との境目が斜めから見える。尾の下端の房は原画より尖っている。')
+Set-Content -LiteralPath README.md -Encoding UTF8 -Value "'$r
+Get-ChildItem preview/comparison.png | Select-Object Length' in D:\workspace\project\game-creator-wt\wolf-codex-claude
+ succeeded in 233ms:
+System.Management.Automation.RemoteException
+ Length
+ ------
+1041415
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+codex
+第3回レビューに沿ってモデルを修正し、プレビュー・比較画像・READMEを更新しました。
+System.Management.Automation.RemoteException
+![参考画像と修正版の比較](assets/models/wolf-codex-claude/preview/comparison.png)
+System.Management.Automation.RemoteException
+### 主な修正
+System.Management.Automation.RemoteException
+- 後脚の膝を後方へ移動し、腿とすねの形状、歩行IKを再調整
+- 首の配色を斜めに流れる形に変更
+- 喉と胸のV字を首のメッシュに統合
+- 頬の輪郭と法線、目、眉、口元を調整
+- 尾の配色と房、足指を修正
+- 面積がほぼゼロの面を除去
+System.Management.Automation.RemoteException
+### 検証結果
+System.Management.Automation.RemoteException
+| 項目 | 結果 |
+|---|---:|
+| 三角形数 | 27,420 |
+| ボーン数 | 25 |
+| 未割り当て頂点 | 0 |
+| 接地誤差 | ±0.001mm以内 |
+| 後脚の指定6座標との誤差 | 1px以内 |
+System.Management.Automation.RemoteException
+3形式とも再読み込みし、Idle・Walkの収録を確認しました。
+System.Management.Automation.RemoteException
+[Blend](assets/models/wolf-codex-claude/wolf.blend) ｜ [FBX](assets/models/wolf-codex-claude/wolf.fbx) ｜ [GLB](assets/models/wolf-codex-claude/wolf.glb) ｜ [README](assets/models/wolf-codex-claude/README.md)
+System.Management.Automation.RemoteException
+首の模様の階段状の縁、斜めから見た頬の境目、尾の房の尖りには、まだ原画との差が残っています。
+tokens used
+第3回レビューに沿ってモデルを修正し、プレビュー・比較画像・READMEを更新しました。
+
+![参考画像と修正版の比較](assets/models/wolf-codex-claude/preview/comparison.png)
+
+### 主な修正
+
+- 後脚の膝を後方へ移動し、腿とすねの形状、歩行IKを再調整
+- 首の配色を斜めに流れる形に変更
+- 喉と胸のV字を首のメッシュに統合
+- 頬の輪郭と法線、目、眉、口元を調整
+- 尾の配色と房、足指を修正
+- 面積がほぼゼロの面を除去
+
+### 検証結果
+
+| 項目 | 結果 |
+|---|---:|
+| 三角形数 | 27,420 |
+| ボーン数 | 25 |
+| 未割り当て頂点 | 0 |
+| 接地誤差 | ±0.001mm以内 |
+| 後脚の指定6座標との誤差 | 1px以内 |
+
+3形式とも再読み込みし、Idle・Walkの収録を確認しました。
+
+[Blend](assets/models/wolf-codex-claude/wolf.blend) ｜ [FBX](assets/models/wolf-codex-claude/wolf.fbx) ｜ [GLB](assets/models/wolf-codex-claude/wolf.glb) ｜ [README](assets/models/wolf-codex-claude/README.md)
+
+首の模様の階段状の縁、斜めから見た頬の境目、尾の房の尖りには、まだ原画との差が残っています。
+126,304
+=== Codex fix 3 end: 2026-12-31 01:54:59 +09:00 ===
+=== Duration seconds: 223 ===
+=== Exit: 0 ===
