@@ -13,4 +13,5 @@ public:
 	APetOpenWorldGameMode();
 
 	virtual void StartPlay() override;
+	virtual void SetPlayerDefaults(APawn* PlayerPawn) override;
 };

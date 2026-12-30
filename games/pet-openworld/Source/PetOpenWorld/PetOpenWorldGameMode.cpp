@@ -1,5 +1,7 @@
 #include "PetOpenWorldGameMode.h"
 
+#include "GameFramework/Pawn.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "PetOpenWorldDirector.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -22,4 +24,14 @@ void APetOpenWorldGameMode::StartPlay()
 {
 	Super::StartPlay();
 	APetOpenWorldDirector::EnsureSpawned(GetWorld());
+}
+
+void APetOpenWorldGameMode::SetPlayerDefaults(APawn* PlayerPawn)
+{
+	Super::SetPlayerDefaults(PlayerPawn);
+	if (USpringArmComponent* Boom = PlayerPawn->FindComponentByClass<USpringArmComponent>())
+	{
+		Boom->TargetArmLength = 320.f;
+		Boom->TargetOffset = FVector(0.f, 0.f, 35.f);
+	}
 }

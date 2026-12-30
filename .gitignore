@@ -29,3 +29,7 @@ games/hopdash/export/
 # Blender
 *.blend1
 *.blend2
+
+# FBX import extracts embedded textures here
+*.fbm/
+__pycache__/

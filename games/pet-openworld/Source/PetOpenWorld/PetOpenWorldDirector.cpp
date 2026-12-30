@@ -1,6 +1,8 @@
 #include "PetOpenWorldDirector.h"
 
 #include "PetFollower.h"
+#include "PetMenu.h"
+#include "Framework/Application/SlateApplication.h"
 #include "OpenWorldBuilder.h"
 #include "PetOpenWorld.h"
 
@@ -42,7 +44,48 @@ void APetOpenWorldDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	bVerifyMode = FParse::Param(FCommandLine::Get(), TEXT("PetOpenWorldVerify"));
+	bEvolutionVerify = FParse::Param(FCommandLine::Get(), TEXT("PetEvolutionVerify"));
 	SetupWorldAndPet();
+	StartedAt = FPlatformTime::Seconds();
+	// Run outside world ticks so a paused verification click can spawn the stage safely.
+	MenuTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &APetOpenWorldDirector::TickMenu));
+}
+
+bool APetOpenWorldDirector::TickMenu(float Delta)
+{
+	if (!Menu && FSlateApplication::IsInitialized())
+	{
+		if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
+		{
+			Menu = MakeShared<FPetMenu>(PC, Pet.Get());
+			FSlateApplication::Get().RegisterInputPreProcessor(Menu, 0);
+		}
+	}
+	const float RealDelta = FMath::Min(0.15f, Delta);
+	if (Menu)
+	{
+		Menu->Update(RealDelta);
+	}
+	if (bEvolutionVerify && !bVerifyFinished)
+	{
+		UpdateEvolutionVerify(RealDelta);
+	}
+	return true;
+}
+
+void APetOpenWorldDirector::EndPlay(const EEndPlayReason::Type Reason)
+{
+	FTSTicker::RemoveTicker(MenuTicker);
+	if (Menu)
+	{
+		if (FSlateApplication::IsInitialized())
+		{
+			FSlateApplication::Get().UnregisterInputPreProcessor(Menu);
+		}
+		Menu->Shutdown();
+		Menu.Reset();
+	}
+	Super::EndPlay(Reason);
 }
 
 void APetOpenWorldDirector::SetupWorldAndPet()
@@ -73,7 +116,8 @@ void APetOpenWorldDirector::SetupWorldAndPet()
 		It->SetActorEnableCollision(false);
 	}
 
-	const FVector PetSpawn = Origin + FVector(-180.f, 80.f, 20.f);
+	const FVector PetSpawn = Origin + (PlayerPawn ? PlayerPawn->GetActorRotation() : FRotator::ZeroRotator)
+		.RotateVector(FVector(-60.f, 130.f, 20.f));
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 	Pet = World->SpawnActor<APetFollower>(APetFollower::StaticClass(), PetSpawn, FRotator::ZeroRotator, Params);
@@ -85,7 +129,7 @@ void APetOpenWorldDirector::SetupWorldAndPet()
 
 	if (GEngine)
 	{
-		GEngine->AddOnScreenDebugMessage(1, 12.f, FColor::White, TEXT("WASD: 移動  マウス: カメラ  Space: ジャンプ  Shift: ダッシュ"));
+		GEngine->AddOnScreenDebugMessage(1, 12.f, FColor::White, TEXT("WASD: 移動  マウス: カメラ  Space: ジャンプ  Shift: ダッシュ  Tab: メニュー"));
 		GEngine->AddOnScreenDebugMessage(2, 12.f, FColor::Orange, TEXT("ペットが後ろからついてきます"));
 	}
 

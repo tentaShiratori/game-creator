@@ -1,9 +1,13 @@
 #include "PetFollower.h"
 
 #include "Animation/AnimSequence.h"
+#include "CollisionShape.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/World.h"
 #include "AIController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PetOpenWorld.h"
@@ -14,6 +18,8 @@ APetFollower::APetFollower()
 	PrimaryActorTick.bCanEverTick = true;
 
 	GetCapsuleComponent()->InitCapsuleSize(34.f, 40.f);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
@@ -46,10 +52,10 @@ APetFollower::APetFollower()
 		WalkAnimation = WalkFinder.Object;
 	}
 
-	SetupDogMesh();
+	SetupFormMesh();
 }
 
-void APetFollower::SetupDogMesh()
+void APetFollower::SetupFormMesh()
 {
 	USkeletalMeshComponent* MeshComp = GetMesh();
 	if (!MeshComp)
@@ -58,25 +64,28 @@ void APetFollower::SetupDogMesh()
 	}
 
 	MeshComp->SetHiddenInGame(false);
+	MeshComp->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	MeshComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	MeshComp->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	MeshComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 
-	// SK_Dog is authored with feet at the origin and length along Y.
+	// Both forms have their feet at the origin and length along Y.
 	// Character actors face +X, so yaw -90 matches the mannequin convention.
 	const float HalfHeight = GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
 	MeshComp->SetRelativeLocation(FVector(0.f, 0.f, -HalfHeight));
 	MeshComp->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 
-	if (DogMeshAsset)
+	if (USkeletalMesh* Asset = FormMesh(bWolf))
 	{
-		MeshComp->SetSkeletalMeshAsset(DogMeshAsset);
+		MeshComp->SetSkeletalMeshAsset(Asset);
 	}
 }
 
 void APetFollower::BeginPlay()
 {
 	Super::BeginPlay();
+	// Use the final spring arm position for this frame.
+	FWorldDelegates::OnWorldPostActorTick.AddUObject(this, &APetFollower::UpdateCameraVisibility);
 
 	if (!DogMeshAsset)
 	{
@@ -91,7 +100,10 @@ void APetFollower::BeginPlay()
 		WalkAnimation = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Pets/Dog/SK_DogWalk.SK_DogWalk"));
 	}
 
-	SetupDogMesh();
+	WolfMeshAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Pets/Wolf/SK_Wolf.SK_Wolf"));
+	WolfIdle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Pets/Wolf/SK_WolfIdle.SK_WolfIdle"));
+	WolfWalk = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Pets/Wolf/SK_WolfWalk.SK_WolfWalk"));
+	SetupFormMesh();
 
 	if (!DogMeshAsset || !IdleAnimation || !WalkAnimation)
 	{
@@ -104,9 +116,117 @@ void APetFollower::BeginPlay()
 	PlayLoopingAnimation(IdleAnimation, 1.f);
 }
 
+USkeletalMesh* APetFollower::FormMesh(bool bForWolf) const
+{
+	return bForWolf ? WolfMeshAsset.Get() : DogMeshAsset.Get();
+}
+
+UAnimSequence* APetFollower::FormIdle(bool bForWolf) const
+{
+	return bForWolf ? WolfIdle.Get() : IdleAnimation.Get();
+}
+
+bool APetFollower::HasForms() const
+{
+	return DogMeshAsset && IdleAnimation && WalkAnimation && WolfMeshAsset && WolfIdle && WolfWalk;
+}
+
+bool APetFollower::SetWolf(bool bNewWolf)
+{
+	if (!HasForms())
+	{
+		return false;
+	}
+
+	UCapsuleComponent* Capsule = GetCapsuleComponent();
+	const float OldHeight = Capsule->GetScaledCapsuleHalfHeight();
+	bWolf = bNewWolf;
+	Capsule->SetCapsuleSize(bWolf ? 42.f : 34.f, bWolf ? 56.f : 40.f, false);
+	AddActorWorldOffset(FVector::UpVector * (Capsule->GetScaledCapsuleHalfHeight() - OldHeight),
+		false, nullptr, ETeleportType::TeleportPhysics);
+	GetCharacterMovement()->bForceNextFloorCheck = true;
+	CurrentAnimation = nullptr;
+	SetupFormMesh();
+	PlayLoopingAnimation(FormIdle(bWolf), 1.f);
+	return true;
+}
+
+void APetFollower::UpdateCameraVisibility(UWorld* World, ELevelTick, float)
+{
+	if (World != GetWorld())
+	{
+		return;
+	}
+
+	APlayerController* PC = World->GetFirstPlayerController();
+	const TWeakObjectPtr<UPrimitiveComponent> Component(GetMesh());
+	bool bNear = false;
+	if (PC && PC->IsLocalController() && PC->PlayerCameraManager)
+	{
+		const float Margin = HiddenFor.Get() == PC ? 26.f : 18.f;
+		bNear = GetMesh()->Bounds.GetBox().ExpandBy(Margin).IsInsideOrOn(PC->PlayerCameraManager->GetCameraLocation());
+	}
+
+	if (HiddenFor.IsValid() && (!bNear || HiddenFor.Get() != PC))
+	{
+		HiddenFor->HiddenPrimitiveComponents.Remove(Component);
+		HiddenFor.Reset();
+	}
+	if (bNear && !HiddenFor.IsValid() && !PC->HiddenPrimitiveComponents.Contains(Component))
+	{
+		PC->HiddenPrimitiveComponents.Add(Component);
+		HiddenFor = PC;
+	}
+}
+
+void APetFollower::EndPlay(const EEndPlayReason::Type Reason)
+{
+	FWorldDelegates::OnWorldPostActorTick.RemoveAll(this);
+	if (HiddenFor.IsValid())
+	{
+		HiddenFor->HiddenPrimitiveComponents.Remove(TWeakObjectPtr<UPrimitiveComponent>(GetMesh()));
+	}
+	Super::EndPlay(Reason);
+}
+
+void APetFollower::ReturnBesideTarget()
+{
+	AActor* Target = FollowTarget.Get();
+	if (!Target)
+	{
+		return;
+	}
+
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(PetReturn), false, this);
+	const FCollisionShape Shape = GetCapsuleComponent()->GetCollisionShape();
+	UpdateFollowOffset(*Target);
+	for (float Side : { FollowSide, -FollowSide })
+	{
+		const FVector Center = OffsetOrigin + Target->GetActorRightVector() * (130.f * Side)
+			- Target->GetActorForwardVector() * 60.f;
+		FHitResult Hit;
+		if (GetWorld()->SweepSingleByChannel(Hit, Center + FVector(0, 0, 65), Center - FVector(0, 0, 180),
+			FQuat::Identity, ECC_Pawn, Shape, Query) && GetCharacterMovement()->IsWalkable(Hit))
+		{
+			FollowSide = Side;
+			FollowOffset = Center - OffsetOrigin;
+			bPursuing = false;
+			SetActorLocationAndRotation(Hit.Location + FVector(0, 0, 2), Target->GetActorRotation(),
+				false, nullptr, ETeleportType::TeleportPhysics);
+			GetCharacterMovement()->StopMovementImmediately();
+			return;
+		}
+	}
+}
+
 void APetFollower::SetFollowTarget(AActor* InTarget)
 {
-	FollowTarget = InTarget;
+	if (FollowTarget.Get() != InTarget)
+	{
+		FollowTarget = InTarget;
+		FollowSide = 0.f;
+		bPursuing = false;
+	}
 }
 
 float APetFollower::GetDistanceToTarget() const
@@ -120,7 +240,7 @@ float APetFollower::GetDistanceToTarget() const
 
 bool APetFollower::IsPlayingWalkAnimation() const
 {
-	return CurrentAnimation && CurrentAnimation == WalkAnimation;
+	return CurrentAnimation && CurrentAnimation == (bWolf ? WolfWalk : WalkAnimation);
 }
 
 void APetFollower::PlayLoopingAnimation(UAnimSequence* Animation, float PlayRate)
@@ -141,20 +261,34 @@ void APetFollower::PlayLoopingAnimation(UAnimSequence* Animation, float PlayRate
 	MeshComp->SetPlayRate(PlayRate);
 }
 
-void APetFollower::UpdateLocomotionAnimation(bool bFollowing)
+void APetFollower::UpdateLocomotionAnimation(float DeltaSeconds)
 {
 	const float Speed2D = GetVelocity().Size2D();
-	const bool bCurrentlyWalking = CurrentAnimation && CurrentAnimation == WalkAnimation;
-	const float Threshold = bCurrentlyWalking ? MoveAnimSpeedThreshold * 0.5f : MoveAnimSpeedThreshold;
-	if ((bFollowing || Speed2D > Threshold) && WalkAnimation)
+	const bool bWalking = IsPlayingWalkAnimation();
+	const float Threshold = bWalking ? MoveAnimSpeedThreshold * 0.5f : MoveAnimSpeedThreshold;
+	StillTime = Speed2D > Threshold ? 0.f : StillTime + DeltaSeconds;
+	if (Speed2D > Threshold || (bWalking && StillTime < 0.22f))
 	{
-		const float SpeedForRate = FMath::Max(Speed2D, bFollowing ? GetCharacterMovement()->MaxWalkSpeed : Speed2D);
-		const float PlayRate = FMath::Clamp(SpeedForRate / WalkSpeed, 1.f, 2.f);
-		PlayLoopingAnimation(WalkAnimation, PlayRate);
+		const float PlayRate = bWolf ? FMath::Clamp(Speed2D / 59.f, 0.85f, Speed2D > WalkSpeed ? 3.f : 2.25f)
+			: FMath::Clamp(Speed2D / WalkSpeed, 1.f, 2.f);
+		PlayLoopingAnimation(bWolf ? WolfWalk : WalkAnimation, PlayRate);
 		return;
 	}
 
-	PlayLoopingAnimation(IdleAnimation, 1.f);
+	PlayLoopingAnimation(FormIdle(bWolf), 1.f);
+}
+
+void APetFollower::UpdateFollowOffset(const AActor& Target)
+{
+	OffsetOrigin = Target.GetActorLocation();
+	const FVector Right = Target.GetActorRightVector();
+	const float Lateral = FVector::DotProduct(GetActorLocation() - OffsetOrigin, Right);
+	// Keep the current side until the pet is clearly across the player's centerline.
+	if (FollowSide == 0.f || Lateral * FollowSide < -35.f)
+	{
+		FollowSide = Lateral < 0.f ? -1.f : 1.f;
+	}
+	FollowOffset = Right * (130.f * FollowSide) - Target.GetActorForwardVector() * 60.f;
 }
 
 void APetFollower::Tick(float DeltaSeconds)
@@ -162,49 +296,37 @@ void APetFollower::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	AActor* Target = FollowTarget.Get();
-	if (!Target)
+	if (Target)
 	{
-		UpdateLocomotionAnimation(false);
-		return;
-	}
-
-	const FVector TargetLocation = Target->GetActorLocation();
-	const FVector PetLocation = GetActorLocation();
-	FVector ToTarget = TargetLocation - PetLocation;
-	ToTarget.Z = 0.f;
-	const float Distance = ToTarget.Size();
-
-	if (Distance > TeleportDistance)
-	{
-		const FVector Behind = TargetLocation - Target->GetActorForwardVector() * 160.f + FVector(0.f, 0.f, 20.f);
-		SetActorLocation(Behind, false, nullptr, ETeleportType::TeleportPhysics);
-		GetCharacterMovement()->StopMovementImmediately();
-		UpdateLocomotionAnimation(false);
-		return;
-	}
-
-	if (Distance <= WaitDistance)
-	{
-		GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
-		UpdateLocomotionAnimation(false);
-		return;
-	}
-
-	bool bFollowing = false;
-	if (Distance > FollowDistance)
-	{
-		bFollowing = true;
-		const float Speed = Distance > CatchUpDistance ? RunSpeed : WalkSpeed;
-		GetCharacterMovement()->MaxWalkSpeed = Speed;
-		const FVector Direction = ToTarget.GetSafeNormal();
-		AddMovementInput(Direction, 1.f);
-
-		if (GetVelocity().Size2D() < 20.f)
+		const FVector TargetLocation = Target->GetActorLocation();
+		// Turning in place should not send a settled pet around the player.
+		if (FollowSide == 0.f || FVector::Dist2D(TargetLocation, OffsetOrigin) > 5.f)
 		{
-			const FVector Next = PetLocation + Direction * Speed * DeltaSeconds;
-			SetActorLocation(FVector(Next.X, Next.Y, PetLocation.Z), true);
+			UpdateFollowOffset(*Target);
+		}
+
+		FVector ToSlot = TargetLocation + FollowOffset - GetActorLocation();
+		ToSlot.Z = 0.f;
+		const float Distance = ToSlot.Size();
+		if (FVector::Dist2D(TargetLocation, GetActorLocation()) > TeleportDistance)
+		{
+			SetActorLocation(TargetLocation + FollowOffset + FVector(0, 0, 20), false, nullptr, ETeleportType::TeleportPhysics);
+			GetCharacterMovement()->StopMovementImmediately();
+			bPursuing = false;
+		}
+		else
+		{
+			bPursuing = Distance > (bPursuing ? WaitDistance : FollowDistance);
+			if (bPursuing)
+			{
+				// Leave some speed in reserve for lateral corrections during a run.
+				const float TargetSpeed = Target->GetVelocity().Size2D();
+				const float Limit = Distance > CatchUpDistance ? RunSpeed
+					: FMath::Clamp(TargetSpeed * 1.25f, WalkSpeed, RunSpeed);
+				GetCharacterMovement()->MaxWalkSpeed = FMath::Min(Limit, Distance * 6.f);
+				AddMovementInput(ToSlot.GetSafeNormal(), 1.f);
+			}
 		}
 	}
-
-	UpdateLocomotionAnimation(bFollowing);
+	UpdateLocomotionAnimation(DeltaSeconds);
 }

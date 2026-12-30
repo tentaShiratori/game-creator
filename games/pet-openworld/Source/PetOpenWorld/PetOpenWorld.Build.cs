@@ -13,7 +13,10 @@ public class PetOpenWorld : ModuleRules
 			"Engine",
 			"InputCore",
 			"EnhancedInput",
-			"AIModule"
+			"AIModule",
+			"PhysicsCore",
+			"Slate",
+			"SlateCore"
 		});
 	}
 }

@@ -1,0 +1,42 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Framework/Application/IInputProcessor.h"
+#include "Input/Reply.h"
+
+class APetEvolutionStage;
+class APetFollower;
+class APlayerController;
+class STextBlock;
+
+class FPetMenu : public IInputProcessor, public TSharedFromThis<FPetMenu>
+{
+public:
+	FPetMenu(APlayerController* Controller, APetFollower* Follower);
+	void Shutdown();
+	void Update(float Delta);
+	virtual void Tick(float, FSlateApplication&, TSharedRef<ICursor>) override {}
+	virtual bool HandleKeyDownEvent(FSlateApplication& App, const FKeyEvent& Event) override;
+	FReply Click(int32 Index);
+	bool IsOpen() const { return Panel.IsValid(); }
+	bool IsPlaying() const { return bPlaying; }
+	float Elapsed() const { return Time; }
+	FString Label() const;
+
+private:
+	void Open();
+	void RemovePanel();
+	void Resume();
+	TSharedRef<SWidget> Button(int32 Index, const FString& Text);
+
+	TWeakObjectPtr<APlayerController> PC;
+	TWeakObjectPtr<APetFollower> Pet;
+	TWeakObjectPtr<APetEvolutionStage> Stage;
+	TSharedPtr<SWidget> Panel;
+	TSharedPtr<STextBlock> FirstLabel;
+	int32 Selected = 0;
+	bool bPlaying = false;
+	bool bLocked = false;
+	bool bCursor = false;
+	float Time = 0.f;
+};

@@ -17,6 +17,13 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
+	bool IsWolf() const { return bWolf; }
+	bool SetWolf(bool bNewWolf);
+	USkeletalMesh* FormMesh(bool bForWolf) const;
+	UAnimSequence* FormIdle(bool bForWolf) const;
+	bool HasForms() const;
+	void ReturnBesideTarget();
+
 	void SetFollowTarget(AActor* InTarget);
 
 	UFUNCTION(BlueprintPure, Category = "Pet")
@@ -27,10 +34,32 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
-	void SetupDogMesh();
-	void UpdateLocomotionAnimation(bool bFollowing);
+	void UpdateCameraVisibility(UWorld* World, ELevelTick TickType, float Delta);
+	TWeakObjectPtr<APlayerController> HiddenFor;
+
+	bool bWolf = false;
+
+	UPROPERTY()
+	TObjectPtr<USkeletalMesh> WolfMeshAsset;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> WolfIdle;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> WolfWalk;
+
+	void SetupFormMesh();
+	void UpdateLocomotionAnimation(float DeltaSeconds);
+	void UpdateFollowOffset(const AActor& Target);
+
+	FVector OffsetOrigin = FVector::ZeroVector;
+	FVector FollowOffset = FVector::ZeroVector;
+	float FollowSide = 0.f;
+	float StillTime = 0.f;
+	bool bPursuing = false;
 	void PlayLoopingAnimation(UAnimSequence* Animation, float PlayRate);
 
 	UPROPERTY()
@@ -49,10 +78,10 @@ private:
 	TWeakObjectPtr<AActor> FollowTarget;
 
 	UPROPERTY(EditAnywhere, Category = "Pet")
-	float WaitDistance = 180.f;
+	float WaitDistance = 14.f;
 
 	UPROPERTY(EditAnywhere, Category = "Pet")
-	float FollowDistance = 220.f;
+	float FollowDistance = 40.f;
 
 	UPROPERTY(EditAnywhere, Category = "Pet")
 	float CatchUpDistance = 900.f;
