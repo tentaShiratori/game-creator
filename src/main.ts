@@ -7,13 +7,16 @@ if (!app) {
 }
 
 const cards = GAMES.map((game) => {
-  const href = `http://localhost:${game.port}/`;
+  const play =
+    game.port !== undefined
+      ? `<a class="play" href="http://localhost:${game.port}/">プレイする</a>`
+      : `<p class="meta">ブラウザでは起動しません。README の手順で開いてください。</p>`;
   return `
     <article class="card">
       <h2>${game.title}</h2>
       <p>${game.description}</p>
       <p class="meta">起動: <code>${game.command}</code></p>
-      <a class="play" href="${href}">プレイする</a>
+      ${play}
     </article>
   `;
 }).join("");

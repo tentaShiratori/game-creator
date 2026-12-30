@@ -1,6 +1,6 @@
 # Game Creator
 
-ブラウザゲームをゲーム単位で追加していくリポジトリです。各ゲームは `games/<ゲーム名>/` に閉じ、独立して開発・テストできます。
+ゲームをゲーム単位で追加していくリポジトリです。各ゲームは `games/<ゲーム名>/` に閉じ、独立して開発・テストできます。ブラウザゲームに加え、Unreal Engine のゲームも含みます。
 
 ## 全体構成
 
@@ -14,6 +14,9 @@ game-creator/
       package.json
       src/
       tests/
+      README.md
+    pet-openworld/      # Unreal Engine のペット散歩ゲーム
+      PetOpenWorld.uproject
       README.md
 ```
 
@@ -44,6 +47,10 @@ npm run dev:tetris
 ```
 
 `http://localhost:5174` を開いてください。操作方法とルールは [games/tetris/README.md](games/tetris/README.md) を参照してください。
+
+### ペットとオープンワールド
+
+Unreal Engine 5.9 で `games/pet-openworld/PetOpenWorld.uproject` を開きます。操作方法は [games/pet-openworld/README.md](games/pet-openworld/README.md) を参照してください。`.uasset` / `.umap` は Git LFS で管理しています。
 
 `games/tetris` に移動して起動することもできます。
 
@@ -97,5 +104,7 @@ npm test run tests/bag.test.ts
 
 4. `src/games.ts` の `GAMES` に、タイトル・説明・ポート・起動コマンドを1件追加する。
 5. ルートの README に、そのゲームの起動コマンドを追記する。
+
+Unreal Engine のゲームは `games/<ゲーム名>/` に `.uproject` を置き、ブラウザ用の `package.json` は不要です。`src/games.ts` には起動手順を `command` として書き、`port` は省略します。
 
 既存ゲームを雛形にする場合は、`games/tetris/` をコピーして中身を差し替えるのが早いです。ゲーム同士は依存させず、共通化したくなった処理だけ後から切り出してください。
