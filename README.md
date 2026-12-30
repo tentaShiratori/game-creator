@@ -9,6 +9,9 @@ game-creator/
   package.json          # npm workspaces とランチャー用スクリプト
   index.html            # ゲーム一覧ランチャー
   src/                  # ランチャー（ゲーム登録は src/games.ts）
+  assets/
+    models/
+      dog/              # 共有の犬 3D モデル（Blender で生成）
   games/
     tetris/             # テトリス本体（TypeScript + Phaser）
       package.json
@@ -31,6 +34,7 @@ game-creator/
 - ブラウザゲームは自分の `package.json` を持ち、配信ポートもゲームごとに分けます
 - 依存関係はルートで一度 `npm install` すれば、workspaces 経由で各ゲームにも入ります
 - Godot のゲームは `project.godot` を Godot 4 で開くか、Web 書き出ししてブラウザで遊びます
+- 複数ゲームで使う 3D モデルは `assets/models/` に置きます。犬モデルの作り方は [assets/models/dog/README.md](assets/models/dog/README.md) を参照してください
 
 ## 起動方法
 
@@ -160,3 +164,9 @@ Godot のゲームを足す場合は、`games/<ゲーム名>/project.godot` を�
 Unreal Engine のゲームは `games/<ゲーム名>/` に `.uproject` を置き、ブラウザ用の `package.json` は不要です。`src/games.ts` には起動手順を `command` として書き、`port` は省略します。
 
 既存ゲームを雛形にする場合は、近い構成のゲームをコピーして中身を差し替えるのが早いです。ゲーム同士は依存させず、共通化したくなった処理だけ後から切り出してください。
+
+## 共有アセット
+
+犬の 3D モデルは `assets/models/dog/` にあります。Blender 5.3 で `create_dog.py` を実行すると `.blend` / `.fbx` / `.glb` を再生成できます。手順は [assets/models/dog/README.md](assets/models/dog/README.md) を見てください。
+
+`*.uasset` / `*.umap` / `*.png` / `*.blend` / `*.fbx` / `*.glb` は Git LFS 対象です。
