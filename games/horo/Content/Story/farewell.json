@@ -1,0 +1,382 @@
+{
+  "version": 1,
+  "scene": "farewell",
+  "words": [
+    "かえりたくない",
+    "ありがとう",
+    "ともだち"
+  ],
+  "steps": [
+    {
+      "id": "intro",
+      "type": "cue",
+      "cue": "SceneStart",
+      "duration": 3.0,
+      "camera": "wide",
+      "ember": 0.5
+    },
+    {
+      "id": "line_00",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「話がある、と言ったな」",
+      "camera": "two",
+      "ember": 0.5
+    },
+    {
+      "id": "line_01",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「おまえは、この世界の者ではない。吾輩の力が、おまえをここにつないでおった。その力が、もうすぐ消える」"
+    },
+    {
+      "id": "line_02",
+      "type": "line",
+      "speaker": "ユウ",
+      "text": "「消えたら、ぼくはどうなるの？」"
+    },
+    {
+      "id": "line_03",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「どこでもない所に落ちる。だから、その前に帰す。火種ひとつ分なら、まだ残っておる」",
+      "camera": "horo",
+      "ember": 0.44
+    },
+    {
+      "id": "line_04",
+      "type": "line",
+      "speaker": "ユウ",
+      "text": "「……ホロは、知ってたの？」",
+      "camera": "two"
+    },
+    {
+      "id": "line_05",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「森で、おまえの手が透けたと聞いたときからな」",
+      "camera": "horo",
+      "ember": 0.4
+    },
+    {
+      "id": "line_06",
+      "type": "line",
+      "speaker": "ユウ",
+      "text": "「どうして、もっと早く言ってくれなかったの？」",
+      "camera": "two"
+    },
+    {
+      "id": "line_07",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「……言えなかったのだ。おまえなら、分かるだろう」",
+      "camera": "horo",
+      "ember": 0.36
+    },
+    {
+      "id": "cue_08",
+      "type": "cue",
+      "cue": "FriendsGather",
+      "duration": 5.0,
+      "camera": "wide",
+      "narration": "（三体が、一体ずつユウのそばに来る）",
+      "showNarration": false
+    },
+    {
+      "id": "line_09",
+      "type": "line",
+      "speaker": "石亀",
+      "text": "「ぼ、ぼくね、もう村のみんなの前で、しゃべれるんだ。ちょっとだけ」"
+    },
+    {
+      "id": "line_10",
+      "type": "line",
+      "speaker": "子狐",
+      "text": "「あたし、こういうとき何言えばいいか……。いつもは、いくらでも出てくるのに」"
+    },
+    {
+      "id": "line_11",
+      "type": "line",
+      "speaker": "甲虫の騎士",
+      "text": "「またね、と言ったのは、おまえだ」"
+    },
+    {
+      "id": "line_12",
+      "type": "line",
+      "speaker": "ユウ",
+      "text": "「……うん。またね」"
+    },
+    {
+      "id": "cue_14a",
+      "type": "cue",
+      "cue": "TakeHands",
+      "duration": 2.5,
+      "camera": "two",
+      "ember": 0.36
+    },
+    {
+      "id": "cue_14",
+      "type": "cue",
+      "cue": "OpenRift",
+      "duration": 6.0,
+      "camera": "rift",
+      "ember": 0.16,
+      "narration": "（ホロが、胸の最後の火で小さな裂け目を開く。向こうに、夕方の森が見える。二人は手をつないだまま動かない）",
+      "showNarration": false
+    },
+    {
+      "id": "choice_16",
+      "type": "choice",
+      "camera": "bond",
+      "word": "かえりたくない",
+      "revealDelay": 1.2,
+      "revealDuration": 2.5
+    },
+    {
+      "id": "line_17",
+      "type": "line",
+      "speaker": "ユウ",
+      "text": "「ぼく、帰りたくない。ホロといっしょにいたい」",
+      "camera": "two"
+    },
+    {
+      "id": "line_18",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「……そうか。吾輩も、帰したくない」",
+      "camera": "horo",
+      "ember": 0.15
+    },
+    {
+      "id": "choice_19",
+      "type": "choice",
+      "camera": "bond",
+      "word": "ありがとう",
+      "revealDelay": 1.2,
+      "revealDuration": 2.5
+    },
+    {
+      "id": "line_20",
+      "type": "line",
+      "speaker": "ユウ",
+      "text": "「ありがとう。……最初の日に、手を引いてくれて」",
+      "camera": "two"
+    },
+    {
+      "id": "line_21",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「先に引いたのは吾輩だが、後で引いたのはおまえだ。おあいこだな」",
+      "camera": "horo",
+      "ember": 0.14
+    },
+    {
+      "id": "choice_22",
+      "type": "choice",
+      "camera": "bond",
+      "word": "ともだち",
+      "revealDelay": 1.2,
+      "revealDuration": 2.5
+    },
+    {
+      "id": "line_23",
+      "type": "line",
+      "speaker": "ユウ",
+      "text": "「ホロは、ぼくの初めての友達だよ」",
+      "camera": "two"
+    },
+    {
+      "id": "line_24",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「当然だ。……吾輩は、二人目だ。おまえが、二人目だ」",
+      "camera": "horo",
+      "ember": 0.13
+    },
+    {
+      "id": "cue_25",
+      "type": "cue",
+      "cue": "HoroSnort",
+      "duration": 2.5,
+      "camera": "horo",
+      "ember": 0.12,
+      "narration": "（ホロがいつものように、ふんと鼻を鳴らす。煙も出ない）",
+      "showNarration": true
+    },
+    {
+      "id": "line_26",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「宙返りは、できなんだな」",
+      "camera": "two"
+    },
+    {
+      "id": "line_27",
+      "type": "line",
+      "speaker": "ユウ",
+      "text": "「……三回、だったのに」"
+    },
+    {
+      "id": "line_28",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「二回だ」"
+    },
+    {
+      "id": "cue_29",
+      "type": "cue",
+      "cue": "SmallLaugh",
+      "duration": 3.0,
+      "camera": "two",
+      "ember": 0.11,
+      "narration": "（二人とも、少しだけ笑う。ホロの声が、最後だけかすれる）",
+      "showNarration": true
+    },
+    {
+      "id": "line_30",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「吾輩がおらんで、誰がおまえの代わりにしゃべるのだ」",
+      "camera": "horo",
+      "ember": 0.1
+    },
+    {
+      "id": "line_31",
+      "type": "line",
+      "speaker": "ユウ",
+      "text": "「ぼくがしゃべるよ。……ちゃんと、自分でしゃべるから。だから、心配しないで」",
+      "camera": "two"
+    },
+    {
+      "id": "line_32",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「……そうか。では、行け。今度は、吾輩が見送る番だ」",
+      "camera": "horo",
+      "ember": 0.09
+    },
+    {
+      "id": "cue_33",
+      "type": "cue",
+      "cue": "PawPrint",
+      "duration": 4.0,
+      "camera": "hands",
+      "ember": 0.08,
+      "narration": "（ホロが、ノートの裏表紙に前足を押しつける。すすの足形が残る）",
+      "showNarration": true
+    },
+    {
+      "id": "line_34",
+      "type": "line",
+      "speaker": "ユウ",
+      "text": "「でも、ゼツは『手を放すな』って言ってたよ」",
+      "camera": "two"
+    },
+    {
+      "id": "line_35",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「放すのではない。見送るのだ。……一人で行かせるのとは、違う」",
+      "camera": "horo",
+      "ember": 0.07
+    },
+    {
+      "id": "hold_36",
+      "type": "hold",
+      "camera": "bond",
+      "word": "手を放す",
+      "revealDelay": 2.0,
+      "revealDuration": 2.5,
+      "ember": 0.07
+    },
+    {
+      "id": "cue_37a",
+      "type": "cue",
+      "cue": "LetGo",
+      "duration": 3.0,
+      "camera": "bond",
+      "ember": 0.06,
+      "narration": "（指が離れる。ユウは裂け目へ歩き、一度だけ振り返る。ホロは胸を張って立っている。裂け目が閉じる）",
+      "showNarration": false
+    },
+    {
+      "id": "cue_37b",
+      "type": "cue",
+      "cue": "YuWalkToRift",
+      "duration": 6.0,
+      "camera": "rift"
+    },
+    {
+      "id": "cue_37c",
+      "type": "cue",
+      "cue": "YuLookBack",
+      "duration": 4.0,
+      "camera": "rift"
+    },
+    {
+      "id": "cue_37d",
+      "type": "cue",
+      "cue": "HoroStandProud",
+      "duration": 3.5,
+      "camera": "horo",
+      "ember": 0.05
+    },
+    {
+      "id": "cue_37e",
+      "type": "cue",
+      "cue": "YuEnterRift",
+      "duration": 4.0,
+      "camera": "rift"
+    },
+    {
+      "id": "cue_37f",
+      "type": "cue",
+      "cue": "CloseRift",
+      "duration": 5.0,
+      "camera": "rift",
+      "ember": 0.04
+    },
+    {
+      "id": "cue_38a",
+      "type": "cue",
+      "cue": "TearDrop",
+      "duration": 4.0,
+      "camera": "horo",
+      "ember": 0.04,
+      "narration": "（閉じたあと、ホロの足元に、ぽつりとしずくが落ちる。石亀と子狐と甲虫の騎士が、黙ってホロの隣に座る）",
+      "showNarration": false
+    },
+    {
+      "id": "cue_38b",
+      "type": "cue",
+      "cue": "FriendsSitBeside",
+      "duration": 5.0,
+      "camera": "wide"
+    },
+    {
+      "id": "line_39",
+      "type": "line",
+      "speaker": "ホロ",
+      "text": "「……見るな。汗だ」",
+      "camera": "horo"
+    },
+    {
+      "id": "line_40",
+      "type": "line",
+      "speaker": "子狐",
+      "text": "「はいはい。汗ね」",
+      "camera": "wide"
+    },
+    {
+      "id": "outro",
+      "type": "cue",
+      "cue": "FadeOut",
+      "duration": 4.0
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "label": "最初にもどる"
+    }
+  ]
+}
