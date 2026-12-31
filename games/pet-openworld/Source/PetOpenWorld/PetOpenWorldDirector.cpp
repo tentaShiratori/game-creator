@@ -43,6 +43,14 @@ APetOpenWorldDirector* APetOpenWorldDirector::EnsureSpawned(UWorld* World)
 void APetOpenWorldDirector::BeginPlay()
 {
 	Super::BeginPlay();
+	if (FParse::Param(FCommandLine::Get(), TEXT("PetBattleVerify")))
+	{
+		const FString Result = FPaths::ProjectSavedDir() / TEXT("PetBattleVerify/result.txt");
+		if (!IFileManager::Get().Delete(*Result, false, true))
+		{
+			UE_LOG(LogPetOpenWorld, Error, TEXT("Cannot remove old battle result: %s"), *Result);
+		}
+	}
 	bVerifyMode = FParse::Param(FCommandLine::Get(), TEXT("PetOpenWorldVerify"));
 	bDevolutionVerify = FParse::Param(FCommandLine::Get(), TEXT("PetDevolutionVerify"));
 	bEvolutionVerify = bDevolutionVerify || FParse::Param(FCommandLine::Get(), TEXT("PetEvolutionVerify"));
@@ -59,6 +67,10 @@ bool APetOpenWorldDirector::TickMenu(float Delta)
 		if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
 		{
 			Menu = MakeShared<FPetMenu>(PC, Pet.Get());
+			if (!bVerifyMode && !bEvolutionVerify && !FParse::Param(FCommandLine::Get(), TEXT("PlayerBoyVerify")))
+			{
+				Menu->EnableBattles(FParse::Param(FCommandLine::Get(), TEXT("PetBattleVerify")));
+			}
 			FSlateApplication::Get().RegisterInputPreProcessor(Menu, 0);
 		}
 	}
