@@ -7,8 +7,8 @@ namespace PetBattle
 		static const FStats Table[] = {
 			{TEXT("犬"), 60,40,55,45,45,45,55},
 			{TEXT("オオカミ"), 80,50,75,60,60,55,70},
-			{TEXT("人狼"), 80,50,75,60,60,55,70},
-			{TEXT("サイボーグ人狼"), 80,50,75,60,60,55,70},
+			{TEXT("人狼"), 100,60,95,75,75,70,80},
+			{TEXT("サイボーグ人狼"), 120,70,115,95,95,85,90},
 			{TEXT("スライム"), 70,30,45,60,50,35,35}
 		};
 		static_assert(UE_ARRAY_COUNT(Table) == static_cast<int32>(ESpecies::Count));
