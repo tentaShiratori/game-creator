@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8">
+<!-- コンセプト図の組版。?s=animals / monsters / size -->
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;padding:36px 36px 28px;font-family:"BIZ UDPGothic","BIZ UDGothic","Yu Gothic",sans-serif;color:#26242c}
+h1{font-size:34px;margin-bottom:20px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.m .g{grid-template-columns:repeat(3,1fr)}
+.c img{width:100%;display:block}
+.c h2{font-size:23px;margin:8px 0 4px;display:flex;justify-content:space-between;align-items:baseline}
+.c h2 span{font-size:15px;font-weight:400}
+.c p{font-size:16px;line-height:1.55}
+.w{display:flex;gap:7px;margin-top:9px}.w i{width:30px;height:18px;border:1px solid #0003}
+.r{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:3px solid #26242c;margin-top:26px;
+ background:repeating-linear-gradient(to top,transparent 0 99px,#0002 99px 100px)}
+.r img{display:block}.n{display:flex;justify-content:space-between;font-size:15px;text-align:center;margin-top:6px}
+</style><body><script>
+const A=[["fox","キツネ","全長 1.5 m","細い鼻先と、体の半分を占める太い尾","d9742b f4e8d6 2e2523"],["deer","シカ","角の先まで 2.2 m","枝分かれした角、背の白い斑点","a8703f efe0c6 7b5a3a"],["bear","クマ","全長 2.2 m","盛り上がった肩、胸の白い帯","6b4630 b48a62 3c281d"],["rabbit","ウサギ","耳の先まで 0.44 m","長い耳と大きな後ろ足","b79a7a f5ede0 eebfae"],["boar","イノシシ","全長 1.6 m","逆立つ背のたてがみと上向きの牙","5d4a3d 8b715a d9c7a0"],["tiger","トラ","尾まで 2.4 m","低い重心、太い前足、黒いしま","e08a34 f7efe0 241f22"],["owl","フクロウ","高さ 0.7 m","大きな目、耳のような羽、まだらの腹","8a6a4a efe2c8 f2a51f"],["croc","ワニ","全長 3.6 m","地をはう体、背に並ぶとげ","5f7347 d3cb9b 3c4a31"]];
+const M=[["oguchi","大口（おおぐち）","高さ 2.1 m","胴体がまるごと口の大食らい。長い舌で獲物を巻き取る","6a4a72 8e2338 f3c531"],["hyakume","百目（ひゃくめ）","高さ 1.9 m","沼の泥に無数の目玉が湧いた怪物。どこから近づいても見つかる","4f7a6a 2f5550 e8b130"],["jugai","樹骸（じゅがい）","角の先まで 3.1 m","鹿の頭骨をかぶった森の亡者。胸の奥の緑の光が弱点","4b3c31 e5d9bd 8dff9a"],["onigumo","鬼蜘蛛（おにぐも）","脚の幅 2.4 m","鬼の面が顔に張り付いた大蜘蛛。関節と腹の黄色が警告色","33303f b8322e e2ad3b"],["iwagame","岩亀（いわがめ）","全長 3.3 m","山を背負った古い亀。結晶と岩の割れ目が熱を帯びて光る","7d7f86 6f6a58 ffa53a"],["nue","鵺（ぬえ）","全長 2.2 m","猿の顔、虎の手足、蛇の尾。尾の蛇が背後を見張る","c4483c e6ddcf d68a3a"]];
+const s=new URLSearchParams(location.search).get("s"),b=document.body,mon=s=="monsters";
+b.style.background=mon?"#d9d6e0":"#e9ece4";b.className=mon?"m":"";
+if(s=="size"){const H=`<svg width="50" height="170" viewBox="0 0 50 170" fill="#26242c"><circle cx="25" cy="12" r="12"/><path d="M12 28h26q8 0 8 9v48h-8V46h-2v124H27V100h-4v70h-9V46h-2v39H4V37q0-9 8-9z"/></svg>`;
+ b.innerHTML="<h1>大きさ比較（同じ縮尺、横線は 1 m ごと、人は 1.7 m）</h1>"+[A,M].map(T=>`<div class="r">${H}${T.map(x=>`<div data-n="${x[1].split("（")[0]}"><img src="preview/side/${x[0]}.png" onload="this.style.width=this.naturalWidth/2+'px'"></div>`).join("")}</div>`).join("");
+ onload=()=>document.querySelectorAll(".r").forEach(r=>{const n=document.createElement("div");n.style.cssText="position:relative;height:26px";r.after(n);[...r.children].forEach(c=>{const q=c.getBoundingClientRect(),e=document.createElement("span");e.textContent=c.dataset?.n||"人";e.style.cssText=`position:absolute;top:6px;left:${q.left-36+q.width/2}px;transform:translateX(-50%);font-size:16px;white-space:nowrap`;n.append(e)})})}
+else b.innerHTML=`<h1>${mon?"バケモノ 6 種":"動物 8 種"}</h1><div class="g">`+(mon?M:A).map(x=>`<div class="c"><img src="preview/${x[0]}.png"><h2>${x[1]}<span>${x[2]}</span></h2><p>${x[3]}</p><div class="w">${x[4].split(" ").map(k=>`<i style="background:#${k}"></i>`).join("")}</div></div>`).join("")+"</div>";
+</script>
