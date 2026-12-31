@@ -55,30 +55,29 @@ bool FPetMenu::HandleKeyDownEvent(FSlateApplication& App, const FKeyEvent& Event
 	}
 	if (IsOpen() && (Key == EKeys::Up || Key == EKeys::Down))
 	{
-		Selected = 1 - Selected;
+		Selected = (Selected + (Key == EKeys::Down ? 1 : Actions.Num() - 1)) % Actions.Num();
 		return true;
 	}
 	if (IsOpen() && Key == EKeys::Enter)
 	{
 		if (!Event.IsRepeat())
 		{
-			Click(Selected);
+			Click(Actions[Selected]);
 		}
 		return true;
 	}
 	return false;
 }
 
-TSharedRef<SWidget> FPetMenu::Button(int32 Index, const FString& Text)
+TSharedRef<SWidget> FPetMenu::Button(int32 Index)
 {
+	const EPetMenuAction Action = Actions[Index];
+	const TCHAR* Text = Action == EPetMenuAction::Evolve ? TEXT("進化")
+		: Action == EPetMenuAction::Devolve ? TEXT("退化") : TEXT("デスクトップに戻る");
 	TSharedRef<STextBlock> Caption = SNew(STextBlock)
 		.Text(FText::FromString(Text))
 		.Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 23))
 		.ColorAndOpacity(FLinearColor::White);
-	if (Index == 0)
-	{
-		FirstLabel = Caption;
-	}
 	return SNew(SBox).HeightOverride(68.f)
 	[
 		SNew(SButton)
@@ -98,14 +97,9 @@ TSharedRef<SWidget> FPetMenu::Button(int32 Index, const FString& Text)
 				Menu->Selected = Index;
 			}
 		})
-		.OnClicked(AsShared(), &FPetMenu::Click, Index)
+		.OnClicked(AsShared(), &FPetMenu::Click, Action)
 		[ Caption ]
 	];
-}
-
-FString FPetMenu::Label() const
-{
-	return FirstLabel ? FirstLabel->GetText().ToString() : FString();
 }
 
 void FPetMenu::Open()
@@ -120,6 +114,21 @@ void FPetMenu::Open()
 	PC->SetIgnoreLookInput(true);
 	PC->FlushPressedKeys();
 	Selected = 0;
+	Actions.Reset();
+	if (Pet->CanEvolve())
+	{
+		Actions.Add(EPetMenuAction::Evolve);
+	}
+	if (Pet->CanDevolve())
+	{
+		Actions.Add(EPetMenuAction::Devolve);
+	}
+	Actions.Add(EPetMenuAction::Quit);
+	const TSharedRef<SVerticalBox> Buttons = SNew(SVerticalBox);
+	for (int32 Index = 0; Index < Actions.Num(); ++Index)
+	{
+		Buttons->AddSlot().AutoHeight().Padding(0, Index ? 14 : 0, 0, 0)[ Button(Index) ];
+	}
 	const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
 	Panel = SNew(SBorder)
 		.BorderImage(White)
@@ -139,11 +148,7 @@ void FPetMenu::Open()
 					.BorderBackgroundColor(FLinearColor(0.012f, 0.026f, 0.065f))
 					.Padding(24.f)
 					[
-						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 14)
-						[ Button(0, Pet->IsWolf() ? TEXT("退化") : TEXT("進化")) ]
-						+ SVerticalBox::Slot().AutoHeight()
-						[ Button(1, TEXT("デスクトップに戻る")) ]
+						Buttons
 					]
 				]
 			]
@@ -160,7 +165,6 @@ void FPetMenu::RemovePanel()
 		PC->GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(Panel.ToSharedRef());
 	}
 	Panel.Reset();
-	FirstLabel.Reset();
 }
 
 void FPetMenu::Resume()
@@ -179,18 +183,20 @@ void FPetMenu::Resume()
 	bLocked = false;
 }
 
-FReply FPetMenu::Click(int32 Index)
+FReply FPetMenu::Click(EPetMenuAction Action)
 {
-	if (Index == 1)
+	if (Action == EPetMenuAction::Quit)
 	{
 		UKismetSystemLibrary::QuitGame(PC.Get(), PC.Get(), EQuitPreference::Quit, false);
 	}
-	else if (IsOpen() && PC.IsValid())
+	else if (Offers(Action) && PC.IsValid() && Pet.IsValid())
 	{
+		const int32 Step = Action == EPetMenuAction::Evolve ? 1 : -1;
+		const EPetForm Target = static_cast<EPetForm>(static_cast<int32>(Pet->GetForm()) + Step);
 		RemovePanel();
 		PC->bShowMouseCursor = false;
 		Stage = PC->GetWorld()->SpawnActor<APetEvolutionStage>(FVector(0, 0, 55000), FRotator::ZeroRotator);
-		if (Stage.IsValid() && Stage->Start(PC.Get(), Pet.Get()))
+		if (Stage.IsValid() && Stage->Start(PC.Get(), Pet.Get(), Target))
 		{
 			Time = 0.f;
 			bPlaying = true;

@@ -33,6 +33,8 @@ private:
 	void EvolutionShot(const FString& Name);
 	TSharedPtr<FPetMenu> Menu;
 	bool bEvolutionVerify = false;
+	/** Checks the way back from the cyborg to the dog instead of the way up. */
+	bool bDevolutionVerify = false;
 	double StartedAt = 0;
 	int32 Pass = 0;
 	int32 Phase = 0;

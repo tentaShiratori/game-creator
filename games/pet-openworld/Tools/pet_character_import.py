@@ -1,4 +1,4 @@
-"""Shared FBX importer for boy and wolf."""
+"""Shared FBX importer for the boy, the pet forms and the spear."""
 import math
 import os
 import traceback
@@ -48,11 +48,30 @@ def fbx_options():
     return options
 
 
+def static_options():
+    options = unreal.FbxImportUI()
+    options.set_editor_property("import_mesh", True)
+    options.set_editor_property("import_as_skeletal", False)
+    options.set_editor_property("import_animations", False)
+    options.set_editor_property("import_materials", False)
+    options.set_editor_property("import_textures", False)
+    options.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_STATIC_MESH)
+    options.set_editor_property("original_import_type", unreal.FBXImportType.FBXIT_STATIC_MESH)
+    options.set_editor_property("automated_import_should_detect_type", False)
+    data = options.get_editor_property("static_mesh_import_data")
+    data.set_editor_property("combine_meshes", True)
+    data.set_editor_property("auto_generate_collision", False)
+    data.set_editor_property("convert_scene", True)
+    data.set_editor_property("convert_scene_unit", True)
+    data.set_editor_property("force_front_x_axis", False)
+    return options
+
+
 def run_import(filename, folder, name, options=None):
     require(os.path.isfile(filename), "Missing " + filename)
     # Resume after a material failure without reimporting already normalized takes.
     outputs = [folder + "/" + name]
-    if options:
+    if options and options.get_editor_property("import_as_skeletal"):
         outputs.extend(outputs[0] + suffix for suffix in ("_Skeleton", "Idle", "Walk"))
     source_time = os.path.getmtime(filename)
     files = [os.path.join(PROJECT, "Content", path.removeprefix("/Game/") + ".uasset")
@@ -76,12 +95,51 @@ def run_import(filename, folder, name, options=None):
     return paths
 
 
-def connect_texture(mesh, folder, name, source):
-    # Ignore Blender-local texture paths embedded in the FBX.
-    tex = "T_" + name + "_BaseColor"
+def import_texture(folder, tex, source):
     run_import(source, folder, tex)
     texture = LIB.load_asset(folder + "/" + tex)
     require(isinstance(texture, unreal.Texture2D), "Missing " + tex)
+    return texture
+
+
+def connect_surface(folder, name, stem):
+    """Wire the packed ORM map (G roughness, B metallic) and the emissive map."""
+    edit = unreal.MaterialEditingLibrary
+    prop = unreal.MaterialProperty
+    material = LIB.load_asset(folder + "/M_" + name)
+
+    def sampler(output, texture, y, kind):
+        node = edit.get_material_property_input_node(material, output)
+        if not isinstance(node, unreal.MaterialExpressionTextureSample):
+            node = edit.create_material_expression(material, unreal.MaterialExpressionTextureSample, -400, y)
+        node.set_editor_property("texture", texture)
+        node.set_editor_property("sampler_type", kind)
+        return node
+
+    orm = import_texture(folder, "T_" + name + "_ORM", stem + "_orm.png")
+    orm.set_editor_property("srgb", False)
+    orm.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
+    node = sampler(prop.MP_ROUGHNESS, orm, 300, unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    require(edit.connect_material_property(node, "G", prop.MP_ROUGHNESS), "Cannot wire roughness")
+    require(edit.connect_material_property(node, "B", prop.MP_METALLIC), "Cannot wire metallic")
+
+    glow = import_texture(folder, "T_" + name + "_Emissive", stem + "_emissive.png")
+    gain = edit.get_material_property_input_node(material, prop.MP_EMISSIVE_COLOR)
+    if not isinstance(gain, unreal.MaterialExpressionMultiply):
+        gain = edit.create_material_expression(material, unreal.MaterialExpressionMultiply, -150, 600)
+        node = edit.create_material_expression(material, unreal.MaterialExpressionTextureSample, -400, 600)
+        node.set_editor_property("texture", glow)
+        require(edit.connect_material_expressions(node, "RGB", gain, "A"), "Cannot wire glow")
+    gain.set_editor_property("const_b", 4.0)
+    require(edit.connect_material_property(gain, "", prop.MP_EMISSIVE_COLOR), "Cannot wire emissive")
+    edit.recompile_material(material)
+    return material.get_path_name() + " ORM Emissive"
+
+
+def connect_texture(mesh, folder, name, source):
+    # Ignore Blender-local texture paths embedded in the FBX.
+    tex = "T_" + name + "_BaseColor"
+    texture = import_texture(folder, tex, source)
     path = folder + "/M_" + name
     material = (LIB.load_asset(path) if LIB.does_asset_exist(path) else
                 TOOLS.create_asset("M_" + name, folder, unreal.Material, unreal.MaterialFactoryNew()))
@@ -184,9 +242,27 @@ def check_boy_clip(mesh, seq):
     unreal.log(f"[boy_pose] {seq.get_name()} Hips cm={heights}")
 
 
-def import_character(name, folder, height, texture, fbx=None):
-    stem = name.lower()
-    base = os.path.abspath(os.path.join(PROJECT, "..", "..", "assets", "models", stem + "-claude"))
+def import_static(folder, name, source, material, length):
+    path = folder + "/" + name
+    run_import(source, folder, name, static_options())
+    mesh = LIB.load_asset(path)
+    require(isinstance(mesh, unreal.StaticMesh), "Missing " + path)
+    require(len(mesh.get_editor_property("static_materials")) == 1, "Expected one material slot")
+    mesh.set_material(0, LIB.load_asset(material))
+    box = mesh.get_bounding_box()
+    size = box.max.z - box.min.z
+    require(abs(size - length) < 3, f"{path}: length {size:.1f} cm, expected {length}")
+    return f"{path} z={box.min.z:.1f}..{box.max.z:.1f}cm"
+
+
+def model_path(*parts):
+    return os.path.abspath(os.path.join(PROJECT, "..", "..", "assets", "models", *parts))
+
+
+def import_character(name, folder, height, texture, fbx=None, source=None, stem=None, extra=None):
+    """extra(folder, base) runs before saving and returns more report lines."""
+    stem = stem or name.lower()
+    base = model_path(source or stem + "-claude")
     report = os.path.join(PROJECT, "Saved", name + "Import", "import_report.txt")
     lines = [name + " from " + base]
     try:
@@ -210,6 +286,8 @@ def import_character(name, folder, height, texture, fbx=None):
             if name == "Boy":
                 check_boy_clip(mesh, LIB.load_asset(path + take))
         lines.append(connect_texture(mesh, folder, name, os.path.join(base, texture)))
+        if extra:
+            lines.extend(extra(folder, base))
         require(LIB.save_directory(folder, only_if_is_dirty=False, recursive=False), "Save failed")
         lines.append("OK")
     except Exception:

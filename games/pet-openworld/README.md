@@ -1,6 +1,6 @@
 # ペットとオープンワールド
 
-Unreal Engine 5.9 の三人称テンプレートを土台にした、ペットと一緒に走り回るシンプルなゲームです。地形はエンジン同梱の BasicShapes で作り、少年が犬やオオカミと一緒に冒険します。
+Unreal Engine 5.9 の三人称テンプレートを土台にした、ペットと一緒に走り回るシンプルなゲームです。地形はエンジン同梱の BasicShapes で作り、少年が、犬からオオカミ、人狼、サイボーグ人狼へと進化するペットと一緒に冒険します。
 
 ## 必要なもの
 
@@ -28,13 +28,13 @@ Unreal Engine 5.9 の三人称テンプレートを土台にした、ペット�
 | Tab | メニューを開く・閉じる |
 | ↑ / ↓、Enter | メニューの選択・決定 |
 
-犬はプレイヤーを追いかけ、近づくと立ち止まります。メニューの「進化」で犬がオオカミに、「退化」でオオカミが犬に戻ります。演出中は操作できません。「デスクトップに戻る」でゲームを終了します。メニューはマウスでも操作できます。
+ペットはプレイヤーを追いかけ、近づくと立ち止まります。メニューの「進化」で犬 → オオカミ → 人狼 → サイボーグ人狼の順に 1 段階ずつ進み、「退化」で 1 段階ずつ戻ります。サイボーグ人狼は機械の槍を持っています。演出中は操作できません。「デスクトップに戻る」でゲームを終了します。メニューはマウスでも操作できます。
 
 ## 構成
 
 - `PetOpenWorld.uproject` はプロジェクト本体です。
 - `Source/PetOpenWorld/` にワールド生成、少年のアニメーション、ペットの追従、メニュー、進化演出、自動検証の C++ コードがあります。
-- `Content/Characters/Boy/` と `Content/Pets/` に少年、犬、オオカミのモデルとアニメーション、`Content/Evolution/` に演出用マテリアルがあります。
+- `Content/Characters/Boy/` と `Content/Pets/` に少年、犬、オオカミ、人狼、サイボーグ人狼、槍のモデルとアニメーション、`Content/Evolution/` に演出用マテリアルがあります。
 - `Tools/` にモデルの取り込みやアセット生成に使うエディタ用 Python スクリプトがあります。
 
 ## ビルドとアセット生成
@@ -48,7 +48,7 @@ $project = "$game\PetOpenWorld.uproject"
 & "$ue\Build\BatchFiles\Build.bat" PetOpenWorldEditor Win64 Development "-Project=$project" -WaitMutex
 if ($LASTEXITCODE) { throw "ビルド失敗" }
 
-foreach ($script in 'import_boy.py','import_wolf.py','setup_boy_player.py','create_evolution_assets.py') {
+foreach ($script in 'import_boy.py','import_wolf.py','import_werewolf.py','import_cyborg_werewolf.py','setup_boy_player.py','create_evolution_assets.py') {
     & "$ue\Binaries\Win64\UnrealEditor-Cmd.exe" $project -unattended -nopause -nosplash "-ExecutePythonScript=$game\Tools\$script"
     if ($LASTEXITCODE) { throw "$script 失敗" }
 }
@@ -57,6 +57,7 @@ foreach ($script in 'import_boy.py','import_wolf.py','setup_boy_player.py','crea
 - 少年の FBX を再生成する場合は、取り込み前にリポジトリのルートで `blender -b --factory-startup --python-exit-code 1 --python assets/models/boy-claude/export_boy_ue.py` を実行します。
 - `Tools/import_boy.py` は `assets/models/boy-claude/boy_ue.fbx` から少年のメッシュ、マテリアル、待機・歩行アニメーションを `/Game/Characters/Boy` に取り込みます。
 - `Tools/import_wolf.py` は `assets/models/wolf-claude/wolf.fbx` からオオカミを `/Game/Pets/Wolf` に取り込みます。
+- `Tools/import_werewolf.py` と `Tools/import_cyborg_werewolf.py` は `assets/models/werewolf-claude/` から人狼、サイボーグ人狼、槍を `/Game/Pets/Werewolf` と `/Game/Pets/CyborgWerewolf` に取り込みます。
 - `Tools/setup_boy_player.py` はテンプレートの動きを少年用に変換し、プレイヤーのブループリントに設定します。
 - `Tools/create_evolution_assets.py` は演出用の背景、光の輪、粒子、発光用マテリアルを `/Game/Evolution` に生成します。
 - 既存の犬を再取り込みする場合は、同じ方法で `Tools/import_dog.py` を実行します。
@@ -71,7 +72,7 @@ $editor = "$ue\Binaries\Win64\UnrealEditor.exe"
 ```
 
 ```powershell
-foreach ($mode in 'PetOpenWorldVerify','PetEvolutionVerify','PlayerBoyVerify') {
+foreach ($mode in 'PetOpenWorldVerify','PetEvolutionVerify','PetDevolutionVerify','PlayerBoyVerify') {
     Start-Process -FilePath $editor -ArgumentList "`"$project`" -game -windowed -ResX=1280 -ResY=720 -unattended -$mode" -Wait
     Get-Content "$game\Saved\$mode\result.txt" -Encoding UTF8
 }
@@ -79,4 +80,4 @@ foreach ($mode in 'PetOpenWorldVerify','PetEvolutionVerify','PlayerBoyVerify') {
 
 `-PlayerBoyVerify` は少年の待機・歩行・走行・ジャンプ・着地と通常のカメラ表示を検証し、画像と判定結果を `Saved/PlayerBoyVerify` に保存します。
 
-`Saved/PetOpenWorldVerify` には移動・追従テスト、`Saved/PetEvolutionVerify` にはメニュー、進化・退化、ゲーム復帰後の画像と判定結果が保存されます。`result.txt` の `success=true` を確認してください。日本語の表示、発光の強さ、足元の位置は画像でも確認してください。
+`Saved/PetOpenWorldVerify` には移動・追従テスト、`Saved/PetEvolutionVerify` には犬からサイボーグ人狼までの進化、`Saved/PetDevolutionVerify` には犬に戻るまでの退化について、メニュー、演出、ゲーム復帰後の画像と判定結果が保存されます。`result.txt` の `success=true` を確認してください。日本語の表示、発光の強さ、足元の位置は画像でも確認してください。

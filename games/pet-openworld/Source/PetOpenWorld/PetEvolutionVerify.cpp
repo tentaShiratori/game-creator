@@ -4,6 +4,7 @@
 #include "PetMenu.h"
 #include "PetOpenWorld.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -14,9 +15,9 @@
 
 namespace
 {
-	FString EvolutionDirectory()
+	FString EvolutionDirectory(bool bDevolution)
 	{
-		const FString Dir = FPaths::ProjectSavedDir() / TEXT("PetEvolutionVerify");
+		const FString Dir = FPaths::ProjectSavedDir() / (bDevolution ? TEXT("PetDevolutionVerify") : TEXT("PetEvolutionVerify"));
 		IFileManager::Get().MakeDirectory(*Dir, true);
 		return Dir;
 	}
@@ -31,7 +32,7 @@ namespace
 
 void APetOpenWorldDirector::EvolutionShot(const FString& Name)
 {
-	PendingPNG = EvolutionDirectory() / (Name + TEXT(".png"));
+	PendingPNG = EvolutionDirectory(bDevolutionVerify) / (Name + TEXT(".png"));
 	FScreenshotRequest::RequestScreenshot(PendingPNG, true, false);
 	UE_LOG(LogPetOpenWorld, Log, TEXT("Evolution screenshot: %s"), *PendingPNG);
 }
@@ -40,14 +41,14 @@ void APetOpenWorldDirector::FinishEvolutionVerify(bool bSuccess, const FString& 
 {
 	bVerifyFinished = true;
 	const FString Result = FString::Printf(TEXT("success=%s\n%s\n%s"), bSuccess ? TEXT("true") : TEXT("false"), *Reason, *Facts);
-	if (!FFileHelper::SaveStringToFile(Result, *(EvolutionDirectory() / TEXT("result.txt")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+	if (!FFileHelper::SaveStringToFile(Result, *(EvolutionDirectory(bDevolutionVerify) / TEXT("result.txt")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
 	{
 		UE_LOG(LogPetOpenWorld, Error, TEXT("Could not write evolution verification result"));
 	}
 	UE_LOG(LogPetOpenWorld, Log, TEXT("Evolution verification: %s"), *Result);
 	if (Menu && UGameplayStatics::GetPlayerController(this, 0))
 	{
-		Menu->Click(1);
+		Menu->Click(EPetMenuAction::Quit);
 	}
 	else
 	{
@@ -57,7 +58,7 @@ void APetOpenWorldDirector::FinishEvolutionVerify(bool bSuccess, const FString& 
 
 void APetOpenWorldDirector::UpdateEvolutionVerify(float Delta)
 {
-	if (FPlatformTime::Seconds() - StartedAt > 52.0)
+	if (FPlatformTime::Seconds() - StartedAt > 90.0)
 	{
 		FinishEvolutionVerify(false, FString::Printf(TEXT("timeout pass=%d phase=%d"), Pass, Phase));
 		return;
@@ -82,7 +83,18 @@ void APetOpenWorldDirector::UpdateEvolutionVerify(float Delta)
 		return;
 	}
 
-	const FString Prefix = Pass == 0 ? TEXT("evolve") : TEXT("devolve");
+	// Three steps up to the cyborg, or three steps back down to the dog.
+	constexpr int32 Passes = static_cast<int32>(EPetForm::Count) - 1;
+	const bool bUp = !bDevolutionVerify;
+	if (!bUp && Pass == 0 && Phase == 0 && Pet->GetForm() == EPetForm::Dog && !Pet->SetForm(EPetForm::CyborgWerewolf))
+	{
+		FinishEvolutionVerify(false, TEXT("cannot start as the cyborg"));
+		return;
+	}
+	const EPetForm Before = static_cast<EPetForm>(bUp ? Pass : Passes - Pass);
+	const EPetForm After = static_cast<EPetForm>(static_cast<int32>(Before) + (bUp ? 1 : -1));
+	const EPetMenuAction Action = bUp ? EPetMenuAction::Evolve : EPetMenuAction::Devolve;
+	const FString Prefix = FString::Printf(TEXT("%d_%s"), Pass + 1, APetFollower::FormName(After));
 	auto Restored = [&]()
 	{
 		return !Menu->IsOpen() && !Menu->IsPlaying() && !UGameplayStatics::IsGamePaused(this)
@@ -116,20 +128,22 @@ void APetOpenWorldDirector::UpdateEvolutionVerify(float Delta)
 	{
 		const bool bPaused = UGameplayStatics::IsGamePaused(this);
 		const bool bBlocked = PC->IsMoveInputIgnored() && PC->IsLookInputIgnored() && PC->bShowMouseCursor;
-		Facts += FString::Printf(TEXT("%s label=%s paused=%d inputBlocked=%d tabClose=1\n"),
-			*Prefix, *Menu->Label(), bPaused, bBlocked);
-		if (!Menu->IsOpen() || !bPaused || !bBlocked || Menu->Label() != (Pass == 0 ? TEXT("進化") : TEXT("退化")))
+		Facts += FString::Printf(TEXT("%s evolve=%d devolve=%d paused=%d inputBlocked=%d tabClose=1\n"),
+			*Prefix, Menu->Offers(EPetMenuAction::Evolve), Menu->Offers(EPetMenuAction::Devolve), bPaused, bBlocked);
+		if (!Menu->IsOpen() || !bPaused || !bBlocked || Pet->GetForm() != Before
+			|| Menu->Offers(EPetMenuAction::Evolve) != (Before != EPetForm::CyborgWerewolf)
+			|| Menu->Offers(EPetMenuAction::Devolve) != (Before != EPetForm::Dog))
 		{
 			FinishEvolutionVerify(false, TEXT("menu state incorrect"));
 			return;
 		}
-		EvolutionShot(TEXT("menu_") + Prefix);
+		EvolutionShot(Prefix + TEXT("_menu"));
 		Next();
 	}
 	else if (Phase == 2 && PhaseTime >= 0.25f)
 	{
 		FrozenPlayer = Player->GetActorLocation();
-		Menu->Click(0);
+		Menu->Click(Action);
 		InjectTab();
 		if (!Menu->IsPlaying() || Menu->IsOpen())
 		{
@@ -148,8 +162,8 @@ void APetOpenWorldDirector::UpdateEvolutionVerify(float Delta)
 		static const FCapture Reverse[] = {
 			{0.35f, TEXT("start")}, {3.92f, TEXT("peak")}, {6.32f, TEXT("reveal")}
 		};
-		const FCapture* Plan = Pass == 0 ? Forward : Reverse;
-		const int32 Count = Pass == 0 ? UE_ARRAY_COUNT(Forward) : UE_ARRAY_COUNT(Reverse);
+		const FCapture* Plan = bUp ? Forward : Reverse;
+		const int32 Count = bUp ? UE_ARRAY_COUNT(Forward) : UE_ARRAY_COUNT(Reverse);
 		if (Menu->IsPlaying())
 		{
 			if (!UGameplayStatics::IsGamePaused(this) || !Pet->IsHidden() || PC->GetViewTarget() == Player
@@ -183,16 +197,27 @@ void APetOpenWorldDirector::UpdateEvolutionVerify(float Delta)
 			&& HeadHeight >= 90.0 && HeadHeight <= 150.0;
 		const bool bPetVisible = !Pet->IsHidden() && Pet->GetMesh()->IsVisible()
 			&& !PC->HiddenPrimitiveComponents.Contains(TWeakObjectPtr<UPrimitiveComponent>(Pet->GetMesh()));
-		const bool bCorrect = Pet->IsWolf() == (Pass == 0)
-			&& Pet->GetMesh()->GetSkeletalMeshAsset() == Pet->FormMesh(Pass == 0);
+		const bool bCorrect = Pet->GetForm() == After
+			&& Pet->GetMesh()->GetSkeletalMeshAsset() == Pet->FormMesh(After);
+		// The spear must be in the hand of the cyborg, upright, at real size, and absent otherwise.
+		const UStaticMeshComponent* Spear = Pet->GetWeapon();
+		const bool bArmed = After == EPetForm::CyborgWerewolf;
+		const float Feet = Pet->GetActorLocation().Z - Pet->GetSimpleCollisionHalfHeight();
+		const FBox SpearBox = Spear->Bounds.GetBox();
+		const FVector Hand = Pet->GetMesh()->GetBoneLocation(TEXT("Hand_R"));
+		const float Grip = FVector::Dist(Spear->GetComponentLocation(), Hand);
+		const bool bSpear = Spear->IsVisible() == bArmed && (!bArmed || (Grip < 20.f && Spear->GetUpVector().Z > 0.95f
+			&& SpearBox.GetSize().Z > 220.f && SpearBox.GetSize().Z < 245.f && FMath::Abs(SpearBox.Min.Z - Feet) < 15.f));
+		Facts += FString::Printf(TEXT("spear=%d ok=%d grip=%.1f length=%.1f butt=%.1f bodyHeight=%.1f\n"),
+			Spear->IsVisible(), bSpear, Grip, SpearBox.GetSize().Z, SpearBox.Min.Z - Feet, Pet->GetMesh()->Bounds.BoxExtent.Z * 2);
 		Facts += FString::Printf(TEXT("form=%s paused=%d inputRestored=%d playerVisible=%d petVisible=%d frozen=1\n"),
-			Pet->IsWolf() ? TEXT("wolf") : TEXT("dog"), UGameplayStatics::IsGamePaused(this), Restored(), bPlayerVisible, bPetVisible);
-		if (!Restored() || !bPlayerVisible || !bPetVisible || !bCorrect)
+			APetFollower::FormName(Pet->GetForm()), UGameplayStatics::IsGamePaused(this), Restored(), bPlayerVisible, bPetVisible);
+		if (!Restored() || !bPlayerVisible || !bPetVisible || !bCorrect || !bSpear)
 		{
 			FinishEvolutionVerify(false, TEXT("gameplay restoration failed"));
 			return;
 		}
-		EvolutionShot(Pass == 0 ? TEXT("back_wolf") : TEXT("back_dog"));
+		EvolutionShot(Prefix + TEXT("_back"));
 		PetStart = Pet->GetActorLocation();
 		VerifyStartLocation = Player->GetActorLocation();
 		Next();
@@ -200,6 +225,11 @@ void APetOpenWorldDirector::UpdateEvolutionVerify(float Delta)
 	else if (Phase == 5)
 	{
 		Player->AddMovementInput(Player->GetActorForwardVector());
+		if (Shot > 0 && PhaseTime >= 0.9f)
+		{
+			Shot = 0;
+			EvolutionShot(Prefix + TEXT("_walk"));
+		}
 		if (PhaseTime >= 1.45f)
 		{
 			Next();
@@ -212,7 +242,7 @@ void APetOpenWorldDirector::UpdateEvolutionVerify(float Delta)
 		const bool bFollowing = Moved > 200.f && Followed > 100.f && Pet->GetDistanceToTarget() < 500.f;
 		Facts += FString::Printf(TEXT("following=%d playerMoved=%.1f petMoved=%.1f distance=%.1f\n"),
 			bFollowing, Moved, Followed, Pet->GetDistanceToTarget());
-		if (!bFollowing || Pass == 1)
+		if (!bFollowing || Pass == Passes - 1)
 		{
 			FinishEvolutionVerify(bFollowing, bFollowing ? TEXT("complete") : TEXT("follow failed"));
 			return;
