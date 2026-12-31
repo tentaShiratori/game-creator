@@ -52,7 +52,8 @@ void APetOpenWorldDirector::BeginPlay()
 		}
 	}
 	bVerifyMode = FParse::Param(FCommandLine::Get(), TEXT("PetOpenWorldVerify"));
-	bEvolutionVerify = FParse::Param(FCommandLine::Get(), TEXT("PetEvolutionVerify"));
+	bDevolutionVerify = FParse::Param(FCommandLine::Get(), TEXT("PetDevolutionVerify"));
+	bEvolutionVerify = bDevolutionVerify || FParse::Param(FCommandLine::Get(), TEXT("PetEvolutionVerify"));
 	SetupWorldAndPet();
 	StartedAt = FPlatformTime::Seconds();
 	// Run outside world ticks so a paused verification click can spawn the stage safely.

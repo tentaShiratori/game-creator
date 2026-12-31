@@ -4,7 +4,7 @@
 
 namespace PetBattle
 {
-	enum class ESpecies { Dog, Wolf, Slime };
+	enum class ESpecies { Dog, Wolf, Werewolf, CyborgWerewolf, Slime, Count };
 	enum class EEffect { None, Close, Retreat, Drain };
 	enum class EEvent { Use, Range, Damage, Drain, Shaken, Rest, Faint };
 

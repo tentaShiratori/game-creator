@@ -69,5 +69,5 @@ private:
 	TWeakObjectPtr<APetSlime> Subject;
 	FVector Frozen = FVector::ZeroVector;
 	bool bHadHUD = false;
-	bool bLossPass = false;
+	int32 VerifyPass = 0;
 };

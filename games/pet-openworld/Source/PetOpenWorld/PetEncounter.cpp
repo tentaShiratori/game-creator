@@ -61,7 +61,8 @@ void FPetEncounter::Field(float Delta)
 			Slimes.Add(Enemy);
 		}
 	}
-	if (Cooldown > 0.f) return;
+	// Let verification position the player before the surviving slime can trigger a rematch.
+	if (Cooldown > 0.f || (bVerifying && Step < 3)) return;
 	for (const auto& Enemy : Slimes)
 	{
 		const FVector Offset = Player->GetActorLocation() - Enemy->GetActorLocation();
@@ -89,8 +90,12 @@ void FPetEncounter::Start(APetSlime* Enemy)
 	}
 	Opponent = Enemy;
 	State = FState();
-	if (Menu.Pet->IsWolf()) State.Side[0] = FFighter(ESpecies::Wolf);
-	if (bVerifying && bLossPass) State.Side[0].HP = 1;
+	static constexpr ESpecies SpeciesByForm[] = {
+		ESpecies::Dog, ESpecies::Wolf, ESpecies::Werewolf, ESpecies::CyborgWerewolf
+	};
+	static_assert(UE_ARRAY_COUNT(SpeciesByForm) == static_cast<int32>(EPetForm::Count));
+	State.Side[0] = FFighter(SpeciesByForm[static_cast<int32>(Menu.Pet->GetForm())]);
+	if (bVerifying && VerifyPass > 0) State.Side[0].HP = 1;
 	Phase = EPhase::Intro;
 	Time = 0.f;
 	Duration = 1.15f;

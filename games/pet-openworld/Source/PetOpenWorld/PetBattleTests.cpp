@@ -87,7 +87,7 @@ namespace PetBattle
 
 	bool FSimulationTest::RunTest(const FString&)
 	{
-		for (ESpecies Species : {ESpecies::Dog, ESpecies::Wolf})
+		for (ESpecies Species : {ESpecies::Dog, ESpecies::Wolf, ESpecies::Werewolf, ESpecies::CyborgWerewolf})
 		{
 			int32 Wins = 0;
 			constexpr int32 Count = 4096;

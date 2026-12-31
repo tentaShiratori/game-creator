@@ -19,6 +19,7 @@ public:
 	APetBattleStage();
 	bool Start(APlayerController* Controller, APetFollower* Follower, APetSlime* Enemy);
 	void Advance(const PetBattle::FEvent* Event, float Progress, float Delta);
+	bool IsWeaponVisible() const;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
@@ -26,6 +27,8 @@ private:
 	TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY()
 	TObjectPtr<USkeletalMeshComponent> PetModel;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Weapon;
 	UPROPERTY()
 	TObjectPtr<USkeletalMeshComponent> SlimeModel;
 	UPROPERTY()

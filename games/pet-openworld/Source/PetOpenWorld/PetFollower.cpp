@@ -1,23 +1,51 @@
 #include "PetFollower.h"
 
 #include "Animation/AnimSequence.h"
+#include "AnimationRuntime.h"
 #include "CollisionShape.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "AIController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PetOpenWorld.h"
 #include "UObject/ConstructorHelpers.h"
 
+namespace
+{
+	struct FPetFormInfo
+	{
+		const TCHAR* Name;
+		float Radius;
+		float HalfHeight;
+		/** Ground speed in cm/s at which the walk cycle does not slide. */
+		float StrideSpeed;
+	};
+
+	const FPetFormInfo FormInfo[] = {
+		{ TEXT("Dog"), 34.f, 40.f, 0.f },
+		{ TEXT("Wolf"), 42.f, 56.f, 59.f },
+		{ TEXT("Werewolf"), 42.f, 98.f, 88.f },
+		{ TEXT("CyborgWerewolf"), 42.f, 98.f, 88.f },
+	};
+	static_assert(UE_ARRAY_COUNT(FormInfo) == static_cast<int32>(EPetForm::Count));
+
+	const FPetFormInfo& Info(EPetForm Form)
+	{
+		return FormInfo[static_cast<int32>(Form)];
+	}
+}
+
 APetFollower::APetFollower()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	GetCapsuleComponent()->InitCapsuleSize(34.f, 40.f);
+	GetCapsuleComponent()->InitCapsuleSize(Info(Form).Radius, Info(Form).HalfHeight);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 
@@ -39,18 +67,16 @@ APetFollower::APetFollower()
 	static ConstructorHelpers::FObjectFinder<UAnimSequence> IdleFinder(TEXT("/Game/Pets/Dog/SK_DogIdle.SK_DogIdle"));
 	static ConstructorHelpers::FObjectFinder<UAnimSequence> WalkFinder(TEXT("/Game/Pets/Dog/SK_DogWalk.SK_DogWalk"));
 
-	if (DogMeshFinder.Succeeded())
-	{
-		DogMeshAsset = DogMeshFinder.Object;
-	}
-	if (IdleFinder.Succeeded())
-	{
-		IdleAnimation = IdleFinder.Object;
-	}
-	if (WalkFinder.Succeeded())
-	{
-		WalkAnimation = WalkFinder.Object;
-	}
+	FPetFormAssets& Dog = Forms[static_cast<int32>(EPetForm::Dog)];
+	Dog.Mesh = DogMeshFinder.Object;
+	Dog.Idle = IdleFinder.Object;
+	Dog.Walk = WalkFinder.Object;
+
+	Weapon = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Weapon"));
+	Weapon->SetupAttachment(GetMesh());
+	Weapon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Weapon->SetCanEverAffectNavigation(false);
+	Weapon->SetVisibility(false);
 
 	SetupFormMesh();
 }
@@ -69,16 +95,17 @@ void APetFollower::SetupFormMesh()
 	MeshComp->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	MeshComp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 
-	// Both forms have their feet at the origin and length along Y.
+	// Every form has its feet at the origin and faces +Y.
 	// Character actors face +X, so yaw -90 matches the mannequin convention.
 	const float HalfHeight = GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
 	MeshComp->SetRelativeLocation(FVector(0.f, 0.f, -HalfHeight));
 	MeshComp->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 
-	if (USkeletalMesh* Asset = FormMesh(bWolf))
+	if (USkeletalMesh* Asset = FormMesh(Form))
 	{
 		MeshComp->SetSkeletalMeshAsset(Asset);
 	}
+	FitWeapon(Weapon, MeshComp, Form);
 }
 
 void APetFollower::BeginPlay()
@@ -87,67 +114,79 @@ void APetFollower::BeginPlay()
 	// Use the final spring arm position for this frame.
 	FWorldDelegates::OnWorldPostActorTick.AddUObject(this, &APetFollower::UpdateCameraVisibility);
 
-	if (!DogMeshAsset)
+	for (int32 Index = 0; Index < static_cast<int32>(EPetForm::Count); ++Index)
 	{
-		DogMeshAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Pets/Dog/SK_Dog.SK_Dog"));
+		const TCHAR* Name = FormInfo[Index].Name;
+		const FString Path = FString::Printf(TEXT("/Game/Pets/%s/SK_%s"), Name, Name);
+		FPetFormAssets& Assets = Forms[Index];
+		Assets.Mesh = LoadObject<USkeletalMesh>(nullptr, *Path);
+		Assets.Idle = LoadObject<UAnimSequence>(nullptr, *(Path + TEXT("Idle")));
+		Assets.Walk = LoadObject<UAnimSequence>(nullptr, *(Path + TEXT("Walk")));
+		if (!Assets.Mesh || !Assets.Idle || !Assets.Walk)
+		{
+			UE_LOG(LogPetOpenWorld, Error, TEXT("%s assets missing. Mesh=%d Idle=%d Walk=%d"),
+				Name, Assets.Mesh != nullptr, Assets.Idle != nullptr, Assets.Walk != nullptr);
+		}
 	}
-	if (!IdleAnimation)
-	{
-		IdleAnimation = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Pets/Dog/SK_DogIdle.SK_DogIdle"));
-	}
-	if (!WalkAnimation)
-	{
-		WalkAnimation = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Pets/Dog/SK_DogWalk.SK_DogWalk"));
-	}
-
-	WolfMeshAsset = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Pets/Wolf/SK_Wolf.SK_Wolf"));
-	WolfIdle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Pets/Wolf/SK_WolfIdle.SK_WolfIdle"));
-	WolfWalk = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Pets/Wolf/SK_WolfWalk.SK_WolfWalk"));
+	Weapon->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Pets/CyborgWerewolf/SM_MechSpear")));
 	SetupFormMesh();
+	PlayLoopingAnimation(FormIdle(Form), 1.f);
+}
 
-	if (!DogMeshAsset || !IdleAnimation || !WalkAnimation)
+const TCHAR* APetFollower::FormName(EPetForm InForm)
+{
+	return Info(InForm).Name;
+}
+
+void APetFollower::FitWeapon(UStaticMeshComponent* Part, USkeletalMeshComponent* Holder, EPetForm InForm)
+{
+	const bool bArmed = InForm == EPetForm::CyborgWerewolf;
+	Part->SetVisibility(bArmed);
+	if (bArmed)
 	{
-		UE_LOG(LogPetOpenWorld, Error, TEXT("Dog assets missing. Mesh=%s Idle=%s Walk=%s"),
-			DogMeshAsset ? TEXT("ok") : TEXT("missing"),
-			IdleAnimation ? TEXT("ok") : TEXT("missing"),
-			WalkAnimation ? TEXT("ok") : TEXT("missing"));
+		// The spear origin is its grip, so it sits on the hand bone without an offset.
+		const FName Bone(TEXT("Weapon_R"));
+		Part->AttachToComponent(Holder, FAttachmentTransformRules::SnapToTargetIncludingScale, Bone);
+		// The FBX armature carries a 100x scale down to every bone. Cancel it to keep the real size.
+		const FReferenceSkeleton& Skeleton = Holder->GetSkeletalMeshAsset()->GetRefSkeleton();
+		const int32 Index = Skeleton.FindBoneIndex(Bone);
+		if (Index != INDEX_NONE)
+		{
+			Part->SetRelativeScale3D(FVector::OneVector
+				/ FAnimationRuntime::GetComponentSpaceTransformRefPose(Skeleton, Index).GetScale3D());
+		}
 	}
-
-	PlayLoopingAnimation(IdleAnimation, 1.f);
-}
-
-USkeletalMesh* APetFollower::FormMesh(bool bForWolf) const
-{
-	return bForWolf ? WolfMeshAsset.Get() : DogMeshAsset.Get();
-}
-
-UAnimSequence* APetFollower::FormIdle(bool bForWolf) const
-{
-	return bForWolf ? WolfIdle.Get() : IdleAnimation.Get();
 }
 
 bool APetFollower::HasForms() const
 {
-	return DogMeshAsset && IdleAnimation && WalkAnimation && WolfMeshAsset && WolfIdle && WolfWalk;
+	for (const FPetFormAssets& Assets : Forms)
+	{
+		if (!Assets.Mesh || !Assets.Idle || !Assets.Walk)
+		{
+			return false;
+		}
+	}
+	return Weapon->GetStaticMesh() != nullptr;
 }
 
-bool APetFollower::SetWolf(bool bNewWolf)
+bool APetFollower::SetForm(EPetForm NewForm)
 {
-	if (!HasForms())
+	if (NewForm >= EPetForm::Count || !HasForms())
 	{
 		return false;
 	}
 
 	UCapsuleComponent* Capsule = GetCapsuleComponent();
 	const float OldHeight = Capsule->GetScaledCapsuleHalfHeight();
-	bWolf = bNewWolf;
-	Capsule->SetCapsuleSize(bWolf ? 42.f : 34.f, bWolf ? 56.f : 40.f, false);
+	Form = NewForm;
+	Capsule->SetCapsuleSize(Info(Form).Radius, Info(Form).HalfHeight, false);
 	AddActorWorldOffset(FVector::UpVector * (Capsule->GetScaledCapsuleHalfHeight() - OldHeight),
 		false, nullptr, ETeleportType::TeleportPhysics);
 	GetCharacterMovement()->bForceNextFloorCheck = true;
 	CurrentAnimation = nullptr;
 	SetupFormMesh();
-	PlayLoopingAnimation(FormIdle(bWolf), 1.f);
+	PlayLoopingAnimation(FormIdle(Form), 1.f);
 	return true;
 }
 
@@ -160,6 +199,7 @@ void APetFollower::UpdateCameraVisibility(UWorld* World, ELevelTick, float)
 
 	APlayerController* PC = World->GetFirstPlayerController();
 	const TWeakObjectPtr<UPrimitiveComponent> Component(GetMesh());
+	const TWeakObjectPtr<UPrimitiveComponent> Held(Weapon);
 	bool bNear = false;
 	if (PC && PC->IsLocalController() && PC->PlayerCameraManager)
 	{
@@ -170,11 +210,13 @@ void APetFollower::UpdateCameraVisibility(UWorld* World, ELevelTick, float)
 	if (HiddenFor.IsValid() && (!bNear || HiddenFor.Get() != PC))
 	{
 		HiddenFor->HiddenPrimitiveComponents.Remove(Component);
+		HiddenFor->HiddenPrimitiveComponents.Remove(Held);
 		HiddenFor.Reset();
 	}
 	if (bNear && !HiddenFor.IsValid() && !PC->HiddenPrimitiveComponents.Contains(Component))
 	{
 		PC->HiddenPrimitiveComponents.Add(Component);
+		PC->HiddenPrimitiveComponents.Add(Held);
 		HiddenFor = PC;
 	}
 }
@@ -185,6 +227,7 @@ void APetFollower::EndPlay(const EEndPlayReason::Type Reason)
 	if (HiddenFor.IsValid())
 	{
 		HiddenFor->HiddenPrimitiveComponents.Remove(TWeakObjectPtr<UPrimitiveComponent>(GetMesh()));
+		HiddenFor->HiddenPrimitiveComponents.Remove(TWeakObjectPtr<UPrimitiveComponent>(Weapon));
 	}
 	Super::EndPlay(Reason);
 }
@@ -205,7 +248,7 @@ void APetFollower::ReturnBesideTarget()
 		const FVector Center = OffsetOrigin + Target->GetActorRightVector() * (130.f * Side)
 			- Target->GetActorForwardVector() * 60.f;
 		FHitResult Hit;
-		if (GetWorld()->SweepSingleByChannel(Hit, Center + FVector(0, 0, 65), Center - FVector(0, 0, 180),
+		if (GetWorld()->SweepSingleByChannel(Hit, Center + FVector(0, 0, FMath::Max(65.f, Shape.GetCapsuleHalfHeight() + 20.f)), Center - FVector(0, 0, 180),
 			FQuat::Identity, ECC_Pawn, Shape, Query) && GetCharacterMovement()->IsWalkable(Hit))
 		{
 			FollowSide = Side;
@@ -240,7 +283,7 @@ float APetFollower::GetDistanceToTarget() const
 
 bool APetFollower::IsPlayingWalkAnimation() const
 {
-	return CurrentAnimation && CurrentAnimation == (bWolf ? WolfWalk : WalkAnimation);
+	return CurrentAnimation && CurrentAnimation == Forms[static_cast<int32>(Form)].Walk;
 }
 
 void APetFollower::PlayLoopingAnimation(UAnimSequence* Animation, float PlayRate)
@@ -269,13 +312,14 @@ void APetFollower::UpdateLocomotionAnimation(float DeltaSeconds)
 	StillTime = Speed2D > Threshold ? 0.f : StillTime + DeltaSeconds;
 	if (Speed2D > Threshold || (bWalking && StillTime < 0.22f))
 	{
-		const float PlayRate = bWolf ? FMath::Clamp(Speed2D / 59.f, 0.85f, Speed2D > WalkSpeed ? 3.f : 2.25f)
+		const float Stride = Info(Form).StrideSpeed;
+		const float PlayRate = Stride > 0.f ? FMath::Clamp(Speed2D / Stride, 0.85f, Speed2D > WalkSpeed ? 3.f : 2.25f)
 			: FMath::Clamp(Speed2D / WalkSpeed, 1.f, 2.f);
-		PlayLoopingAnimation(bWolf ? WolfWalk : WalkAnimation, PlayRate);
+		PlayLoopingAnimation(Forms[static_cast<int32>(Form)].Walk, PlayRate);
 		return;
 	}
 
-	PlayLoopingAnimation(FormIdle(bWolf), 1.f);
+	PlayLoopingAnimation(FormIdle(Form), 1.f);
 }
 
 void APetFollower::UpdateFollowOffset(const AActor& Target)

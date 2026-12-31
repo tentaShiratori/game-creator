@@ -64,6 +64,23 @@ void FPetEncounter::Finish(bool bSuccess, const FString& Reason)
 
 void FPetEncounter::Verify(float Delta)
 {
+	using PetBattle::ESpecies;
+	struct FPass
+	{
+		EPetForm Form;
+		ESpecies Species;
+		const TCHAR *Intro, *Attack, *Result, *After;
+	};
+	static constexpr FPass Passes[] = {
+		{EPetForm::Dog, ESpecies::Dog, TEXT("02_intro"), nullptr, TEXT("07_win"), TEXT("08_after_win")},
+		{EPetForm::Wolf, ESpecies::Wolf, TEXT("08_wolf_intro"), TEXT("08_wolf_slime_attack"), TEXT("09_loss"), TEXT("10_after_loss")},
+		{EPetForm::Werewolf, ESpecies::Werewolf, TEXT("11_werewolf_intro"), TEXT("12_werewolf_slime_attack"),
+			TEXT("13_werewolf_loss"), TEXT("14_werewolf_after_loss")},
+		{EPetForm::CyborgWerewolf, ESpecies::CyborgWerewolf, TEXT("15_cyborg_werewolf_intro"), TEXT("16_cyborg_werewolf_slime_attack"),
+			TEXT("17_cyborg_werewolf_loss"), TEXT("18_cyborg_werewolf_after_loss")}
+	};
+	const FPass& Pass = Passes[VerifyPass];
+	const bool bLossPass = VerifyPass > 0;
 	if (FPlatformTime::Seconds() - Started > 90.0) return Finish(false, TEXT("timeout"));
 	if (bUnavailable) return Finish(false, TEXT("battle unavailable"));
 	if (!PendingPNG.IsEmpty())
@@ -121,13 +138,18 @@ void FPetEncounter::Verify(float Delta)
 		if (Phase != EPhase::Intro || Opponent != Subject || Menu.IsOpen() || Menu.IsPlaying())
 			return Finish(false, TEXT("contact or Tab failed"));
 		Facts += TEXT("tabBlocked=1\n");
-		Capture(bLossPass ? TEXT("08_wolf_intro") : TEXT("02_intro"));
+		if (Menu.Pet->GetForm() != Pass.Form || State.Side[0].Species != Pass.Species)
+			return Finish(false, TEXT("wrong form or species"));
+		if (!Stage.IsValid() || Stage->IsWeaponVisible() != (Pass.Form == EPetForm::CyborgWerewolf))
+			return Finish(false, TEXT("wrong stage weapon visibility"));
+		Capture(Pass.Intro);
 		Next();
 		return;
 	}
 	if (Step == 9)
 	{
-		if (Active() || Wait < 0.85f) return;
+		if (Active()) Wait = 0.f;
+		if (Wait < 0.85f) return;
 		const bool bRestored = !Menu.bLocked && !Menu.IsOpen() && !Menu.IsPlaying()
 			&& !UGameplayStatics::IsGamePaused(PC) && !PC->IsMoveInputIgnored() && !PC->IsLookInputIgnored()
 			&& !PC->bShowMouseCursor && PC->GetViewTarget() == Player && !Menu.Pet->IsHidden()
@@ -137,15 +159,16 @@ void FPetEncounter::Verify(float Delta)
 		BattleKey(EKeys::Tab);
 		if (!Menu.IsOpen()) return Finish(false, TEXT("Tab not restored"));
 		BattleKey(EKeys::Tab);
-		Capture(bLossPass ? TEXT("10_after_loss") : TEXT("08_after_win"));
+		Capture(Pass.After);
 		Next();
 		return;
 	}
 	if (Step == 10)
 	{
-		if (bLossPass) return Finish(!Active() && Cooldown > 0.f, TEXT("loss cooldown"));
-		if (!Menu.Pet->SetWolf(true)) return Finish(false, TEXT("wolf unavailable"));
-		bLossPass = true;
+		if (bLossPass && (Active() || Cooldown <= 0.f)) return Finish(false, TEXT("loss cooldown"));
+		if (VerifyPass + 1 == UE_ARRAY_COUNT(Passes)) return Finish(true, TEXT("all forms verified"));
+		++VerifyPass;
+		if (!Menu.Pet->SetForm(Passes[VerifyPass].Form)) return Finish(false, TEXT("form unavailable"));
 		Turns = 0;
 		Wait = 0.f;
 		Step = 0;
@@ -184,7 +207,7 @@ void FPetEncounter::Verify(float Delta)
 		{
 			if (Time >= 0.4f)
 			{
-				Capture(TEXT("08_wolf_slime_attack"));
+				Capture(Pass.Attack);
 				Next();
 			}
 			return;
@@ -217,7 +240,7 @@ void FPetEncounter::Verify(float Delta)
 	{
 		if (Step != (bLossPass ? 6 : 8) || (State.Side[0].HP == 0) != bLossPass)
 			return Finish(false, TEXT("unexpected winner or missing shot"));
-		Capture(bLossPass ? TEXT("09_loss") : TEXT("07_win"));
+		Capture(Pass.Result);
 		Step = 9;
 		Wait = 0.f;
 	}

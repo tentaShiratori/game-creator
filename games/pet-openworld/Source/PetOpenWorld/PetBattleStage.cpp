@@ -37,12 +37,13 @@ APetBattleStage::APetBattleStage()
 	Post.MotionBlurAmount = 0.f;
 
 	PetModel = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Pet"));
+	Weapon = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Weapon"));
 	SlimeModel = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Slime"));
 	Ground = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Meadow"));
 	Hills = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Hills"));
 	GrassBlades = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Grass"));
 	Projectile = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Shot"));
-	UMeshComponent* Parts[] = {PetModel.Get(), SlimeModel.Get(), Ground.Get(), Hills.Get(), GrassBlades.Get(), Projectile.Get()};
+	UMeshComponent* Parts[] = {PetModel.Get(), Weapon.Get(), SlimeModel.Get(), Ground.Get(), Hills.Get(), GrassBlades.Get(), Projectile.Get()};
 	for (UMeshComponent* Part : Parts)
 	{
 		Part->SetupAttachment(RootComponent);
@@ -57,6 +58,11 @@ APetBattleStage::APetBattleStage()
 	Fill->SetIntensityUnits(ELightUnits::Lumens);
 	Fill->SetIntensity(100.f);
 	Fill->SetCastShadows(false);
+}
+
+bool APetBattleStage::IsWeaponVisible() const
+{
+	return Weapon->IsVisible() && Weapon->GetStaticMesh();
 }
 
 bool APetBattleStage::Start(APlayerController* Controller, APetFollower* Follower, APetSlime* Enemy)
@@ -103,8 +109,16 @@ bool APetBattleStage::Start(APlayerController* Controller, APetFollower* Followe
 	GrassBlades->AddInstances(Blades, false, false, false);
 	Projectile->SetStaticMesh(Sphere);
 	Projectile->SetMaterial(0, Spark);
-	PetModel->SetSkeletalMeshAsset(Follower->FormMesh(Follower->IsWolf()));
-	PetModel->PlayAnimation(Follower->FormIdle(Follower->IsWolf()), true);
+	const EPetForm Form = Follower->GetForm();
+	PetModel->SetSkeletalMeshAsset(Follower->FormMesh(Form));
+	PetModel->PlayAnimation(Follower->FormIdle(Form), true);
+	Weapon->SetStaticMesh(Follower->GetWeapon()->GetStaticMesh());
+	APetFollower::FitWeapon(Weapon, PetModel, Form);
+	if (Form == EPetForm::Werewolf || Form == EPetForm::CyborgWerewolf)
+	{
+		// Leave the top and bottom quarters clear for status and move cards at 16:9.
+		Camera->SetRelativeLocationAndRotation(FVector(950, 0, 175), FRotator(-5, 180, 0));
+	}
 	SlimeModel->SetSkeletalMeshAsset(Enemy->GetMesh()->GetSkeletalMeshAsset());
 
 	PC = Controller;
@@ -177,7 +191,8 @@ void APetBattleStage::Advance(const PetBattle::FEvent* Event, float Progress, fl
 		if (I == 0 && Fallen == 0)
 		{
 			const float Fall = bFall ? FMath::SmoothStep(0.f, 1.f, Progress) : 1.f;
-			Rot.Pitch += 85.f * Fall;
+			// The two-legged forms fall away from the spear hand so it stays above ground.
+			Rot.Pitch += (Pet->GetForm() >= EPetForm::Werewolf ? -85.f : 85.f) * Fall;
 			Pos.Z += 16.f * Fall;
 		}
 		(I ? SlimeModel : PetModel)->SetRelativeLocationAndRotation(Pos, Rot);
@@ -199,7 +214,7 @@ void APetBattleStage::Advance(const PetBattle::FEvent* Event, float Progress, fl
 	const float Length = Sequence->GetPlayLength();
 	SlimeModel->SetPosition(bLoop ? FMath::Fmod(Clock, FMath::Max(Length, 0.001f))
 		: Length * (Fallen == 1 && !bFall ? 1.f : Progress), false);
-	PetModel->SetPosition(FMath::Fmod(Clock, FMath::Max(0.001f, Pet->FormIdle(Pet->IsWolf())->GetPlayLength())), false);
+	PetModel->SetPosition(FMath::Fmod(Clock, FMath::Max(0.001f, Pet->FormIdle(Pet->GetForm())->GetPlayLength())), false);
 	for (USkeletalMeshComponent* Model : {PetModel.Get(), SlimeModel.Get()})
 	{
 		Model->TickAnimation(0.f, false);
