@@ -73,6 +73,82 @@ foreach ($name in "import_yokuryu", "build_yokuryu_fx", "lookdev_yokuryu", "buil
 
 それぞれ最後に HORO_..._OK が出れば成功です。2つのプラグインは作るときだけ使い、ゲームには要りません。/Game/Horo/Yokuryu の同名アセットは上書きされます。
 
+## 若龍
+
+Content/Horo/Wakaryu に入っています。約8秒の場面（待機、走り、尾の刃、構え直し）を見るだけなら次の1行です。
+
+```powershell
+& $editor $project /Game/Horo/Wakaryu/L_Wakaryu -game -windowed -ResX=1920 -ResY=1080
+```
+
+形か動きを変えたときは、先に Blender で FBX を作ります。形の台本を動かすと動きが消えるので、必ず2行とも続けて実行します。
+
+```powershell
+$blender = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+& $blender -b --factory-startup -P .\SourceArt\wakaryu\build_wakaryu.py
+& $blender -b .\SourceArt\wakaryu\wakaryu.blend -P .\SourceArt\wakaryu\anim_wakaryu.py
+```
+
+SourceArt/wakaryu の wakaryu.fbx か anim_wakaryu_events.json が変わったら、次の1つで取り込み、足跡、刃の光、場面を全部作り直します。先に翼龍のアセットが要ります（材質と爪跡を借りています）。最後に HORO_WAKARYU_ALL_OK が出れば成功です。
+
+```powershell
+$tool = (Resolve-Path .\Tools\rebuild_wakaryu.py).Path
+Remove-Item .\Saved\Logs\Horo.log -ErrorAction Ignore   # 前回の成功の印を拾わないように消す
+& "$ue\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" $project /Engine/Maps/Entry "-ExecutePythonScript=$tool" "-EnablePlugins=SequencerScripting" -unattended -nosplash -stdout -FullStdOutLogOutput
+$ok = Select-String -Path .\Saved\Logs\Horo.log -Pattern HORO_WAKARYU_ALL_OK -ErrorAction Ignore
+if ($ok) { $ok } else { Write-Warning "作り直しが失敗しました" }
+```
+
+前へ進める速さは Walk が秒速110cm、Run が秒速800cm です。足跡は板に M_WakaryuFootprint を貼り、Age に足が着いてからの秒数を入れると光って消えます。
+
+## 岩牙の大猪
+
+Content/Horo/Ooinoshishi に入っています。次の1行で、約17秒の見せ場面が始まります。待機、牙で地面をけずる、突進、牙が刺さってもがく、牙を抜く、倒れる、胸の穴がふさがって目を開く、の順です。
+
+```powershell
+& $editor $project /Game/Horo/Ooinoshishi/L_Ooinoshishi -game -windowed -ResX=1920 -ResY=1080
+```
+
+ほかの3つの場面も、同じ書き方で開けます。見た目を確かめる2つは、設定画と同じ向き、真横、顔、正気に戻るまでの4段階を順に映して止まります。
+
+```powershell
+& $editor $project /Game/Horo/Ooinoshishi/L_Ooinoshishi_RockToss -game -windowed -ResX=1920 -ResY=1080      # 石を飛ばす攻撃
+& $editor $project /Game/Horo/Ooinoshishi/L_Ooinoshishi_LookDev -game -windowed -ResX=1920 -ResY=1080        # 昼の曇り空
+& $editor $project /Game/Horo/Ooinoshishi/L_Ooinoshishi_LookDev_Dusk -game -windowed -ResX=1920 -ResY=1080   # 夕方
+```
+
+形か動きを変えたときは、先に Blender で FBX を作ります。形の台本を動かすと動きが消えるので、必ず2行とも続けて実行します。
+
+```powershell
+$blender = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+& $blender -b --factory-startup -P .\SourceArt\ooinoshishi\build_ooinoshishi.py
+& $blender -b .\SourceArt\ooinoshishi\ooinoshishi.blend -P .\SourceArt\ooinoshishi\anim_ooinoshishi.py
+```
+
+SourceArt/ooinoshishi の ooinoshishi.fbx か anim_ooinoshishi_events.json が変わったら、次の1つで全部作り直します。FBX の動きは、数が変わってもそのまま取り込みます。足が着くコマや進む長さは anim_ooinoshishi_events.json から読みます。胸の穴は、シェイプキー Healed が 0→1 でふさがります。この値は Awaken の動きに入れてあり、Awaken を流すとふさがります（時間は import_ooinoshishi.py の HEAL）。その後に別の動きへ移るときは、ゲームから Healed を 1 のまま保ってください。見せ場面の順と長さは build_ooinoshishi_scene.py の PARTS、カメラは SHOTS にあります。先に翼龍のアセットが要ります（雲のような模様の素材を借りています）。最後に HORO_OOINOSHISHI_ALL_OK が出れば成功です。
+
+```powershell
+$tool = (Resolve-Path .\Tools\rebuild_ooinoshishi.py).Path
+Remove-Item .\Saved\Logs\Horo.log -ErrorAction Ignore   # 前回の成功の印を拾わないように消す
+& "$ue\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" $project /Engine/Maps/Entry "-ExecutePythonScript=$tool" "-EnablePlugins=NiagaraToolsets,SequencerScripting" -unattended -nosplash -stdout -FullStdOutLogOutput
+$ok = Select-String -Path .\Saved\Logs\Horo.log -Pattern HORO_OOINOSHISHI_ALL_OK -ErrorAction Ignore
+if ($ok) { $ok } else { Write-Warning "作り直しが失敗しました" }
+```
+
+岩と灰の模様は、Blender で Tools/make_ooinoshishi_textures.py を動かすと Tools/textures に出ます。飛び散る石の形は make_ooinoshishi_meshes.py で Tools/meshes に出ます。胸の穴の位置と縁の形は import_ooinoshishi.py の HOLE、AXIS、LIP に書いてあるので、穴の形を変えたときはここも直します。
+
+正気に戻す演出では、メッシュの全部の材質の Corruption と、霧の User.Corruption を、同じ値で 1 から 0 へ下げます。灰が岩に戻り、穴がふさがり、霧が止まります。霧は骨 spine_03 に付けます。付ける位置と向きは、作り直したときのログの HORO_MIST_AT に出ます。
+
+灰、穴、霧は、灰の猟犬などほかの怪物でも使える部品です。
+
+| 部品 | 使い方 |
+| --- | --- |
+| MF_UroAsh | 元の色と法線に灰を重ねる。Amount に侵された度合い（0〜1）を入れる |
+| MF_UroHole | 黒い穴。Centre、Axis、Radius と縁の高さ L0〜L4 を、その怪物の穴に合わせる |
+| NS_UroMist | 黒い霧。+X を穴の外へ向けて置く。User.Size は穴の大きさ（1 で半径32cm） |
+| NS_UroAshPuff | 舞い上がる灰。穴がふさがる途中を隠すのに使う |
+| NS_BoarDust、NS_BoarChips | 土ぼこりと、石のかけら。地面に置いて出す。User.Burst は一度に出す量（1 で足1つ分）、User.Rate は出し続ける量、User.Size は大きさ |
+
 ## 操作と記録
 
 - Enter、Space、左クリックで全文を表示し、もう一度押すと進みます。演出に続く地の文も同じ操作です。
