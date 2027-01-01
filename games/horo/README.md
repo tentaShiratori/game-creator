@@ -65,7 +65,9 @@ $blender = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 foreach ($name in "import_yokuryu", "build_yokuryu_fx", "lookdev_yokuryu", "build_akatsuki_fx", "build_akatsuki_scene") {
     $tool = (Resolve-Path ".\Tools\$name.py").Path
     & "$ue\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" $project /Engine/Maps/Entry "-ExecutePythonScript=$tool" "-EnablePlugins=NiagaraToolsets,SequencerScripting" -unattended -nosplash -stdout -FullStdOutLogOutput
-    Select-String -Path .\Saved\Logs\Horo.log -Pattern "HORO_.*_OK"
+    $ok = Select-String -Path .\Saved\Logs\Horo.log -Pattern "HORO_.*_OK"
+    if (-not $ok) { Write-Warning "$name が失敗しました"; break }
+    $ok
 }
 ```
 

@@ -263,7 +263,7 @@ def main():
         sec.set_range(fr(a).value, fr(b).value)
         sec.set_completion_mode(u.MovieSceneCompletionMode.KEEP_STATE)
         p = sec.get_editor_property("params")
-        p.set_editor_property("animation", yo.existing("AS_Yokuryu_" + name))
+        p.set_editor_property("animation", check(yo.existing("AS_Yokuryu_" + name), name))
         p.set_editor_property("reverse", a == LAST)
         sec.set_editor_property("params", p)
     ahead = curve([(119, 0.), (126, 120.), (143, SHIFT)])
