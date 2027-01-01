@@ -1,0 +1,192 @@
+{
+ "fps": 30,
+ "note": "frame は 0 始まり。足跡の位置は bone の先（tail）の真下。root は動かないので、Walk と Run は speed_cm_s で前へ進める",
+ "Stand": {
+  "frames": 1,
+  "loop": false,
+  "footsteps": []
+ },
+ "Idle": {
+  "frames": 105,
+  "loop": true,
+  "footsteps": []
+ },
+ "Walk": {
+  "frames": 30,
+  "loop": true,
+  "speed_cm_s": 110,
+  "footsteps": [
+   {
+    "frame": 0,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 7.5,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 15.0,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 22.5,
+    "foot": "front_r",
+    "bone": "hand_r"
+   }
+  ],
+  "lift": [
+   {
+    "frame": 3.6,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 11.1,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 18.6,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 26.1,
+    "foot": "front_l",
+    "bone": "hand_l"
+   }
+  ]
+ },
+ "Run": {
+  "frames": 16,
+  "loop": true,
+  "speed_cm_s": 800,
+  "footsteps": [
+   {
+    "frame": 0,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 1,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 7,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 8.5,
+    "foot": "front_l",
+    "bone": "hand_l"
+   }
+  ],
+  "lift": [
+   {
+    "frame": 3.4,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 4.4,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 10.3,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 11.8,
+    "foot": "front_l",
+    "bone": "hand_l"
+   }
+  ],
+  "airborne": [
+   [
+    4.4,
+    7
+   ],
+   [
+    11.8,
+    16
+   ]
+  ]
+ },
+ "Attack": {
+  "frames": 50,
+  "loop": false,
+  "pelvis_forward_cm": 95,
+  "events": {
+   "dig1_hit": 6,
+   "dig1_end": 11,
+   "dig2_hit": 15,
+   "dig2_end": 20,
+   "takeoff": 24,
+   "slash_start": 25,
+   "slash_hit": 29,
+   "slash_end": 33,
+   "land": 34,
+   "hop_back": 41,
+   "settle": 46
+  },
+  "footsteps": [
+   {
+    "frame": 6,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 15,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 34,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 34,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 35,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 35,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 46,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 46,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 47,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 47,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   }
+  ]
+ }
+}
