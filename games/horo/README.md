@@ -43,6 +43,36 @@ Select-String -Path .\Saved\Logs\Horo.log -Pattern HORO_YOURYU_OK
 
 エディターでは L_Farewell を開き、プレイの「スタンドアロンゲーム」を選びます。舞台は実行時に組み立てるため、編集画面では空です。配布用のゲームターゲット（未確認）をビルドする場合は上の HoroEditor を Horo に変更します。
 
+## 翼龍と必殺技「暁落とし」
+
+できたアセットは Content/Horo/Yokuryu に入っているので、見るだけなら作り直しは要りません。
+
+```powershell
+& $editor $project /Game/Horo/Yokuryu/L_AkatsukiOtoshi -game -windowed -ResX=1920 -ResY=1080
+```
+
+約11秒の場面が自動で1回流れ、最後の姿で止まります。Alt+F4 で閉じます。エディターでは L_AkatsukiOtoshi を開いてプレイするか、LS_AkatsukiOtoshi をシーケンサーで開きます。L_LookDev は石と炎を見比べる場所です。
+
+作り直すときは、エディターを閉じてから次の順に実行します。形を変えないなら Blender の4行は飛ばせます。Blender は 5.3 で確かめています。
+
+```powershell
+$blender = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+& $blender -b -P .\Tools\make_yokuryu_flame.py
+& $blender -b --factory-startup -P .\SourceArt\yokuryu\build_yokuryu.py
+& $blender -b .\SourceArt\yokuryu\yokuryu.blend -P .\SourceArt\yokuryu\anim_yokuryu.py
+& $blender -b -P .\Tools\make_akatsuki_meshes.py
+
+foreach ($name in "import_yokuryu", "build_yokuryu_fx", "lookdev_yokuryu", "build_akatsuki_fx", "build_akatsuki_scene") {
+    $tool = (Resolve-Path ".\Tools\$name.py").Path
+    & "$ue\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" $project /Engine/Maps/Entry "-ExecutePythonScript=$tool" "-EnablePlugins=NiagaraToolsets,SequencerScripting" -unattended -nosplash -stdout -FullStdOutLogOutput
+    $ok = Select-String -Path .\Saved\Logs\Horo.log -Pattern "HORO_.*_OK"
+    if (-not $ok) { Write-Warning "$name が失敗しました"; break }
+    $ok
+}
+```
+
+それぞれ最後に HORO_..._OK が出れば成功です。2つのプラグインは作るときだけ使い、ゲームには要りません。/Game/Horo/Yokuryu の同名アセットは上書きされます。
+
 ## 操作と記録
 
 - Enter、Space、左クリックで全文を表示し、もう一度押すと進みます。演出に続く地の文も同じ操作です。

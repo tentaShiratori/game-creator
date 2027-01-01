@@ -17,4 +17,5 @@ Build/
 
 # Blender check renders (rebuild with preview_*.py)
 SourceArt/**/preview_*.png
+SourceArt/**/preview_*.mp4
 !SourceArt/**/preview_compare.png
