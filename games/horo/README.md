@@ -149,6 +149,91 @@ if ($ok) { $ok } else { Write-Warning "作り直しが失敗しました" }
 | NS_UroAshPuff | 舞い上がる灰。穴がふさがる途中を隠すのに使う |
 | NS_BoarDust、NS_BoarChips | 土ぼこりと、石のかけら。地面に置いて出す。User.Burst は一度に出す量（1 で足1つ分）、User.Rate は出し続ける量、User.Size は大きさ |
 
+## 灰の猟犬
+
+Content/Horo/Ryoken に入っています。次の1行で、約10秒の見せ場面が始まります。3体の待機、飛びかかり、若龍の前で右の前足がすべる、若龍の尾の一撃、灰になって崩れる、の順です。
+
+```powershell
+& $editor $project /Game/Horo/Ryoken/L_Ryoken -game -windowed -ResX=1920 -ResY=1080
+& $editor $project /Game/Horo/Ryoken/L_Ryoken_AshSpit -game -windowed -ResX=1920 -ResY=1080   # 灰を集めて噴く攻撃
+```
+
+形か動きを変えたときは、先に Blender で FBX を作ります。形の台本を動かすと動きが消えるので、必ず2行とも続けて実行します。
+
+```powershell
+$blender = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+& $blender -b --factory-startup -P .\SourceArt\ryoken\build_ryoken.py
+& $blender -b .\SourceArt\ryoken\ryoken.blend -P .\SourceArt\ryoken\anim_ryoken.py
+```
+
+右の前足の割れ目の形を変えたときは、続けて次の1行で、光る所の表（Tools/glow_ryoken.py）を作り直します。
+
+```powershell
+& $blender -b --factory-startup .\SourceArt\ryoken\ryoken.blend -P .\Tools\make_ryoken_glow.py
+```
+
+SourceArt/ryoken の ryoken.fbx か anim_ryoken_events.json が変わったら、次の1つで全部作り直します。動きは、数が変わってもそのまま取り込みます。FBX と JSON の動きの名前や長さが合わないときは、途中で止まります。先に翼龍、若龍、大猪のアセットが要ります。最後に HORO_RYOKEN_ALL_OK が出れば成功です。
+
+```powershell
+$tool = (Resolve-Path .\Tools\rebuild_ryoken.py).Path
+Remove-Item .\Saved\Logs\Horo.log -ErrorAction Ignore   # 前回の成功の印を拾わないように消す
+& "$ue\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" $project /Engine/Maps/Entry "-ExecutePythonScript=$tool" "-EnablePlugins=NiagaraToolsets,SequencerScripting" -unattended -nosplash -stdout -FullStdOutLogOutput
+$ok = Select-String -Path .\Saved\Logs\Horo.log -Pattern HORO_RYOKEN_ALL_OK -ErrorAction Ignore
+if ($ok) { $ok } else { Write-Warning "作り直しが失敗しました" }
+```
+
+ゲームから動かす値は2つです。どちらもメッシュの全部の材質に同じ値を入れます。
+
+| 値 | 使い方 |
+| --- | --- |
+| Weak | 0〜1。すべっている間だけ 1 にすると、割れ目の奥から淡い灰白の光がにじむ。石の材質にも同じ値を入れると、前足の石が少し暗くなり光が引き立つ |
+| Crumble | ふだんは -1。Crumble の動きに合わせて何コマ目かを入れると、events.json の order の順に体が消える |
+
+| 効果 | 使い方 |
+| --- | --- |
+| NS_HoundMist | 顔の穴からこぼれる黒い霧。骨 hole に付ける（ずらす位置と向きは build_ryoken_scene.py の effect を参照） |
+| NS_HoundGather、NS_HoundSpit | AshSpit で灰を吸い込む効果と、飛ばす効果。骨 hole に付け、events.json のコマの間だけ User.Rate を上げる（場面では 1 と 10） |
+| NS_HoundCrumble | 灰になって散る。User.Burst は量、User.Size は大きさ |
+| NS_HoundHit、NS_HoundDrag | 打たれた所から一方向（効果の +X）へ飛ぶ石の破片と灰、滑る足もとに引く灰。User.Burst は量 |
+| SM_HoundAshPile | 最後に残る灰の山 |
+
+## 石亀
+
+Content/Horo/Ishigame に入っています。次の1行で、約14秒の見せ場面が始まります。小石に驚いて隠れる、そっとのぞく、崖の上で岩がぐらつく、ためらう、ユウの前へ出て踏んばる、落ちてきた岩を甲羅で受ける、震えながら顔を出す、ほっとして喜ぶ、の順です。1章の IshigameBlocksRock に当たります。
+
+```powershell
+& $editor $project /Game/Horo/Ishigame/L_Ishigame -game -windowed -ResX=1920 -ResY=1080
+& $editor $project /Game/Horo/Ishigame/L_Ishigame_LookDev -game -windowed -ResX=1920 -ResY=1080   # 岩、苔、目、双葉の見た目を確かめる
+```
+
+場面のユウは、無地の影の人形（SK_YuuStandIn）です。このリポジトリの assets/models/boy-claude（Claude Code が Blender の台本で作ったもの）を 120cm に縮めて、仮に使っています。取り込み用の写しは SourceArt/yuu_standin/boy_ue.fbx です。ユウのモデルができたら差し替えます（build_ishigame_scene.py の actor("Yuu", ...)）。
+
+形か動きを変えたときは、先に Blender で FBX を作ります。形の台本を動かすと動きが消えるので、必ず2行とも続けて実行します。
+
+```powershell
+$blender = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+& $blender -b --factory-startup -P .\SourceArt\ishigame\build_ishigame.py
+& $blender -b .\SourceArt\ishigame\ishigame.blend -P .\SourceArt\ishigame\anim_ishigame.py
+```
+
+SourceArt/ishigame の ishigame.fbx か anim_ishigame_events.json が変わったら、次の1つで全部作り直します。動きは、数が増えてもそのまま取り込みます。FBX と JSON の動きの名前や長さが合わないとき、場面で使うイベントが欠けたときは、途中で止まります。先に翼龍と大猪のアセットが要ります。最後に HORO_ISHIGAME_ALL_OK が出れば成功です。
+
+```powershell
+$tool = (Resolve-Path .\Tools\rebuild_ishigame.py).Path
+Remove-Item .\Saved\Logs\Horo.log -ErrorAction Ignore   # 前回の成功の印を拾わないように消す
+& "$ue\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" $project /Engine/Maps/Entry "-ExecutePythonScript=$tool" "-EnablePlugins=NiagaraToolsets,SequencerScripting" -unattended -nosplash -stdout -FullStdOutLogOutput
+$ok = Select-String -Path .\Saved\Logs\Horo.log -Pattern HORO_ISHIGAME_ALL_OK -ErrorAction Ignore
+if ($ok) { $ok } else { Write-Warning "作り直しが失敗しました" }
+```
+
+ゲームから動かすときの決まりは、anim_ishigame_events.json の flow にあります。大事なのは次の3つです。
+
+- かばう: Brace を流し、76〜124 コマ目をくり返す。攻撃が来たら ShellBlock を流し、またくり返しへ戻る
+- かばい終わる: Brace は体だけが 14cm 前へ出る。立ち姿へ混ぜる 0.3 秒の間に、アクターを同じだけ前へ動かす
+- 歩く: Walk は1秒に 34cm 進む。速く歩かせるときは、動きの速さと進む速さを同じ倍率にする
+
+目の光は材質で描いていて、頭に付いて動きます。目の位置を変えたときは、import_ishigame.py の EYE と GLINTS を直します。落ちる岩の当たる位置（build_ishigame_scene.py の TOUCH）は、ShellBlock の当たりのコマの甲羅の形から求めた値です。甲羅の形かこの動きを変えたときは、見直してください。
+
 ## 操作と記録
 
 - Enter、Space、左クリックで全文を表示し、もう一度押すと進みます。演出に続く地の文も同じ操作です。

@@ -1,0 +1,394 @@
+{
+ "fps": 30,
+ "note": "frame は 0 始まり。足跡の位置は bone の先（tail）の真下。root は動かないので、Walk は speed_cm_s で前へ進める。forward_cm は、その間に体が前へ出ている長さ",
+ "flow": {
+  "驚いて隠れる": "HidePeek を 30 コマ目で止めると隠れたまま、84 コマ目で止めると顔だけ出したまま。続きから再生すると立つ",
+  "かばう": "Brace → 76〜124 コマ目をくり返す → 攻撃が来たら ShellBlock（始まりも終わりも、くり返しの始まりと同じ姿）→ またくり返す",
+  "かばい終わる": "アクターを 14cm 前へ動かすのと同時に、0.3秒かけて Idle へ混ぜる",
+  "落ちこむ": "Sad の最後の姿で止める",
+  "おじぎ": "Bow を 110 コマ目で止めると、頭を下げたまま。続きから再生すると立ち姿に戻る"
+ },
+ "Stand": {
+  "frames": 1,
+  "loop": false,
+  "footsteps": []
+ },
+ "Idle": {
+  "frames": 156,
+  "loop": true,
+  "footsteps": [],
+  "events": {
+   "look_left": [
+    30,
+    52
+   ],
+   "shrink": 58,
+   "look_right": [
+    80,
+    104
+   ],
+   "blink": [
+    26,
+    74,
+    78,
+    113
+   ]
+  }
+ },
+ "Walk": {
+  "frames": 18,
+  "loop": true,
+  "speed_cm_s": 34,
+  "cm_per_loop": 20.4,
+  "footsteps": [
+   {
+    "frame": 0,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 3.96,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 9.0,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 12.96,
+    "foot": "front_r",
+    "bone": "hand_r"
+   }
+  ],
+  "lift": [
+   {
+    "frame": 2.88,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 6.84,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 11.88,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 15.84,
+    "foot": "front_l",
+    "bone": "hand_l"
+   }
+  ]
+ },
+ "HidePeek": {
+  "frames": 112,
+  "loop": false,
+  "events": {
+   "flinch": 2,
+   "head_in": 7,
+   "hidden": 10,
+   "hold": 30,
+   "eyes_out": 42,
+   "face_out": 70,
+   "half_out_hold": 84,
+   "legs_out": 92,
+   "stand": 104
+  },
+  "hold_frames": {
+   "hidden": 30,
+   "half_out": 84
+  },
+  "belly_on_ground": [
+   9,
+   91
+  ],
+  "footsteps": [
+   {
+    "frame": 99,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 99,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 99,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 99,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   }
+  ]
+ },
+ "Brace": {
+  "frames": 124,
+  "loop": false,
+  "forward_cm": 14,
+  "events": {
+   "flinch": 6,
+   "hesitate_end": 27,
+   "steps_start": 28,
+   "steps_end": 55,
+   "set": 58,
+   "eyes_up": 69,
+   "loop_start": 76,
+   "loop_end": 124
+  },
+  "loop_section": {
+   "start": 76,
+   "end": 124,
+   "note": "end の姿は start と同じ。end の前のコマから start へ戻す"
+  },
+  "footsteps": [
+   {
+    "frame": 33,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 36,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 39,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 42,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 46,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 49,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 52,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 55,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   }
+  ]
+ },
+ "ShellBlock": {
+  "frames": 72,
+  "loop": false,
+  "starts_from": {
+   "action": "Brace",
+   "frame": 76
+  },
+  "returns_to": {
+   "action": "Brace",
+   "frame": 76
+  },
+  "forward_cm": 14,
+  "pushed_cm": 9,
+  "events": {
+   "tuck": 6,
+   "ready": 9,
+   "hit": 10,
+   "pushed_end": 18,
+   "hold_end": 34,
+   "peek": 46,
+   "regain_start": 44,
+   "regain_end": 62
+  },
+  "slide": {
+   "feet": "all",
+   "start": 10,
+   "end": 18
+  },
+  "impact_bone": "shell",
+  "footsteps": [
+   {
+    "frame": 51,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 54,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 57,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 61,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   }
+  ]
+ },
+ "Tackle": {
+  "frames": 48,
+  "loop": false,
+  "forward_cm": 34,
+  "events": {
+   "crouch": 9,
+   "hold_end": 15,
+   "takeoff": 17,
+   "hit_start": 19,
+   "hit": 21,
+   "land": 22,
+   "hop_back_1": 31,
+   "hop_back_2": 39
+  },
+  "impact_bone": "shell",
+  "footsteps": [
+   {
+    "frame": 22,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 22,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 23,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 23,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 35,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 35,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 35,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 35,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 43,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 43,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 43,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 43,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   }
+  ]
+ },
+ "Happy": {
+  "frames": 62,
+  "loop": false,
+  "events": {
+   "stretch": 10,
+   "repeat_start": 14,
+   "repeat_end": 46
+  },
+  "repeat_section": {
+   "start": 14,
+   "end": 46,
+   "note": "長く喜ばせるときは、この区間をくり返せる"
+  },
+  "footsteps": [
+   {
+    "frame": 22,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 30,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 38,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 46,
+    "foot": "front_r",
+    "bone": "hand_r"
+   }
+  ]
+ },
+ "Sad": {
+  "frames": 66,
+  "loop": false,
+  "hold_last_frame": true,
+  "events": {
+   "inhale": 14,
+   "sigh": 24,
+   "sigh_end": 44,
+   "hold": 64
+  },
+  "footsteps": []
+ },
+ "Bow": {
+  "frames": 180,
+  "loop": false,
+  "events": {
+   "glance": 18,
+   "glance_end": 38,
+   "down_start": 50,
+   "down": 94,
+   "hold": 110,
+   "up_start": 134,
+   "up": 168
+  },
+  "hold_frames": {
+   "bowed": 110
+  },
+  "head_near_ground": [
+   94,
+   134
+  ],
+  "footsteps": []
+ }
+}
