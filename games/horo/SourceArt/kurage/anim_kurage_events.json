@@ -1,0 +1,492 @@
+{
+ "fps": 30,
+ "note": "frame は 0 始まり。root は床の上で動かないので、Move は travel_cm（コマごとの、進んだ長さ）か speed_cm_s で前へ進める。part_id は UV「Part」の U = (part_id + 0.5) / 16",
+ "flow": {
+  "攻撃する": "Close → Lash",
+  "攻撃を外す": "Close → Lash の 16 コマ目 → Miss",
+  "声かけで止める": "Close の間に止めたら、Hit か Float へ混ぜて戻す",
+  "倒れる": "Crumble の最後の姿で止める"
+ },
+ "Stand": {
+  "frames": 1,
+  "loop": false,
+  "width_cm": [
+   161,
+   161
+  ]
+ },
+ "Float": {
+  "frames": 120,
+  "loop": true,
+  "width_cm": [
+   131,
+   199
+  ],
+  "events": {
+   "widest": 38,
+   "narrowest": 80
+  },
+  "note": "何体か出すときは、始まりを 40 コマずつずらす"
+ },
+ "Move": {
+  "frames": 44,
+  "loop": true,
+  "width_cm": [
+   161,
+   206
+  ],
+  "speed_cm_s": 95,
+  "cm_per_loop": 139.3,
+  "travel_cm": [
+   0.0,
+   2.1,
+   4.1,
+   6.2,
+   8.2,
+   10.2,
+   12.2,
+   14.3,
+   16.3,
+   18.3,
+   20.5,
+   23.1,
+   26.1,
+   29.7,
+   33.7,
+   38.1,
+   42.9,
+   47.9,
+   52.9,
+   57.9,
+   62.8,
+   67.5,
+   72.1,
+   76.6,
+   81.0,
+   85.2,
+   89.3,
+   93.2,
+   96.9,
+   100.5,
+   103.9,
+   107.1,
+   110.2,
+   113.1,
+   115.9,
+   118.6,
+   121.2,
+   123.7,
+   126.1,
+   128.5,
+   130.8,
+   133.0,
+   135.1,
+   137.2,
+   139.3
+  ],
+  "events": {
+   "squeeze": 17
+  }
+ },
+ "Close": {
+  "frames": 58,
+  "loop": false,
+  "width_cm": [
+   117,
+   245
+  ],
+  "events": {
+   "open_wide": 8,
+   "snap_shut": 13,
+   "hold_start": 30,
+   "hold_end": 54
+  },
+  "call": {
+   "start": 13,
+   "end": 54,
+   "what": "ここで「あぶない」と声をかける。止めるなら、この間"
+  },
+  "hold": {
+   "start": 30,
+   "end": 54,
+   "what": "この区間は、くり返して長く見せてよい"
+  }
+ },
+ "Lash": {
+  "frames": 50,
+  "loop": false,
+  "width_cm": [
+   123,
+   259
+  ],
+  "starts_from": {
+   "action": "Close",
+   "frame": 58
+  },
+  "events": {
+   "wind_up": 5,
+   "hit_start": 9,
+   "hit_end": 15,
+   "follow_end": 20
+  },
+  "hit": [
+   {
+    "frame": 9,
+    "forward_cm": 12,
+    "side_cm": [
+     118,
+     169
+    ],
+    "height_cm": [
+     96,
+     164
+    ]
+   },
+   {
+    "frame": 10,
+    "forward_cm": 55,
+    "side_cm": [
+     120,
+     173
+    ],
+    "height_cm": [
+     101,
+     169
+    ]
+   },
+   {
+    "frame": 11,
+    "forward_cm": 104,
+    "side_cm": [
+     102,
+     162
+    ],
+    "height_cm": [
+     103,
+     172
+    ]
+   },
+   {
+    "frame": 12,
+    "forward_cm": 149,
+    "side_cm": [
+     61,
+     133
+    ],
+    "height_cm": [
+     103,
+     170
+    ]
+   },
+   {
+    "frame": 13,
+    "forward_cm": 180,
+    "side_cm": [
+     7,
+     84
+    ],
+    "height_cm": [
+     107,
+     167
+    ]
+   },
+   {
+    "frame": 14,
+    "forward_cm": 194,
+    "side_cm": [
+     -48,
+     24
+    ],
+    "height_cm": [
+     108,
+     168
+    ]
+   },
+   {
+    "frame": 15,
+    "forward_cm": 186,
+    "side_cm": [
+     -97,
+     -33
+    ],
+    "height_cm": [
+     106,
+     169
+    ]
+   }
+  ],
+  "sweep": "左から右へ、体の前を横に払う"
+ },
+ "Miss": {
+  "frames": 100,
+  "loop": false,
+  "width_cm": [
+   127,
+   312
+  ],
+  "starts_from": {
+   "action": "Lash",
+   "frame": 16
+  },
+  "events": {
+   "blown_open": 7,
+   "weak_start": 10,
+   "hold_start": 34,
+   "hold_end": 70,
+   "weak_end": 76,
+   "closed_again": 88
+  },
+  "weak": {
+   "start": 10,
+   "end": 76,
+   "bone": "core"
+  },
+  "hold": {
+   "start": 34,
+   "end": 70,
+   "what": "この区間は、くり返して長く見せてよい"
+  }
+ },
+ "Hit": {
+  "frames": 28,
+  "loop": false,
+  "width_cm": [
+   159,
+   198
+  ],
+  "events": {
+   "impact": 0,
+   "farthest": 7
+  }
+ },
+ "Crumble": {
+  "frames": 104,
+  "loop": false,
+  "width_cm": [
+   145,
+   367
+  ],
+  "hold_last_frame": true,
+  "events": {
+   "first_plate": 12,
+   "core_ground": 72,
+   "still": 84
+  },
+  "order": [
+   {
+    "frame": 1,
+    "part": "film",
+    "part_id": 13,
+    "bones": [
+     "film_1",
+     "film_2",
+     "film_3",
+     "film_4",
+     "film_5",
+     "film_6",
+     "film_7",
+     "film_8",
+     "film_9",
+     "film_10",
+     "film_11"
+    ],
+    "note": "骨の大きさで、11 コマ目までに縮んで消える"
+   },
+   {
+    "frame": 36,
+    "part": "plate_6",
+    "part_id": 6,
+    "detach": 12,
+    "land": 31,
+    "bones": [
+     "plate_6",
+     "plate_tip_6"
+    ]
+   },
+   {
+    "frame": 40,
+    "part": "tentacles",
+    "part_id": 12,
+    "bones": [
+     "tentacle_1_01",
+     "tentacle_1_02",
+     "tentacle_1_03",
+     "tentacle_1_04",
+     "tentacle_1_05",
+     "tentacle_1_06",
+     "tentacle_2_01",
+     "tentacle_2_02",
+     "tentacle_2_03",
+     "tentacle_2_04",
+     "tentacle_2_05",
+     "tentacle_2_06",
+     "tentacle_3_01",
+     "tentacle_3_02",
+     "tentacle_3_03",
+     "tentacle_3_04",
+     "tentacle_3_05",
+     "tentacle_3_06",
+     "tentacle_4_01",
+     "tentacle_4_02",
+     "tentacle_4_03",
+     "tentacle_4_04",
+     "tentacle_4_05",
+     "tentacle_4_06",
+     "tentacle_5_01",
+     "tentacle_5_02",
+     "tentacle_5_03",
+     "tentacle_5_04",
+     "tentacle_5_05",
+     "tentacle_5_06",
+     "tentacle_6_01",
+     "tentacle_6_02",
+     "tentacle_6_03",
+     "tentacle_6_04",
+     "tentacle_6_05",
+     "tentacle_6_06",
+     "tentacle_7_01",
+     "tentacle_7_02",
+     "tentacle_7_03",
+     "tentacle_7_04",
+     "tentacle_7_05",
+     "tentacle_7_06",
+     "wisp_1_01",
+     "wisp_1_02",
+     "wisp_1_03",
+     "wisp_1_04",
+     "wisp_1_05",
+     "wisp_2_01",
+     "wisp_2_02",
+     "wisp_2_03",
+     "wisp_2_04",
+     "wisp_2_05",
+     "wisp_3_01",
+     "wisp_3_02",
+     "wisp_3_03",
+     "wisp_3_04",
+     "wisp_3_05"
+    ]
+   },
+   {
+    "frame": 41,
+    "part": "plate_2",
+    "part_id": 2,
+    "detach": 17,
+    "land": 36,
+    "bones": [
+     "plate_2",
+     "plate_tip_2"
+    ]
+   },
+   {
+    "frame": 45,
+    "part": "plate_9",
+    "part_id": 9,
+    "detach": 21,
+    "land": 40,
+    "bones": [
+     "plate_9",
+     "plate_tip_9"
+    ]
+   },
+   {
+    "frame": 49,
+    "part": "plate_4",
+    "part_id": 4,
+    "detach": 25,
+    "land": 44,
+    "bones": [
+     "plate_4",
+     "plate_tip_4"
+    ]
+   },
+   {
+    "frame": 53,
+    "part": "plate_11",
+    "part_id": 11,
+    "detach": 29,
+    "land": 48,
+    "bones": [
+     "plate_11",
+     "plate_tip_11"
+    ]
+   },
+   {
+    "frame": 57,
+    "part": "plate_7",
+    "part_id": 7,
+    "detach": 33,
+    "land": 52,
+    "bones": [
+     "plate_7",
+     "plate_tip_7"
+    ]
+   },
+   {
+    "frame": 60,
+    "part": "plate_3",
+    "part_id": 3,
+    "detach": 36,
+    "land": 55,
+    "bones": [
+     "plate_3",
+     "plate_tip_3"
+    ]
+   },
+   {
+    "frame": 64,
+    "part": "plate_10",
+    "part_id": 10,
+    "detach": 40,
+    "land": 59,
+    "bones": [
+     "plate_10",
+     "plate_tip_10"
+    ]
+   },
+   {
+    "frame": 67,
+    "part": "plate_1",
+    "part_id": 1,
+    "detach": 43,
+    "land": 62,
+    "bones": [
+     "plate_1",
+     "plate_tip_1"
+    ]
+   },
+   {
+    "frame": 71,
+    "part": "plate_5",
+    "part_id": 5,
+    "detach": 47,
+    "land": 66,
+    "bones": [
+     "plate_5",
+     "plate_tip_5"
+    ]
+   },
+   {
+    "frame": 74,
+    "part": "plate_8",
+    "part_id": 8,
+    "detach": 50,
+    "land": 69,
+    "bones": [
+     "plate_8",
+     "plate_tip_8"
+    ]
+   },
+   {
+    "frame": 82,
+    "part": "core",
+    "part_id": 0,
+    "land": 72,
+    "bones": [
+     "core",
+     "crown"
+    ]
+   }
+  ]
+ }
+}

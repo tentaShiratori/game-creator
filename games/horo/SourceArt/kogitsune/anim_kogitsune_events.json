@@ -1,0 +1,593 @@
+{
+ "fps": 30,
+ "note": "frame は 0 始まり。足跡の位置は bone の先（tail）の真下。位置は cm で [前, 左, 上]、root が原点。root は動かないので、Walk と Run は speed_cm_s で前へ進める",
+ "flow": {
+  "立ち姿": "Stand は右の前足を上げている。Idle と Talk の 0 コマ目、くり返さない動きの始めと終わりは、体が Stand と同じ姿（Sad の終わりは別）。Idle と Talk は尾が揺れているので、0.1〜0.2秒かけて混ぜる",
+  "歩きと走り": "Walk と Run は、右の前足が上がっている 0 コマ目から始め、0.15〜0.2秒かけて混ぜる",
+  "飛び降りる": "15〜30 コマ目の間にアクターを下げる。高い所からは 20〜27 コマ目をゆっくり再生して時間を合わせる",
+  "得意顔": "JumpDown を 86 コマ目で止めると、顔を上げたまま",
+  "跳びのく": "19〜30 コマ目の間に、アクターを前へ 70cm 動かす",
+  "落ちこむ": "Sad の最後の姿で止める",
+  "手を振る": "EarsUpWave を再生し、104〜144 コマ目をくり返す → 続きを再生すると前足を下ろして立つ",
+  "何も言わない間": "EarsUpWave の 20〜68 コマ目。のばすときは 60 コマ目で止める"
+ },
+ "Stand": {
+  "frames": 1,
+  "loop": false,
+  "raised_foot": "front_r",
+  "footsteps": []
+ },
+ "Idle": {
+  "frames": 156,
+  "loop": true,
+  "events": {
+   "ear_l": [
+    8,
+    43,
+    89
+   ],
+   "ear_r": [
+    24,
+    71,
+    117
+   ],
+   "blink": [
+    25,
+    63,
+    67,
+    112
+   ]
+  },
+  "footsteps": [
+   {
+    "frame": 20,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 71,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 113,
+    "foot": "front_l",
+    "bone": "hand_l"
+   }
+  ]
+ },
+ "Walk": {
+  "frames": 18,
+  "loop": true,
+  "speed_cm_s": 50,
+  "cm_per_loop": 30.0,
+  "footsteps": [
+   {
+    "frame": 4.5,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 8.46,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 13.5,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 17.46,
+    "foot": "front_r",
+    "bone": "hand_r"
+   }
+  ],
+  "lift": [
+   {
+    "frame": 1.62,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 6.66,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 10.62,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 15.66,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   }
+  ]
+ },
+ "Run": {
+  "frames": 12,
+  "loop": true,
+  "speed_cm_s": 300,
+  "cm_per_loop": 120.0,
+  "footsteps": [
+   {
+    "frame": 0,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 1.0,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 6.0,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 7.0,
+    "foot": "front_l",
+    "bone": "hand_l"
+   }
+  ],
+  "lift": [
+   {
+    "frame": 2.52,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 3.52,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   },
+   {
+    "frame": 8.52,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 9.52,
+    "foot": "front_l",
+    "bone": "hand_l"
+   }
+  ]
+ },
+ "Talk": {
+  "frames": 138,
+  "loop": true,
+  "events": {
+   "point_left": 12,
+   "point_right": 34,
+   "hop": 62,
+   "hop_land": 68,
+   "check": 88,
+   "relief": 112
+  },
+  "mouth_moving": [
+   [
+    3,
+    30
+   ],
+   [
+    32,
+    58
+   ],
+   [
+    61,
+    85
+   ],
+   [
+    114,
+    135
+   ]
+  ],
+  "footsteps": [
+   {
+    "frame": 67,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 67,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 67,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 67,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   }
+  ]
+ },
+ "JumpDown": {
+  "frames": 118,
+  "loop": false,
+  "events": {
+   "crouch": 10,
+   "takeoff": 15,
+   "fall_start": 20,
+   "fall_end": 27,
+   "land": 30,
+   "lowest": 34,
+   "up": 44,
+   "proud": 56,
+   "proud_end": 96
+  },
+  "actor_move": {
+   "start": 15,
+   "end": 30,
+   "axis": "down",
+   "preview_cm": 150
+  },
+  "fall_section": {
+   "start": 20,
+   "end": 27
+  },
+  "footsteps": [
+   {
+    "frame": 30,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 30,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 31.5,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 32,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   }
+  ]
+ },
+ "Dodge": {
+  "frames": 98,
+  "loop": false,
+  "events": {
+   "notice": 7,
+   "freeze": 11,
+   "takeoff": 20,
+   "land": 30,
+   "bristle": 34,
+   "look_back": 38,
+   "calm_start": 64
+  },
+  "actor_move": {
+   "start": 19,
+   "end": 30,
+   "axis": "forward",
+   "cm": 70
+  },
+  "footsteps": [
+   {
+    "frame": 30,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 30,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 31.5,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 32,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   }
+  ]
+ },
+ "Sad": {
+  "frames": 90,
+  "loop": false,
+  "hold_last_frame": true,
+  "events": {
+   "voice_fades": 34,
+   "ears_down": 44,
+   "sigh": 54,
+   "hold": 84
+  },
+  "mouth_moving": [
+   [
+    2,
+    12
+   ],
+   [
+    14,
+    24
+   ],
+   [
+    27,
+    34
+   ]
+  ],
+  "footsteps": [
+   {
+    "frame": 40,
+    "foot": "front_r",
+    "bone": "hand_r"
+   }
+  ]
+ },
+ "WindSickle": {
+  "frames": 58,
+  "loop": false,
+  "events": {
+   "windup": 10,
+   "takeoff": 14,
+   "release": 20,
+   "land": 25,
+   "follow_end": 40
+  },
+  "release": {
+   "frame": 20,
+   "bone": "tail_06",
+   "tail_tip_cm": [
+    45.9,
+    6.2,
+    52.2
+   ],
+   "wind_tip_bone": "wind_a_02",
+   "wind_tip_cm": [
+    52.2,
+    -10.9,
+    46.3
+   ],
+   "direction": "forward"
+  },
+  "swing": [
+   {
+    "frame": 14,
+    "tail_tip_cm": [
+     -62.9,
+     -22.7,
+     29.4
+    ],
+    "wind_tip_cm": [
+     -77.5,
+     -21.6,
+     18.5
+    ]
+   },
+   {
+    "frame": 15,
+    "tail_tip_cm": [
+     -63.2,
+     -20.1,
+     25.8
+    ],
+    "wind_tip_cm": [
+     -75.4,
+     -11.7,
+     14.8
+    ]
+   },
+   {
+    "frame": 16,
+    "tail_tip_cm": [
+     -58.2,
+     -21.3,
+     26.9
+    ],
+    "wind_tip_cm": [
+     -66.3,
+     -7.2,
+     17.4
+    ]
+   },
+   {
+    "frame": 17,
+    "tail_tip_cm": [
+     -44.3,
+     -29.3,
+     31.6
+    ],
+    "wind_tip_cm": [
+     -49.0,
+     -11.9,
+     24.1
+    ]
+   },
+   {
+    "frame": 18,
+    "tail_tip_cm": [
+     -18.6,
+     -42.4,
+     40.2
+    ],
+    "wind_tip_cm": [
+     -30.0,
+     -29.0,
+     31.4
+    ]
+   },
+   {
+    "frame": 19,
+    "tail_tip_cm": [
+     20.3,
+     -36.4,
+     50.0
+    ],
+    "wind_tip_cm": [
+     3.8,
+     -41.3,
+     41.0
+    ]
+   },
+   {
+    "frame": 20,
+    "tail_tip_cm": [
+     45.9,
+     6.2,
+     52.2
+    ],
+    "wind_tip_cm": [
+     52.2,
+     -10.9,
+     46.3
+    ]
+   },
+   {
+    "frame": 21,
+    "tail_tip_cm": [
+     0.5,
+     56.5,
+     53.1
+    ],
+    "wind_tip_cm": [
+     1.0,
+     75.8,
+     51.6
+    ]
+   },
+   {
+    "frame": 22,
+    "tail_tip_cm": [
+     -40.7,
+     36.9,
+     51.5
+    ],
+    "wind_tip_cm": [
+     -58.3,
+     42.1,
+     46.4
+    ]
+   },
+   {
+    "frame": 23,
+    "tail_tip_cm": [
+     -50.9,
+     14.5,
+     50.5
+    ],
+    "wind_tip_cm": [
+     -68.3,
+     9.1,
+     45.8
+    ]
+   },
+   {
+    "frame": 24,
+    "tail_tip_cm": [
+     -49.4,
+     2.8,
+     49.2
+    ],
+    "wind_tip_cm": [
+     -64.9,
+     -6.9,
+     45.8
+    ]
+   },
+   {
+    "frame": 25,
+    "tail_tip_cm": [
+     -45.0,
+     -3.0,
+     48.4
+    ],
+    "wind_tip_cm": [
+     -59.7,
+     -13.7,
+     46.3
+    ]
+   },
+   {
+    "frame": 26,
+    "tail_tip_cm": [
+     -39.1,
+     -5.0,
+     46.1
+    ],
+    "wind_tip_cm": [
+     -51.3,
+     -8.8,
+     44.3
+    ]
+   }
+  ],
+  "footsteps": [
+   {
+    "frame": 25,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 25,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 26,
+    "foot": "hind_l",
+    "bone": "foot_l"
+   },
+   {
+    "frame": 26,
+    "foot": "hind_r",
+    "bone": "foot_r"
+   }
+  ]
+ },
+ "EarsUpWave": {
+  "frames": 204,
+  "loop": false,
+  "events": {
+   "ears_up": 15,
+   "still_start": 20,
+   "still_end": 68,
+   "swallow": 74,
+   "sit": 92,
+   "paw_up": 96,
+   "loop_start": 104,
+   "loop_end": 144,
+   "last_hold": 156,
+   "paw_down": 178
+  },
+  "loop_section": {
+   "start": 104,
+   "end": 144,
+   "note": "end の姿は start と同じ。end の前のコマから start へ戻す"
+  },
+  "silent": [
+   20,
+   68
+  ],
+  "footsteps": [
+   {
+    "frame": 33,
+    "foot": "front_r",
+    "bone": "hand_r"
+   },
+   {
+    "frame": 88,
+    "foot": "front_l",
+    "bone": "hand_l"
+   },
+   {
+    "frame": 180,
+    "foot": "front_l",
+    "bone": "hand_l"
+   }
+  ]
+ }
+}
