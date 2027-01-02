@@ -234,6 +234,161 @@ if ($ok) { $ok } else { Write-Warning "作り直しが失敗しました" }
 
 目の光は材質で描いていて、頭に付いて動きます。目の位置を変えたときは、import_ishigame.py の EYE と GLINTS を直します。落ちる岩の当たる位置（build_ishigame_scene.py の TOUCH）は、ShellBlock の当たりのコマの甲羅の形から求めた値です。甲羅の形かこの動きを変えたときは、見直してください。
 
+## 子狐
+
+Content/Horo/Kogitsune に入っています。次の1行で、約15秒の別れの場面が始まります。坂を走ってくる、話す、ユウの小さな声を聞く、耳がぴんと立って黙って見つめる、手を振る、遠ざかるユウの肩ごしにまだ手を振っている、の順です。2章の終わりの KogitsuneFollows から KogitsuneWaves に当たります。ホロは出ません。
+
+```powershell
+& $editor $project /Game/Horo/Kogitsune/L_Kogitsune -game -windowed -ResX=1920 -ResY=1080
+& $editor $project /Game/Horo/Kogitsune/L_Kogitsune_LookDev -game -windowed -ResX=1920 -ResY=1080       # 羽、耳、目、風の尾の見た目を確かめる（昼の光）
+& $editor $project /Game/Horo/Kogitsune/L_Kogitsune_LookDev_Dim -game -windowed -ResX=1920 -ResY=1080   # 同じものを、設定画に近い暗めの光で見る
+& $editor $project /Game/Horo/Kogitsune/L_Kogitsune_WindSickle -game -windowed -ResX=1920 -ResY=1080    # 風の刃の見本
+```
+
+形か動きを変えたときは、先に Blender で FBX を作ります。形の台本を動かすと動きが消えるので、必ず2行とも続けて実行します。
+
+```powershell
+$blender = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+& $blender -b --factory-startup -P .\SourceArt\kogitsune\build_kogitsune.py
+& $blender -b .\SourceArt\kogitsune\kogitsune.blend -P .\SourceArt\kogitsune\anim_kogitsune.py
+```
+
+SourceArt/kogitsune の kogitsune.fbx か anim_kogitsune_events.json が変わったら、次の1つで全部作り直します。先に翼龍、大猪、石亀のアセットが要ります。最後に HORO_KOGITSUNE_ALL_OK が出れば成功です。霧のクラゲと難破船のヤドカリの場面にも子狐が出るので、続けて rebuild_kurage.py、rebuild_hermit.py の順に動かします。
+
+```powershell
+$tool = (Resolve-Path .\Tools\rebuild_kogitsune.py).Path
+Remove-Item .\Saved\Logs\Horo.log -ErrorAction Ignore   # 前回の成功の印を拾わないように消す
+& "$ue\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" $project /Engine/Maps/Entry "-ExecutePythonScript=$tool" "-EnablePlugins=NiagaraToolsets,SequencerScripting" -unattended -nosplash -stdout -FullStdOutLogOutput
+$ok = Select-String -Path .\Saved\Logs\Horo.log -Pattern HORO_KOGITSUNE_ALL_OK -ErrorAction Ignore
+if ($ok) { $ok } else { Write-Warning "作り直しが失敗しました" }
+```
+
+ゲームから動かすときの決まりは、anim_kogitsune_events.json の flow にあります。大事なのは次の3つです。
+
+- 手を振る: EarsUpWave を流し、104〜144 コマ目をくり返す。やめるときは続きを流す
+- 黙って見つめる: EarsUpWave の 20〜68 コマ目。顔は体の正面から約45度左を向くので、アクターを回して、顔を相手へ向ける
+- 走る: Run は1秒に 300cm、Walk は 50cm 進む
+
+| 効果と値 | 使い方 |
+| --- | --- |
+| SM_WindSickle | 風の刃。+X へ飛ばす。材質の Show は見え方（0〜1） |
+| SM_FoxFeather | 舞う羽。場面では1枚ずつ置いて動かしている |
+| MI_Fox_FurBreeze | 風で羽の先がゆれる毛の材質。Sway はゆれる大きさ（cm）。元の M_Fox_Fur は 0 で動かない |
+| Night | 別れの場面の空、海、町、明かりの材質の値。0 で夕方、1 で夜 |
+
+弱い所:
+
+- NS_FoxFeathers（羽の粒）は、出た最初の1コマが黒く見えます。場面では使っていません。
+- 額は、真上から光が当たると少し平らに見えます。
+- 走って止まるところは、専用の動きがないので、足が少しすべります。
+- ユウは、石亀の場面と同じ仮の人形です。顔がないので、ユウの正面は暗く写しています。
+
+## 霧のクラゲ
+
+Content/Horo/Kurage に入っています。次の1行で、約16秒の見せ場面が始まります。霧が濃くなる、黒い穴の列が先に浮かぶ、開いて閉じる、子狐が跳びのく、触手が空を切る、芯の割れ目が見える、風の刃が当たる、灰になって崩れる、霧が晴れて光が差す、の順です。
+
+```powershell
+& $editor $project /Game/Horo/Kurage/L_Kurage -game -windowed -ResX=1920 -ResY=1080
+& $editor $project /Game/Horo/Kurage/L_Kurage_LookDev -game -windowed -ResX=1920 -ResY=1080   # 灰の板、穴、霧のふち、割れ目の見た目を確かめる
+```
+
+形か動きを変えたときは、先に Blender で FBX を作ります。形の台本を動かすと動きが消えるので、必ず2行とも続けて実行します。
+
+```powershell
+$blender = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+& $blender -b --factory-startup -P .\SourceArt\kurage\build_kurage.py
+& $blender -b .\SourceArt\kurage\kurage.blend -P .\SourceArt\kurage\anim_kurage.py
+```
+
+SourceArt/kurage の kurage.fbx か anim_kurage_events.json が変わったら、次の1つで全部作り直します。先に翼龍、大猪、猟犬、石亀、子狐のアセットが要ります。最後に HORO_KURAGE_ALL_OK が出れば成功です。難破船のヤドカリがクラゲの木の材質を使うので、続けて rebuild_hermit.py も動かします。
+
+```powershell
+$tool = (Resolve-Path .\Tools\rebuild_kurage.py).Path
+Remove-Item .\Saved\Logs\Horo.log -ErrorAction Ignore   # 前回の成功の印を拾わないように消す
+& "$ue\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" $project /Engine/Maps/Entry "-ExecutePythonScript=$tool" "-EnablePlugins=NiagaraToolsets,SequencerScripting" -unattended -nosplash -stdout -FullStdOutLogOutput
+$ok = Select-String -Path .\Saved\Logs\Horo.log -Pattern HORO_KURAGE_ALL_OK -ErrorAction Ignore
+if ($ok) { $ok } else { Write-Warning "作り直しが失敗しました" }
+```
+
+ゲームから動かす値は3つです。材質の値ではなく、メッシュの Custom Primitive Data に入れます。薄いふちは別の材質を重ねて描いていて、材質の値では届かないためです。
+
+| 番号 | 値 | 使い方 |
+| --- | --- | --- |
+| 0 | Crumble | ふだんは 0。Crumble の動きに合わせて何コマ目かを入れると、events.json の order の順に体が消える |
+| 1 | Weak | 0〜1。1 にすると、芯の割れ目が光る |
+| 2 | Shroud | 0〜1。1 にすると体が霧の色に溶け、黒い穴だけが見える |
+
+| 効果 | 使い方 |
+| --- | --- |
+| NS_KurageMist | 穴からこぼれる黒い霧 |
+| NS_KurageFog | ただよう白い霧。User.Rate は 1 で出続け、0 で止まる。クラゲより後に描くよう、Translucency Sort Priority を 10 にする |
+| NS_KurageHit、NS_KurageCrumble、NS_KurageLand | 当たり、崩れ、落ちた板の灰。User.Burst は量、User.Size は大きさ |
+
+弱い所:
+
+- 設定画より石の1面が大きく、細かいひびが少なめです。
+- 触手の上の端は平らに切れています。割れ目の寄りでは、灰のかけら（Root で始まる名前のアクター）を置いて隠しています。下から近くで見上げる角度は避けてください。
+
+## 難破船のヤドカリ
+
+Content/Horo/WreckHermit に入っています。次の1行で、約26秒の見せ場面が始まります。海に黒い穴が開く、錨とはさみが先に出て巨体が上がる、錨で桟橋を砕く、港の船をつかんで投げる、影が逃げおくれた者たちに落ちる、翼龍が船を受け止めて港が夜明けのように照らされる、暁落としが船腹の穴に当たる、倒れる、穴がふさがる、目に光が戻る、静かに港を見る、の順です。2章の WreckHermitAppears から HermitHoleCloses に当たります。
+
+```powershell
+& $editor $project /Game/Horo/WreckHermit/L_WreckHermit -game -windowed -ResX=1920 -ResY=1080
+& $editor $project /Game/Horo/WreckHermit/L_WreckHermit_LookDev -game -windowed -ResX=1920 -ResY=1080   # 設定画と同じ向き、顔、穴、船、甲羅、ふさがった姿
+```
+
+形か動きを変えたときは、先に Blender で FBX を作ります。形の台本を動かすと動きが消えるので、必ず2行とも続けて実行します。
+
+```powershell
+$blender = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+& $blender -b --factory-startup -P .\SourceArt\wreck_hermit\build_wreck_hermit.py
+& $blender -b .\SourceArt\wreck_hermit\wreck_hermit.blend -P .\SourceArt\wreck_hermit\anim_wreck_hermit.py
+```
+
+港の小さな帆船、港の者たち、桟橋の板や杭は、別の台本で作ります。
+
+```powershell
+& $blender -b --factory-startup -P .\SourceArt\harbor_boat\build_harbor_boat.py
+```
+
+SourceArt/wreck_hermit の wreck_hermit.fbx か anim_wreck_hermit_events.json、SourceArt/harbor_boat の FBX が変わったら、次の1つで全部作り直します。先に翼龍、大猪、猟犬、石亀、子狐、霧のクラゲのアセットが要ります。最後に HORO_HERMIT_ALL_OK が出れば成功です。
+
+```powershell
+$tool = (Resolve-Path .\Tools\rebuild_hermit.py).Path
+Remove-Item .\Saved\Logs\Horo.log -ErrorAction Ignore   # 前回の成功の印を拾わないように消す
+& "$ue\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" $project /Engine/Maps/Entry "-ExecutePythonScript=$tool" "-EnablePlugins=NiagaraToolsets,SequencerScripting" -unattended -nosplash -stdout -FullStdOutLogOutput
+$ok = Select-String -Path .\Saved\Logs\Horo.log -Pattern HORO_HERMIT_ALL_OK -ErrorAction Ignore
+if ($ok) { $ok } else { Write-Warning "作り直しが失敗しました" }
+```
+
+体は +X を向きます。JSON の位置は前が X、左が Y、上が Z なので、UE では Y の正負を反対にして使います。船腹の穴は左、UE では -Y の側です。
+
+| 値 | 使い方 |
+| --- | --- |
+| Corruption | 甲羅、船板、帆、目の材質の値。1 で侵された姿、0 で正気の姿。0 にすると灰が消え、目に光が戻る |
+| Healed | 穴をふさぐ板のシェイプキー。Recover の 16〜64 コマ目で自動で閉じる。ほかの動きには入っていない。閉じたまま立つ姿は AS_WreckHermit_StandHealed |
+| Hole、Ring、Swell、Foam | 海の材質 M_HarborSea の値。黒い穴の半径（cm）、広がる波の半径と高さ（cm）、足もとの泡（0〜1） |
+| Night、Dawn | 空と海の材質の値。Night は 0 で夕方、1 で夜。Dawn は翼龍の光 |
+
+| 効果 | 使い方 |
+| --- | --- |
+| NS_HermitSplash、NS_HermitWood | 水しぶきと、木のかけら。User.Burst は量、User.Size は大きさ |
+| NS_HermitMist | 穴からこぼれる黒い霧。骨 ship に付ける |
+
+ゲームでつなぐときの注意:
+
+- Idle と Walk は 0.2 秒かけて混ぜます。
+- AnchorSlam は 59 コマ目に、UE の向きで (845, 60, 0) に当たります（JSON は左右の符号が逆）。ThrowShip は 62 コマ目につかみ、109 コマ目に放します。つかんでいる間の船の位置と向きは JSON の表にあります。
+- Defeat のあとは錨を離したまま Recover へつなぎます。Idle に戻すと、錨が手に飛びます。
+
+弱い所:
+
+- 甲羅の細かい三角の割れは模様です。輪かくは設定画より角が大きく見えます。
+- 海は光を受けない材質です。体や船の影は海に落ちず、足もとを暗くして代わりにしています。
+- 翼龍には船を受け止める専用の動きがないので、暁落としの空中の決めの姿を使っています。前足は船のふちに軽く重ねているだけです。
+- 港の者たちは仮の形で、動く骨がありません。
+
 ## 操作と記録
 
 - Enter、Space、左クリックで全文を表示し、もう一度押すと進みます。演出に続く地の文も同じ操作です。
